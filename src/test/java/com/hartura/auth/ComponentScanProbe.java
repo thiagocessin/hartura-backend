@@ -1,4 +1,4 @@
-package com.wellstock.auth;
+package com.hartura.auth;
 
 import org.springframework.stereotype.Component;
 

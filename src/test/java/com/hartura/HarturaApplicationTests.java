@@ -1,13 +1,13 @@
-package com.wellstock;
+package com.hartura;
 
-import com.wellstock.auth.ComponentScanProbe;
+import com.hartura.auth.ComponentScanProbe;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
 @SpringBootTest
-class DemoApplicationTests {
+class HarturaApplicationTests {
 
 	@Autowired
 	private ApplicationContext applicationContext;
