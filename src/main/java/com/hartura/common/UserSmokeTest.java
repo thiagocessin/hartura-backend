@@ -26,9 +26,9 @@ public class UserSmokeTest implements CommandLineRunner {
         user.setName("Smoke Test");
         user.setGoogleId("smoke-google-id");
 
-        // User saved = repository.save(user);
-        // System.out.println("SALVO: " + saved.getId() + " em " +
-        // saved.getCreatedAt());
+        User saved = repository.save(user);
+        System.out.println("SALVO: " + saved.getId() + " em " +
+                saved.getCreatedAt());
 
         // repository.deleteById(saved.getId());
         // System.out.println("REMOVIDO. Total restante: " + repository.count());

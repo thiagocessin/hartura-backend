@@ -40,9 +40,11 @@ management:
       show-details: always
 hartura:
   auth:
-    google-client-id: ${GOOGLE_CLIENT_ID:XX}
+    google-client-id: ${GOOGLE_CLIENT_ID}
     jwt-secret: ${JWT_SECRET}
     access-ttl: 900
     refresh-ttl: 2592000
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200,capacitor://localhost}--
+  redis:
+    prefix: hartura
