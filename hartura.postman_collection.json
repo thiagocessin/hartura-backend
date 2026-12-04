@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "Hartura API",
+    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam automaticamente os tokens na collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login com Google",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const tokens = pm.response.json();",
+              "    pm.test('Resposta contém accessToken e refreshToken', function () {",
+              "        pm.expect(tokens.accessToken).to.be.a('string').and.not.empty;",
+              "        pm.expect(tokens.refreshToken).to.be.a('string').and.not.empty;",
+              "        pm.collectionVariables.set('accessToken', tokens.accessToken);",
+              "        pm.collectionVariables.set('refreshToken', tokens.refreshToken);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/google"
+      }
+    },
+    {
+      "name": "Renovar tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const tokens = pm.response.json();",
+              "    pm.test('Resposta contém accessToken e refreshToken', function () {",
+              "        pm.expect(tokens.accessToken).to.be.a('string').and.not.empty;",
+              "        pm.expect(tokens.refreshToken).to.be.a('string').and.not.empty;",
+              "        pm.collectionVariables.set('accessToken', tokens.accessToken);",
+              "        pm.collectionVariables.set('refreshToken', tokens.refreshToken);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/refresh"
+      }
+    },
+    {
+      "name": "Logout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 204) {",
+              "    pm.collectionVariables.unset('accessToken');",
+              "    pm.collectionVariables.unset('refreshToken');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    },
+    {
+      "name": "Usuário autenticado",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/me"
+      }
+    },
+    {
+      "name": "Saúde",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/health"
+      }
+    },
+    {
+      "name": "Informações",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/actuator/info"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "googleIdToken", "value": "" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ]
+}

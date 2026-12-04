@@ -1,0 +1,56 @@
+package com.hartura.auth;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(properties = {
+        "spring.mongodb.uri=mongodb://localhost:27017/hartura-test",
+        "spring.data.mongodb.auto-index-creation=false",
+        "spring.data.redis.host=localhost",
+        "spring.data.redis.password=test",
+        "hartura.auth.google-client-id=test-client-id"
+})
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+class OpenApiTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @Test
+    void documentacaoAbertaDescreveRotasEAutenticacao() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/auth/google'].post").exists())
+                .andExpect(jsonPath("$.paths['/auth/refresh'].post").exists())
+                .andExpect(jsonPath("$.paths['/auth/logout'].post.responses['204']").exists())
+                .andExpect(jsonPath("$.paths['/api/me'].get.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/actuator/health'].get").exists())
+                .andExpect(jsonPath("$.paths['/actuator/info'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/me'].get.parameters").doesNotExist())
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"));
+        mvc.perform(get("/v3/api-docs/swagger-config")).andExpect(status().isOk());
+        mvc.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
+        mvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+    }
+}

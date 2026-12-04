@@ -38,6 +38,8 @@ management:
   endpoint:
     health:
       show-details: always
+springdoc:
+  show-actuator: true
 hartura:
   auth:
     google-client-id: ${GOOGLE_CLIENT_ID}
