@@ -1073,6 +1073,18 @@ body { background: var(--bg); }
 @media (min-width: 980px) { .grid-main { grid-template-columns: 1.6fr 1fr; } }
 .step-tag { font-size: 0.7rem; }
 .route-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.hist { max-height: 360px; overflow-y: auto; display: grid; gap: 8px; }
+.hist-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: var(--bg); font-size: 0.8rem; }
+.hist-item .hm { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.checklist li { font-size: 0.85rem; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); }
+.checklist li.ok { color: var(--success); border-color: var(--success); }
+.checklist li.bad { color: var(--danger); border-color: var(--danger); }
+.list-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; background: var(--bg); font-size: 0.85rem; }
+.norm-col { background: rgba(34,211,238,0.12); font-weight: 600; }
+.retry-note { font-size: 0.75rem; color: var(--warning); }
+.lists-disabled-hint { font-size: 0.78rem; color: var(--warning); }
+</style>
 @media print { .sticky-resp, button, .no-print { display: none !important; } }
 </style>
 </head>
@@ -1105,9 +1117,24 @@ body { background: var(--bg); }
 <p class="m-0"><code>POST /auth/refresh</code> — corpo <code>{"refreshToken":"..."}</code> — 200 com um par NOVO de tokens</p>
 <p class="m-0"><code>POST /auth/logout</code> — corpo <code>{"refreshToken":"..."}</code> — 204 sem corpo</p>
 <p class="m-0"><code>GET /actuator/health</code> — público, 200</p>
-<p class="m-0"><code>GET /api/qualquer</code> — protegido, 401 sem token</p>
+<p class="m-0"><code>GET /api/me</code> — protegido, requer <code>Authorization: Bearer {accessToken}</code> — 200 <code>{"id","email","name","roles","active","createdAt"}</code> ou 401</p>
+<p class="m-0"><code>GET /api/qualquer</code> — protegido, 401 sem token; com access token retorna 404 (autenticou, mas não há handler)</p>
+<p class="m-0"><code>GET /actuator/info</code> — público, 200</p>
+<p class="m-0">Regra do filtro: apenas tokens com <code>type "access"</code> autenticam. Um refresh token enviado como Bearer deve retornar 401.</p>
 <p class="m-0">Access token expira em 900 s. Refresh token expira em 2592000 s. Rotação: reutilizar o refresh antigo retorna 401 <code>{"erro":"Sessão encerrada"}</code>. Após logout, o refresh guardado retorna 401.</p>
 <p class="m-0">Redis (Upstash): chave <code>hartura:refresh:{userId}:{jti}</code></p>
+<p class="m-0"><code>POST /api/lists</code> — protegido — corpo <code>{"name":"...","type":"WEEKLY|MONTHLY|ONE_OFF","items":[{"name","quantity","unit","category","notes"}]}</code> — 201 com a lista criada</p>
+<p class="m-0"><code>GET /api/lists?status=ACTIVE&page=0&size=20</code> — protegido — 200 com página <code>{content[], totalElements, totalPages, number, size}</code></p>
+<p class="m-0"><code>GET /api/lists/{id}</code> — protegido — 200 com a lista ou 404</p>
+<p class="m-0"><code>PATCH /api/lists/{id}</code> — corpo <code>{"name"?,"type"?,"status"?}</code> — 200</p>
+<p class="m-0"><code>DELETE /api/lists/{id}</code> — 204 sem corpo</p>
+<p class="m-0"><code>POST /api/lists/{id}/items</code> — corpo <code>{"name","quantity","unit","category","notes"}</code> — 200 com a lista atualizada</p>
+<p class="m-0"><code>PATCH /api/lists/{id}/items/{itemId}</code> — corpo <code>{"name"?,"quantity"?,"unit"?,"category"?,"checked"?,"price"?,"notes"?}</code> — 200</p>
+<p class="m-0"><code>DELETE /api/lists/{id}/items/{itemId}</code> — 200 com a lista atualizada</p>
+<p class="m-0">Enum type: WEEKLY, MONTHLY, ONE_OFF. Enum status: DRAFT, ACTIVE, COMPLETED, ARCHIVED.</p>
+<p class="m-0">Regra de PATCH: campo nulo significa "não alterar". <code>{"checked":true}</code> marca; <code>{"checked":false}</code> desmarca.</p>
+<p class="m-0">Campo <code>normalizedName</code> é calculado pelo servidor a partir do nome do item ("Café", "cafe" e "CAFÉ " viram o mesmo produto).</p>
+<p class="m-0">Regra de isolamento: acessar lista de outro usuário devolve 404, nunca 403.</p>
 </div>
 </details>
 
@@ -1192,6 +1219,8 @@ O Google recusou esta origem. O domínio desta página precisa estar em "Origens
 <div id="refreshDecode" class="decode-grid"></div>
 <span class="text-xs muted" id="refreshExp"></span>
 </div>
+<div class="decode-cell" id="accessLeft" hidden><div class="lbl">Falta expirar</div><div class="val" id="accessLeftVal"></div></div>
+<div class="err-box" id="accessWarn" hidden>access token quase expirando — renove antes de testar /api/me</div>
 <div class="warn-box" id="redisHint" hidden>
 Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: <strong id="redisSub">—</strong> · jti: <strong id="redisJti">—</strong>. Ela deve sumir após o logout.
 </div>
@@ -1250,20 +1279,142 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
 </div>
 </div>
 
-<!-- 8. Rotas protegidas -->
+<!-- 8. Rotas e proteção -->
 <div class="card panel card-sec">
 <header class="p-4 pb-0">
-<h2>8. Rotas protegidas</h2>
-<p>Verifica health público e a proteção de /api/qualquer.</p>
+<h2>8. Rotas e proteção (validação do JwtAuthenticationFilter)</h2>
+<p>Cada teste escreve no painel de resposta com o endpoint indicado.</p>
 </header>
 <div class="p-4 stack gap-3">
-<div class="route-row">
-<button class="btn" data-variant="outline" id="btnHealth">GET /actuator/health</button>
-<button class="btn" data-variant="outline" id="btnApiNoToken">GET /api/qualquer sem token</button>
-<button class="btn" data-variant="outline" id="btnApiToken">GET /api/qualquer com access token</button>
+<div class="stack gap-2">
+<div class="row between text-sm"><span id="routeSummary">0 de 8 conformes</span></div>
+<div style="background:var(--border);border-radius:99px;height:8px;overflow:hidden"><div id="routeBar" style="height:100%;width:0%;background:var(--success);transition:width .3s"></div></div>
 </div>
-<span class="hint">Com access token, 401 é esperado enquanto o JwtAuthenticationFilter não existir. 200 indica que o filtro funciona.</span>
+<div class="route-row">
+<button class="btn" data-variant="outline" id="btnHealth">GET /actuator/health — sem token</button>
+<button class="btn" data-variant="outline" id="btnInfo">GET /actuator/info — sem token</button>
+<button class="btn" data-variant="outline" id="btnMeToken">GET /api/me — com access token</button>
+<button class="btn" data-variant="outline" id="btnMeNoToken">GET /api/me — sem token</button>
+<button class="btn" data-variant="outline" id="btnMeRefresh">GET /api/me — com refresh token (deve falhar)</button>
+<button class="btn" data-variant="outline" id="btnMeBad">GET /api/me — com token adulterado</button>
+<button class="btn" data-variant="outline" id="btnQToken">GET /api/qualquer — com access token</button>
+<button class="btn" data-variant="outline" id="btnQNoToken">GET /api/qualquer — sem token</button>
+</div>
+<span class="hint" id="routeAuthHint">Botões com token ficam desabilitados até o login. Faça login na seção 2.</span>
 <div id="routeResult" class="text-sm stack gap-2"></div>
+</div>
+</div>
+
+<!-- 8b. Todos os testes de rota -->
+<div class="card panel card-sec">
+<header class="p-4 pb-0">
+<h2>8b. Rodar todos os testes de rota</h2>
+<p>Executa os oito testes da seção 8 em sequência, com 400 ms entre chamadas.</p>
+</header>
+<div class="p-4 stack gap-3">
+<button class="btn bigbtn" id="btnRouteAll">Rodar todos os testes de rota</button>
+<ul class="timeline" id="routeTimeline"></ul>
+<div id="routeVerdict"></div>
+</div>
+</div>
+
+<!-- 8c. Listas: CRUD integrado ao login -->
+<div class="card panel card-sec">
+<header class="p-4 pb-0">
+<h2>8c. Listas: CRUD integrado ao login</h2>
+<p>Usa automaticamente o access token da sessão. Em 401 tenta um refresh automático uma vez.</p>
+</header>
+<div class="p-4 stack gap-4">
+<div id="listsSessionMsg" class="err-box" hidden>sessão expirada — faça login novamente</div>
+<div class="stack gap-3">
+<span class="font-semibold text-sm">A) Criar lista</span>
+<div class="field"><label for="listName">Nome da lista</label><input class="input" id="listName" type="text" value="Compra da semana"></div>
+<div class="field"><label for="listType">Tipo</label>
+<select class="input" id="listType"><option value="WEEKLY">WEEKLY (Semanal)</option><option value="MONTHLY">MONTHLY (Mensal)</option><option value="ONE_OFF">ONE_OFF (Avulsa)</option></select></div>
+<div class="cols-2 gap-2">
+<div class="field"><label for="init1Name">Item 1</label><input class="input" id="init1Name" type="text" value="Café"><input class="input" id="init1Qty" type="number" value="2" min="0"><input class="input" id="init1Unit" type="text" value="un"></div>
+<div class="field"><label for="init2Name">Item 2</label><input class="input" id="init2Name" type="text" value="Arroz"><input class="input" id="init2Qty" type="number" value="1" min="0"><input class="input" id="init2Unit" type="text" value="kg"></div>
+</div>
+<span class="hint">Os dois itens iniciais são opcionais: deixe o nome vazio para não enviá-los.</span>
+<button class="btn" id="btnCreateList">Criar lista — POST /api/lists</button>
+<div class="row gap-2"><span class="text-sm" id="activeListLabel">Nenhuma lista ativa.</span><button class="btn" data-variant="outline" data-size="sm" id="btnCopyListId" disabled>Copiar id</button></div>
+</div>
+
+<div class="stack gap-3">
+<span class="font-semibold text-sm">B) Operações na lista</span>
+<span class="lists-disabled-hint" id="listOpsHint">crie uma lista primeiro</span>
+<div class="route-row">
+<button class="btn" data-variant="outline" id="btnListActive" disabled>Listar ativas — GET /api/lists?status=ACTIVE</button>
+<button class="btn" data-variant="outline" id="btnListAll" disabled>Listar todas — GET /api/lists</button>
+<button class="btn" data-variant="outline" id="btnGetList" disabled>Buscar por id — GET /api/lists/{id}</button>
+</div>
+<div id="listsView" class="stack gap-2"></div>
+<div class="field"><label for="anyId">Id qualquer</label><input class="input" id="anyId" type="text"></div>
+<button class="btn" data-variant="outline" id="btnGetAny">Buscar id informado</button>
+<div class="field"><label for="renameInput">Novo nome</label><input class="input" id="renameInput" type="text" value="Compra do mês"></div>
+<div class="route-row">
+<button class="btn" data-variant="outline" id="btnRename" disabled>Renomear — PATCH /api/lists/{id}</button>
+<button class="btn" data-variant="outline" id="btnArchive" disabled>Mudar status para ARCHIVED — PATCH /api/lists/{id}</button>
+</div>
+</div>
+
+<div class="stack gap-3">
+<span class="font-semibold text-sm">C) Itens da lista</span>
+<div class="cols-3 gap-2">
+<div class="field"><label for="newItemName">Novo item</label><input class="input" id="newItemName" type="text" value="Leite"></div>
+<div class="field"><label for="newItemQty">Quantidade</label><input class="input" id="newItemQty" type="number" value="1" min="0"></div>
+<div class="field"><label for="newItemUnit">Unidade</label><input class="input" id="newItemUnit" type="text" value="l"></div>
+</div>
+<button class="btn" id="btnAddItem" disabled>Adicionar item — POST /api/lists/{id}/items</button>
+<span class="text-sm" id="lastItemLabel">último item: —</span>
+<div class="cols-2 gap-2">
+<div class="field"><label for="opListId">listId</label><input class="input" id="opListId" type="text"></div>
+<div class="field"><label for="opItemId">itemId</label><input class="input" id="opItemId" type="text"></div>
+</div>
+<div class="route-row">
+<button class="btn" data-variant="outline" id="btnCheck" disabled>Marcar item — PATCH .../items/{itemId}</button>
+<button class="btn" data-variant="outline" id="btnUncheck" disabled>Desmarcar item — PATCH .../items/{itemId}</button>
+<button class="btn" data-variant="outline" id="btnQty5" disabled>Alterar quantidade para 5 — PATCH .../items/{itemId}</button>
+<button class="btn" data-variant="destructive" id="btnDelItem" disabled>Remover item — DELETE .../items/{itemId}</button>
+</div>
+<div class="shell-table-wrap" id="itemsView"></div>
+</div>
+
+<div class="stack gap-2">
+<span class="font-semibold text-sm">D) Verificação da normalização</span>
+<div id="normVerdict" class="text-sm"></div>
+<button class="btn" data-variant="outline" id="btnNormTest" disabled>Testar normalização com 'CAFÉ '</button>
+</div>
+
+<div class="stack gap-2">
+<span class="font-semibold text-sm">E) Remover lista</span>
+<button class="btn" data-variant="destructive" id="btnDeleteList" disabled>Excluir lista — DELETE /api/lists/{id}</button>
+</div>
+</div>
+</div>
+
+<!-- 8d. Isolamento entre usuários -->
+<div class="card panel card-sec">
+<header class="p-4 pb-0">
+<h2>8d. Isolamento entre usuários</h2>
+<p>Cole o access token de um SEGUNDO usuário para provar que a lista do primeiro não é acessível.</p>
+</header>
+<div class="p-4 stack gap-3">
+<div class="field"><label for="otherToken">Access token do segundo usuário</label><textarea class="input ta-mono" id="otherToken"></textarea></div>
+<button class="btn" id="btnIsolation" disabled>Buscar a lista do primeiro usuário com o token do segundo — GET /api/lists/{id}</button>
+<div id="isolationVerdict"></div>
+</div>
+</div>
+
+<!-- Progresso da semana 4 -->
+<div class="card panel card-sec">
+<header class="p-4 pb-0">
+<h2>Progresso da semana 4</h2>
+<p id="progressCount">0 de 12 validados</p>
+</header>
+<div class="p-4 stack gap-3">
+<ul class="checklist" id="progressList"></ul>
+<button class="btn bigbtn" id="btnSuite" disabled>Rodar suíte da semana 4</button>
 </div>
 </div>
 
@@ -1271,7 +1422,7 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
 <div class="card panel card-sec">
 <header class="p-4 pb-0">
 <h2>9. Fluxo automático completo</h2>
-<p>Login → refresh → reenvio do antigo → logout → refresh após logout, com 0,5 s entre passos.</p>
+<p>Login → refresh → GET /api/me com o access novo → reenvio do antigo → logout → GET /api/me com o access anterior → refresh após logout → criar lista com 2 itens → adicionar terceiro → marcar → buscar → remover → excluir lista.</p>
 </header>
 <div class="p-4 stack gap-3">
 <button class="btn bigbtn" id="btnFlow">Rodar fluxo completo</button>
@@ -1287,8 +1438,10 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
 <h2>Última resposta</h2>
 <p>Resultado da chamada mais recente.</p>
 </header>
-<div class="p-4 stack gap-2" id="respPanel">
-<span class="hint">Nenhuma chamada realizada ainda.</span>
+<div class="p-4 stack gap-2">
+<div id="respPanel" class="stack gap-2"><span class="hint">Nenhuma chamada realizada ainda.</span></div>
+<div class="row between"><span class="font-semibold text-sm">Histórico</span><button class="btn" data-variant="outline" data-size="sm" id="btnClearHist">Limpar histórico</button></div>
+<div class="hist" id="histList"></div>
 </div>
 </div>
 </aside>
@@ -1301,9 +1454,18 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
 <ul class="text-sm muted mt-2 stack gap-1">
 <li>Login devolve um par de tokens.</li>
 <li>Refresh devolve um par novo e diferente.</li>
+<li>/api/me responde 200 com access token.</li>
+<li>/api/me responde 401 sem token, com token adulterado e com refresh token.</li>
+<li>/api/qualquer com access token retorna 404.</li>
+<li>/actuator/health retorna 200.</li>
 <li>Refresh antigo retorna 401.</li>
 <li>Logout retorna 204.</li>
 <li>Refresh após logout retorna 401.</li>
+<li>Criar lista devolve 201 com id; listar ativas devolve a lista criada.</li>
+<li>Adicionar item devolve a lista com o item; marcar item muda checked para true.</li>
+<li>Remover item devolve a lista sem ele; excluir lista devolve 204.</li>
+<li>Buscar id de outro usuário devolve 404.</li>
+<li>normalizedName chega sem acento e em minúsculas.</li>
 <li>A chave <code>hartura:refresh:{userId}:{jti}</code> aparece no Upstash durante a sessão e some após o logout.</li>
 </ul>
 <p class="text-xs muted mt-2">Dica: o sub e o jti da sessão atual aparecem na seção 3 para facilitar a busca no Upstash.</p>
@@ -1375,6 +1537,20 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
       if (p.sub) { $('redisSub').textContent = p.sub; }
       if (p.jti) { $('redisJti').textContent = p.jti; $('redisHint').hidden = false; }
     }
+    if (kind === 'access') updateAccessLeft(p.exp);
+  }
+
+  function updateAccessLeft(exp) {
+    var box = $('accessLeft');
+    if (!exp) { box.hidden = true; return; }
+    var secs = exp - Math.floor(Date.now() / 1000);
+    var mins = Math.max(0, Math.floor(secs / 60));
+    box.hidden = false;
+    var val = $('accessLeftVal');
+    val.textContent = (secs <= 0 ? 'expirado' : mins + ' min');
+    val.className = 'val ' + (secs < 120 ? 'bad' : 'ok');
+    var warnEl = $('accessWarn');
+    if (warnEl) warnEl.hidden = !(secs < 120);
   }
 
   function cell(l, v) {
@@ -1389,12 +1565,14 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
   function setSession(access, refresh) {
     state.access = access || null;
     state.refresh = refresh || null;
+    if (typeof refreshRouteAuth === 'function') refreshRouteAuth();
     $('accessOut').value = access || '';
     $('refreshOut').value = refresh || '';
     renderDecode('accessDecode', 'accessExp', access, 'access');
     renderDecode('refreshDecode', 'refreshExp', refresh, 'refresh');
     $('sessionBadge').textContent = refresh ? 'Sessão ativa' : (state.loggedOut ? 'Sessão encerrada' : 'Sem sessão');
     $('btnRefresh').disabled = !refresh;
+    if (typeof refreshListUi === 'function') { setListButtonsEnabled(!!access); refreshListUi(); updateSuiteButton(); }
     $('refreshHint').textContent = refresh ? 'Pronto para rotacionar o refresh.' : 'Faça login na seção 2 para liberar.';
     $('btnLogout').disabled = !refresh;
     $('logoutHint').textContent = refresh ? 'Revoga o refresh atual.' : 'Faça login antes de sair.';
@@ -1415,11 +1593,8 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     h.textContent = label;
     var st = document.createElement('div');
     st.className = 'resp-status ' + statusClass(status);
-    st.textContent = 'HTTP ' + status;
-    var t = document.createElement('div');
-    t.className = 'text-xs muted';
-    t.textContent = ms + ' ms';
-    panel.append(h, st, t);
+    st.textContent = 'HTTP ' + status + ' · ' + ms + ' ms';
+    panel.append(h, st);
     var pre = document.createElement('pre');
     pre.className = 'pre-json';
     if (status === 204 || raw === '' || raw == null) {
@@ -1659,45 +1834,554 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     return r;
   }
 
+  var routeResults = {};
+  var ROUTE_TOTAL = 8;
+
+  var listState = { id: null, lastItemId: null, list: null, retried: false };
+  var progress = {};
+  var PROGRESS_ITEMS = [
+    ['create', 'Criar lista'], ['addItem', 'Adicionar item'], ['checkItem', 'Marcar item'],
+    ['uncheckItem', 'Desmarcar item'], ['qty', 'Alterar quantidade'], ['removeItem', 'Remover item'],
+    ['filterList', 'Listar com filtro'], ['getById', 'Buscar por id'], ['rename', 'Renomear'],
+    ['deleteList', 'Excluir lista'], ['norm', 'Normalização funcionando'], ['isolation', 'Isolamento entre usuários']
+  ];
+
+  function renderProgress() {
+    var ul = $('progressList');
+    ul.replaceChildren();
+    var ok = 0;
+    PROGRESS_ITEMS.forEach(function (it) {
+      var st = progress[it[0]];
+      if (st === 'ok') ok++;
+      var li = document.createElement('li');
+      li.textContent = it[1];
+      if (st) li.className = st;
+      ul.append(li);
+    });
+    $('progressCount').textContent = ok + ' de 12 validados';
+  }
+
+  function markProgress(key, passed) {
+    progress[key] = passed ? 'ok' : 'bad';
+    renderProgress();
+  }
+
+  function updateSuiteButton() {
+    $('btnSuite').disabled = !state.refresh;
+  }
+
+  function addHistory(label, method, path, status, ms, body) {
+    var list = $('histList');
+    var item = document.createElement('div');
+    item.className = 'hist-item stack gap-1';
+    var head = document.createElement('div');
+    head.className = 'font-semibold';
+    head.textContent = method + ' ' + path + ' · HTTP ' + status + ' · ' + ms + ' ms';
+    var sum = document.createElement('div');
+    sum.className = 'muted';
+    sum.textContent = label;
+    var pre = document.createElement('pre');
+    pre.className = 'pre-json hm';
+    var fmt = body || '(vazio)';
+    try { fmt = JSON.stringify(JSON.parse(body), null, 2); } catch (e) {}
+    pre.textContent = fmt;
+    var copy = document.createElement('button');
+    copy.className = 'btn';
+    copy.setAttribute('data-variant', 'outline');
+    copy.setAttribute('data-size', 'sm');
+    copy.textContent = 'Copiar JSON';
+    copy.addEventListener('click', function () { copyText(fmt, 'JSON copiado.'); });
+    item.append(head, sum, pre, copy);
+    list.prepend(item);
+  }
+
+  async function authCall(label, method, path, body) {
+    var r = await call(label, method, path, body, state.access ? { Authorization: 'Bearer ' + state.access } : {});
+    if (r.networkError) return r;
+    if (r.status === 401 && state.refresh && !listState.retried) {
+      listState.retried = true;
+      var rr = await refreshSilently();
+      listState.retried = false;
+      if (rr) {
+        $('listsSessionMsg').hidden = true;
+        var note = document.createElement('div');
+        note.className = 'retry-note';
+        note.textContent = 'token renovado automaticamente';
+        $('respPanel').append(note);
+        return call(label, method, path, body, { Authorization: 'Bearer ' + state.access });
+      }
+      $('listsSessionMsg').hidden = false;
+      setListButtonsEnabled(false);
+    }
+    return r;
+  }
+
+  async function refreshSilently() {
+    if (!state.refresh) return false;
+    var r = await call('POST /auth/refresh (automático)', 'POST', '/auth/refresh', { refreshToken: state.refresh });
+    if (r.status === 200 && r.json && r.json.accessToken) {
+      setSession(r.json.accessToken, r.json.refreshToken);
+      return true;
+    }
+    return false;
+  }
+
+  function setListButtonsEnabled(on) {
+    ['btnListActive', 'btnListAll', 'btnGetList', 'btnRename', 'btnArchive', 'btnAddItem', 'btnCheck', 'btnUncheck', 'btnQty5', 'btnDelItem', 'btnNormTest', 'btnDeleteList', 'btnCopyListId', 'btnIsolation', 'btnSuite'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (id === 'btnIsolation') el.disabled = !on || !listState.id;
+      else if (id === 'btnSuite') el.disabled = !on || !state.refresh;
+      else if (id === 'btnCopyListId') el.disabled = !on || !listState.id;
+      else if (id === 'btnGetList' || id === 'btnRename' || id === 'btnArchive' || id === 'btnAddItem' || id === 'btnNormTest' || id === 'btnDeleteList' || id === 'btnListActive' || id === 'btnListAll') el.disabled = !on || (id !== 'btnListActive' && id !== 'btnListAll' && !listState.id);
+      else el.disabled = !on;
+    });
+    if (on) {
+      $('btnListActive').disabled = false;
+      $('btnListAll').disabled = false;
+    }
+  }
+
+  function refreshListUi() {
+    var has = !!listState.id;
+    $('activeListLabel').textContent = has ? 'lista ativa: ' + listState.id : 'Nenhuma lista ativa.';
+    $('btnCopyListId').disabled = !has;
+    $('listOpsHint').hidden = has;
+    ['btnGetList', 'btnRename', 'btnArchive', 'btnAddItem', 'btnNormTest', 'btnDeleteList'].forEach(function (id) { $(id).disabled = !has; });
+    ['btnCheck', 'btnUncheck', 'btnQty5', 'btnDelItem'].forEach(function (id) { $(id).disabled = !has; });
+    $('btnIsolation').disabled = !has;
+    if (has && !$('opListId').value) $('opListId').value = listState.id;
+    $('btnListActive').disabled = !state.access;
+    $('btnListAll').disabled = !state.access;
+    $('btnCreateList').disabled = !state.access;
+  }
+
+  function renderListCard(l) {
+    var card = document.createElement('div');
+    card.className = 'list-card stack gap-1';
+    var total = (l.items || []).length;
+    var checked = (l.items || []).filter(function (i) { return i.checked; }).length;
+    card.innerHTML = '';
+    var t = document.createElement('div'); t.className = 'font-semibold'; t.textContent = l.name;
+    var m = document.createElement('div'); m.className = 'muted';
+    m.textContent = 'tipo ' + l.type + ' · status ' + l.status + ' · ' + total + ' itens · ' + checked + ' marcados · id ' + l.id;
+    card.append(t, m);
+    return card;
+  }
+
+  function renderItems(l) {
+    var wrap = $('itemsView');
+    wrap.replaceChildren();
+    if (!l || !l.items) return;
+    var table = document.createElement('table');
+    table.className = 'shell-table';
+    var thead = document.createElement('thead');
+    var htr = document.createElement('tr');
+    ['id', 'nome', 'normalizedName', 'quantidade', 'unidade', 'checked'].forEach(function (h) {
+      var th = document.createElement('th'); th.textContent = h; htr.append(th);
+    });
+    thead.append(htr); table.append(thead);
+    var tbody = document.createElement('tbody');
+    l.items.forEach(function (it) {
+      var tr = document.createElement('tr');
+      [it.id, it.name, it.normalizedName, it.quantity, it.unit, String(it.checked)].forEach(function (v, idx) {
+        var td = document.createElement('td');
+        td.textContent = v == null ? '—' : v;
+        if (idx === 2) td.className = 'norm-col';
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    wrap.append(table);
+  }
+
+  function setList(l) {
+    listState.list = l;
+    if (l && l.id != null) listState.id = String(l.id);
+    refreshListUi();
+    renderItems(l);
+  }
+
+  function showListsView(content) {
+    var v = $('listsView');
+    v.replaceChildren();
+    (content || []).forEach(function (l) { v.append(renderListCard(l)); });
+  }
+
+  async function doCreateList() {
+    var items = [];
+    [[1], [2]].forEach(function (x) {
+      var n = $('init' + x[0] + 'Name').value.trim();
+      if (!n) return;
+      items.push({ name: n, quantity: Number($('init' + x[0] + 'Qty').value) || 0, unit: $('init' + x[0] + 'Unit').value.trim(), category: null, notes: null });
+    });
+    var body = { name: $('listName').value.trim(), type: $('listType').value, items: items };
+    var r = await authCall('POST /api/lists', 'POST', '/api/lists', body);
+    if (r.networkError) return r;
+    if (r.status === 201 && r.json) { setList(r.json); addHistory('criar lista', 'POST', '/api/lists', r.status, r.ms, r.body); }
+    else { toastErr('Criação falhou (HTTP ' + r.status + ').'); }
+    return r;
+  }
+
+  async function doListActive() {
+    var r = await authCall('GET /api/lists?status=ACTIVE', 'GET', '/api/lists?status=ACTIVE&page=0&size=20');
+    if (r.status === 200 && r.json) showListsView(r.json.content);
+    return r;
+  }
+
+  async function doListAll() {
+    var r = await authCall('GET /api/lists', 'GET', '/api/lists?page=0&size=20');
+    if (r.status === 200 && r.json) showListsView(r.json.content);
+    return r;
+  }
+
+  async function doGetList(id) {
+    var target = id || listState.id;
+    var r = await authCall('GET /api/lists/{id}', 'GET', '/api/lists/' + target);
+    if (r.status === 200 && r.json) setList(r.json);
+    return r;
+  }
+
+  async function doGetAny() {
+    var id = $('anyId').value.trim();
+    if (!id) { toastErr('Informe um id.'); return null; }
+    var r = await authCall('GET /api/lists/' + id, 'GET', '/api/lists/' + id);
+    var box = $('listsView');
+    var v = document.createElement('div');
+    if (r.status === 404) { v.className = 'verdict ok'; v.textContent = 'isolamento OK'; }
+    else if (r.status === 200) { v.className = 'verdict bad'; v.textContent = 'id encontrado (HTTP 200)'; }
+    else { v.className = 'verdict bad'; v.textContent = 'HTTP ' + r.status; }
+    box.prepend(v);
+    return r;
+  }
+
+  async function doRename() {
+    var r = await authCall('PATCH /api/lists/{id}', 'PATCH', '/api/lists/' + listState.id, { name: $('renameInput').value.trim() });
+    if (r.status === 200 && r.json) setList(r.json);
+    return r;
+  }
+
+  async function doArchive() {
+    var r = await authCall('PATCH /api/lists/{id} status', 'PATCH', '/api/lists/' + listState.id, { status: 'ARCHIVED' });
+    if (r.status === 200 && r.json) setList(r.json);
+    return r;
+  }
+
+  async function doAddItem() {
+    var name = $('newItemName').value.trim();
+    var body = { name: name, quantity: Number($('newItemQty').value) || 0, unit: $('newItemUnit').value.trim(), category: null, notes: null };
+    var r = await authCall('POST /api/lists/{id}/items', 'POST', '/api/lists/' + listState.id + '/items', body);
+    if (r.status === 200 && r.json) {
+      setList(r.json);
+      var items = r.json.items || [];
+      var last = items[items.length - 1];
+      if (last) {
+        listState.lastItemId = String(last.id);
+        $('lastItemLabel').textContent = 'último item: ' + last.id;
+        $('opItemId').value = last.id;
+      }
+      verifyNormalization(name, last);
+    }
+    return r;
+  }
+
+  function verifyNormalization(sent, item) {
+    var box = $('normVerdict');
+    var nn = item && item.normalizedName;
+    var sentNorm = String(sent).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    var hasAccentOrCase = /[^\x00-\x7F]/.test(sent) || sent !== sent.toLowerCase();
+    if (nn == null || nn === sent) {
+      box.className = 'verdict bad';
+      box.textContent = 'normalização NÃO está rodando';
+      markProgress('norm', false);
+    } else if (hasAccentOrCase && nn === sentNorm) {
+      box.className = 'verdict ok';
+      box.textContent = "normalização funcionando: '" + sent + "' → '" + nn + "'";
+      markProgress('norm', true);
+    } else if (nn === sentNorm) {
+      box.className = 'verdict ok';
+      box.textContent = "normalização funcionando: '" + sent + "' → '" + nn + "'";
+      markProgress('norm', true);
+    } else {
+      box.className = 'verdict bad';
+      box.textContent = 'normalização NÃO está rodando';
+      markProgress('norm', false);
+    }
+  }
+
+  async function doNormTest() {
+    var txt = 'CAFÉ ';
+    var r = await authCall('POST /api/lists/{id}/items (teste normalização)', 'POST', '/api/lists/' + listState.id + '/items', { name: txt, quantity: 1, unit: 'un', category: null, notes: null });
+    if (r.status === 200 && r.json) {
+      setList(r.json);
+      var items = r.json.items || [];
+      verifyNormalization(txt, items[items.length - 1]);
+    }
+    return r;
+  }
+
+  function itemOpIds() {
+    return { l: $('opListId').value.trim() || listState.id, i: $('opItemId').value.trim() || listState.lastItemId };
+  }
+
+  async function doItemPatch(body, label) {
+    var ids = itemOpIds();
+    var r = await authCall(label, 'PATCH', '/api/lists/' + ids.l + '/items/' + ids.i, body);
+    if (r.status === 200 && r.json) setList(r.json);
+    return r;
+  }
+
+  async function doDeleteItem() {
+    var ids = itemOpIds();
+    var r = await authCall('DELETE /api/lists/{id}/items/{itemId}', 'DELETE', '/api/lists/' + ids.l + '/items/' + ids.i);
+    if (r.status === 200 && r.json) setList(r.json);
+    return r;
+  }
+
+  async function doDeleteList() {
+    var r = await authCall('DELETE /api/lists/{id}', 'DELETE', '/api/lists/' + listState.id);
+    if (r.status === 204) {
+      listState.id = null; listState.list = null; listState.lastItemId = null;
+      $('listsView').replaceChildren();
+      $('itemsView').replaceChildren();
+      $('lastItemLabel').textContent = 'último item: —';
+      refreshListUi();
+      toastOk('Lista excluída.');
+    }
+    return r;
+  }
+
+  async function doIsolation() {
+    var tok = $('otherToken').value.trim();
+    if (!tok) { toastErr('Cole o token do segundo usuário.'); return null; }
+    var r = await call('GET /api/lists/{id} (outro usuário)', 'GET', '/api/lists/' + listState.id, undefined, { Authorization: 'Bearer ' + tok });
+    if (r.networkError) return r;
+    var v = $('isolationVerdict');
+    var d = document.createElement('div');
+    if (r.status === 404) { d.className = 'verdict ok'; d.textContent = 'isolamento OK: lista de outro usuário não acessível'; markProgress('isolation', true); }
+    else if (r.status === 200) { d.className = 'verdict bad'; d.textContent = 'FALHA DE SEGURANÇA: dados de outro usuário expostos'; markProgress('isolation', false); }
+    else if (r.status === 403) { d.className = 'verdict warn'; d.textContent = '403 confirma que a lista existe — o correto seria 404'; markProgress('isolation', false); }
+    else { d.className = 'verdict bad'; d.textContent = 'HTTP ' + r.status; markProgress('isolation', false); }
+    v.replaceChildren(d);
+    return r;
+  }
+
+  async function runSuite() {
+    progress = {};
+    renderProgress();
+    var r = await doCreateList();
+    markProgress('create', !!(r && r.status === 201 && listState.id));
+    await sleep(400);
+    r = await doAddItem();
+    markProgress('addItem', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doItemPatch({ checked: true }, 'PATCH .../items/{itemId} marcar');
+    markProgress('checkItem', !!(r && r.status === 200 && r.json && r.json.items && r.json.items.some(function (i) { return i.checked === true; })));
+    await sleep(400);
+    r = await doItemPatch({ checked: false }, 'PATCH .../items/{itemId} desmarcar');
+    markProgress('uncheckItem', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doItemPatch({ quantity: 5 }, 'PATCH .../items/{itemId} quantidade');
+    markProgress('qty', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doDeleteItem();
+    markProgress('removeItem', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doListActive();
+    markProgress('filterList', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doGetList();
+    markProgress('getById', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doRename();
+    markProgress('rename', !!(r && r.status === 200));
+    await sleep(400);
+    r = await doDeleteList();
+    markProgress('deleteList', !!(r && r.status === 204));
+    await sleep(400);
+    markProgress('norm', !!progress.norm && progress.norm === 'ok');
+    markProgress('isolation', progress.isolation === 'ok');
+  }
+
+  function updateRouteSummary() {
+    var done = Object.keys(routeResults).length;
+    var ok = 0;
+    Object.keys(routeResults).forEach(function (k) { if (routeResults[k] === 'ok') ok++; });
+    $('routeSummary').textContent = ok + ' de ' + ROUTE_TOTAL + ' conformes';
+    $('routeBar').style.width = (ok / ROUTE_TOTAL * 100) + '%';
+  }
+
+  function routeNote(kind, text) {
+    var box = $('routeResult');
+    var p = document.createElement('div');
+    p.className = kind;
+    p.textContent = text;
+    box.append(p);
+    return p;
+  }
+
+  function setRouteOutcome(key, verdictKind) {
+    routeResults[key] = verdictKind;
+    updateRouteSummary();
+  }
+
+  function refreshRouteAuth() {
+    var hasAccess = !!state.access;
+    var hasRefresh = !!state.refresh;
+    $('btnMeToken').disabled = !hasAccess;
+    $('btnQToken').disabled = !hasAccess;
+    $('btnMeRefresh').disabled = !hasRefresh;
+    $('routeAuthHint').textContent = (hasAccess && hasRefresh) ? 'Tokens disponíveis para os testes.' : 'Botões com token ficam desabilitados até o login. Faça login na seção 2.';
+  }
+
+  function emptyRouteResult() {
+    $('routeResult').replaceChildren();
+  }
+
   async function doHealth() {
-    var r = await call('GET /actuator/health', 'GET', '/actuator/health');
+    emptyRouteResult();
+    var r = await call('GET /actuator/health — sem token', 'GET', '/actuator/health');
     if (r.networkError) return r;
-    var box = $('routeResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    p.className = r.status === 200 ? 'ok' : 'bad';
-    p.textContent = 'Esperado 200 — recebido ' + r.status;
-    box.append(p);
+    var ok = r.status === 200;
+    routeNote(ok ? 'ok' : 'bad', (ok ? 'Conforme: ' : 'Divergente: ') + 'esperado 200 — recebido ' + r.status);
+    setRouteOutcome('health', ok ? 'ok' : 'bad');
     return r;
   }
 
-  async function doApiNoToken() {
-    var r = await call('GET /api/qualquer sem token', 'GET', '/api/qualquer');
+  async function doInfo() {
+    emptyRouteResult();
+    var r = await call('GET /actuator/info — sem token', 'GET', '/actuator/info');
     if (r.networkError) return r;
-    var box = $('routeResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    if (r.status === 401) { p.className = 'ok'; p.textContent = 'Protegida corretamente (401).'; }
-    else if (r.status === 403) { p.className = 'warn warn-box'; p.textContent = 'Aviso: 403 — provavelmente falta um HttpStatusEntryPoint na SecurityConfig.'; }
-    else if (r.status === 404) { p.className = 'warn warn-box'; p.textContent = 'Aviso: 404 — a SecurityConfig provavelmente não está sendo aplicada.'; }
-    else if (r.status === 200) { p.className = 'bad err-box'; p.textContent = 'ALERTA: rota desprotegida — respondeu 200 sem token.'; }
-    else { p.className = 'warn'; p.textContent = 'Status ' + r.status; }
-    box.append(p);
+    if (r.status === 200) { routeNote('ok', 'Conforme: 200'); setRouteOutcome('info', 'ok'); }
+    else if (r.status === 404) { routeNote('muted', 'Aceitável: 404 — endpoint não exposto'); setRouteOutcome('info', 'ok'); }
+    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('info', 'bad'); }
     return r;
   }
 
-  async function doApiToken() {
-    if (!state.access) { toastErr('Faça login antes para ter um access token.'); return null; }
-    var r = await call('GET /api/qualquer com access token', 'GET', '/api/qualquer', undefined, { Authorization: 'Bearer ' + state.access });
+  async function doMeToken() {
+    emptyRouteResult();
+    if (!state.access) { toastErr('Faça login antes.'); return null; }
+    var r = await call('GET /api/me — com access token', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.access });
     if (r.networkError) return r;
+    if (r.status !== 200) { routeNote('bad', 'Divergente: esperado 200 — recebido ' + r.status); setRouteOutcome('me-token', 'bad'); return r; }
     var box = $('routeResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    if (r.status === 200) { p.className = 'ok'; p.textContent = '200 — o JwtAuthenticationFilter está funcionando.'; }
-    else if (r.status === 401) { p.className = 'warn'; p.textContent = '401 — esperado enquanto o JwtAuthenticationFilter não existir.'; }
-    else { p.className = 'warn'; p.textContent = 'Status ' + r.status; }
-    box.append(p);
+    var pre = document.createElement('pre');
+    pre.className = 'pre-json';
+    var j = r.json || {};
+    pre.textContent = ['id: ' + j.id, 'email: ' + j.email, 'name: ' + j.name, 'roles: ' + JSON.stringify(j.roles), 'active: ' + j.active, 'createdAt: ' + j.createdAt].join('\n');
+    box.append(pre);
+    var claims = decodeJwt(state.access) || {};
+    var same = claims.sub != null && String(claims.sub) === String(j.id);
+    routeNote(same ? 'ok' : 'bad', same ? 'sub confere com o id retornado' : 'DIVERGÊNCIA: sub não bate com o id');
+    setRouteOutcome('me-token', same ? 'ok' : 'bad');
     return r;
+  }
+
+  async function doMeNoToken() {
+    emptyRouteResult();
+    var r = await call('GET /api/me — sem token', 'GET', '/api/me');
+    if (r.networkError) return r;
+    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-none', 'ok'); }
+    else if (r.status === 200) { routeNote('err-box bad', 'ALERTA: rota desprotegida — respondeu 200 sem token.'); setRouteOutcome('me-none', 'bad'); }
+    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-none', 'bad'); }
+    return r;
+  }
+
+  async function doMeRefresh() {
+    emptyRouteResult();
+    if (!state.refresh) { toastErr('Faça login antes.'); return null; }
+    var r = await call('GET /api/me — com refresh token (deve falhar)', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.refresh });
+    if (r.networkError) return r;
+    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-refresh', 'ok'); }
+    else if (r.status === 200) { routeNote('err-box bad', 'FALHA DE SEGURANÇA: refresh token está valendo como access. Falta a checagem de type no filtro.'); setRouteOutcome('me-refresh', 'bad'); }
+    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-refresh', 'bad'); }
+    return r;
+  }
+
+  async function doMeBad() {
+    emptyRouteResult();
+    var r = await call('GET /api/me — com token adulterado', 'GET', '/api/me', undefined, { Authorization: 'Bearer abc.def.ghi' });
+    if (r.networkError) return r;
+    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-bad', 'ok'); }
+    else if (r.status >= 500) { routeNote('warn warn-box', 'Aviso: o filtro está lançando exceção em vez de apenas não autenticar (HTTP ' + r.status + ').'); setRouteOutcome('me-bad', 'bad'); }
+    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-bad', 'bad'); }
+    return r;
+  }
+
+  async function doQToken() {
+    emptyRouteResult();
+    if (!state.access) { toastErr('Faça login antes.'); return null; }
+    var r = await call('GET /api/qualquer — com access token', 'GET', '/api/qualquer', undefined, { Authorization: 'Bearer ' + state.access });
+    if (r.networkError) return r;
+    var ok = false;
+    if (r.status === 404) { routeNote('ok', 'Filtro OK: autenticou e a rota não existe'); ok = true; }
+    else if (r.status === 401) routeNote('bad', 'Filtro não autenticou');
+    else if (r.status === 403) routeNote('warn warn-box', 'falta HttpStatusEntryPoint na SecurityConfig');
+    else routeNote('bad', 'Divergente: recebido ' + r.status);
+    setRouteOutcome('q-token', ok ? 'ok' : 'bad');
+    return r;
+  }
+
+  async function doQNoToken() {
+    emptyRouteResult();
+    var r = await call('GET /api/qualquer — sem token', 'GET', '/api/qualquer');
+    if (r.networkError) return r;
+    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('q-none', 'ok'); }
+    else { routeNote('bad', 'Divergente: esperado 401 — recebido ' + r.status); setRouteOutcome('q-none', 'bad'); }
+    return r;
+  }
+
+  async function runAllRoutes() {
+    var tl = $('routeTimeline');
+    tl.replaceChildren();
+    $('routeVerdict').replaceChildren();
+    routeResults = {};
+    updateRouteSummary();
+    var tests = [
+      ['health', 'GET /actuator/health', doHealth, function (r) { return r.status === 200; }],
+      ['info', 'GET /actuator/info', doInfo, function (r) { return r.status === 200 || r.status === 404; }],
+      ['me-token', 'GET /api/me com access', doMeToken, function (r) { return r.status === 200 && routeResults['me-token'] === 'ok'; }],
+      ['me-none', 'GET /api/me sem token', doMeNoToken, function (r) { return r.status === 401; }],
+      ['me-refresh', 'GET /api/me com refresh', doMeRefresh, function (r) { return r.status === 401; }],
+      ['me-bad', 'GET /api/me token adulterado', doMeBad, function (r) { return r.status === 401; }],
+      ['q-token', 'GET /api/qualquer com access', doQToken, function (r) { return r.status === 404; }],
+      ['q-none', 'GET /api/qualquer sem token', doQNoToken, function (r) { return r.status === 401; }]
+    ];
+    var div = 0;
+    for (var i = 0; i < tests.length; i++) {
+      var t = tests[i];
+      if (i > 0) await sleep(400);
+      var r = await t[2]();
+      var li = document.createElement('li');
+      var dot = document.createElement('span');
+      var txt = document.createElement('div');
+      var title = document.createElement('div'); title.className = 'font-semibold text-sm'; title.textContent = t[1];
+      var verdict = document.createElement('div'); verdict.className = 'text-xs muted';
+      var st = document.createElement('span'); st.className = 'text-xs';
+      if (!r) {
+        dot.className = 'dot info';
+        verdict.textContent = 'não executado (pré-requisito ausente)';
+        st.textContent = '—';
+      } else if (r.networkError) {
+        dot.className = 'dot bad'; div++;
+        verdict.textContent = 'erro de rede';
+        st.textContent = 'rede';
+      } else {
+        var expected = t[3](r);
+        dot.className = 'dot ' + (expected ? 'ok' : 'bad');
+        if (!expected) div++;
+        verdict.textContent = expected ? 'conforme o esperado' : 'divergente do esperado';
+        st.textContent = 'HTTP ' + r.status;
+      }
+      txt.append(title, verdict);
+      li.append(dot, txt, st);
+      tl.append(li);
+    }
+    var v = document.createElement('div');
+    if (div === 0) { v.className = 'verdict ok'; v.textContent = 'Proteção validada'; }
+    else { v.className = 'verdict bad'; v.textContent = div + ' divergência' + (div > 1 ? 's' : '') + ' encontrada' + (div > 1 ? 's' : ''); }
+    $('routeVerdict').replaceChildren(v);
   }
 
   // ---------- fluxo automático ----------
@@ -1724,6 +2408,7 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     var steps = [];
 
     var r1 = await doLogin();
+    if (r1 && r1.status === 200) refreshListUi();
     if (!r1 || r1.networkError || r1.status !== 200) {
       var s1 = timelineAdd('bad', 'Login', 'Esperado 200 com par de tokens');
       s1.textContent = r1 && r1.status ? 'HTTP ' + r1.status : 'erro de rede'; div++;
@@ -1741,6 +2426,11 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     }
 
     await sleep(500);
+    var rNew = await call('GET /api/me com access NOVO', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.access });
+    if (rNew && rNew.status === 200) timelineAdd('ok', 'GET /api/me com access novo', 'Access novo aceito').textContent = 'HTTP 200';
+    else { var stN = timelineAdd('bad', 'GET /api/me com access novo', 'Esperado 200'); stN.textContent = rNew && rNew.status ? 'HTTP ' + rNew.status : 'erro'; div++; }
+
+    await sleep(500);
     var r3 = await doReuse();
     if (r3 && r3.status === 401) timelineAdd('ok', 'Reenvio do refresh antigo', 'Revogado como esperado').textContent = 'HTTP 401';
     else { var st3 = timelineAdd('bad', 'Reenvio do refresh antigo', 'Esperado 401'); st3.textContent = r3 && r3.status ? 'HTTP ' + r3.status : 'erro'; div++; }
@@ -1751,11 +2441,49 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     else { var st4 = timelineAdd('bad', 'Logout', 'Esperado 204'); st4.textContent = r4 && r4.status ? 'HTTP ' + r4.status : 'erro'; div++; }
 
     await sleep(500);
+    var accessAnterior = state.access;
+    var rOld = accessAnterior ? await call('GET /api/me com access anterior (informativo)', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + accessAnterior }) : null;
+    if (rOld && rOld.status === 200) timelineAdd('info', 'GET /api/me com access anterior', 'Informativo: access continua válido até expirar (não é revogado no logout)').textContent = 'HTTP 200';
+    else if (rOld) timelineAdd('info', 'GET /api/me com access anterior', 'Informativo: access não aceito após logout').textContent = 'HTTP ' + rOld.status;
+
+    await sleep(500);
     var r5 = await doPostLogout();
     if (r5 && r5.status === 401) timelineAdd('ok', 'Refresh após logout', 'Negado como esperado').textContent = 'HTTP 401';
     else { var st5 = timelineAdd('bad', 'Refresh após logout', 'Esperado 401'); st5.textContent = r5 && r5.status ? 'HTTP ' + r5.status : 'erro'; div++; }
 
+    var rl = await runListsFlowSteps();
+    div += rl;
+
     finishFlow(div);
+  }
+
+  async function runListsFlowSteps() {
+    var d = 0;
+    await sleep(400);
+    var c = await doCreateList();
+    if (!c || c.status !== 201) { timelineAdd('bad', 'Criar lista (2 itens)', 'Esperado 201').textContent = c && c.status ? 'HTTP ' + c.status : 'erro'; return d + 1; }
+    timelineAdd('ok', 'Criar lista (2 itens)', 'Lista criada').textContent = 'HTTP 201';
+    await sleep(400);
+    var a = await doAddItem();
+    if (a && a.status === 200) timelineAdd('ok', 'Adicionar terceiro item', 'Lista com o item').textContent = 'HTTP 200';
+    else { timelineAdd('bad', 'Adicionar terceiro item', 'Esperado 200').textContent = a && a.status ? 'HTTP ' + a.status : 'erro'; d++; }
+    await sleep(400);
+    var m = await doItemPatch({ checked: true }, 'PATCH marcar (fluxo)');
+    if (m && m.status === 200) timelineAdd('ok', 'Marcar item', 'checked = true').textContent = 'HTTP 200';
+    else { timelineAdd('bad', 'Marcar item', 'Esperado 200').textContent = m && m.status ? 'HTTP ' + m.status : 'erro'; d++; }
+    await sleep(400);
+    var g = await doGetList();
+    if (g && g.status === 200) timelineAdd('ok', 'Buscar lista', 'Lista recuperada').textContent = 'HTTP 200';
+    else { timelineAdd('bad', 'Buscar lista', 'Esperado 200').textContent = g && g.status ? 'HTTP ' + g.status : 'erro'; d++; }
+    await sleep(400);
+    var rm = await doDeleteItem();
+    if (rm && rm.status === 200) timelineAdd('ok', 'Remover item', 'Item removido').textContent = 'HTTP 200';
+    else { timelineAdd('bad', 'Remover item', 'Esperado 200').textContent = rm && rm.status ? 'HTTP ' + rm.status : 'erro'; d++; }
+    await sleep(400);
+    var dl = await doDeleteList();
+    if (dl && dl.status === 204) timelineAdd('ok', 'Excluir lista', 'Sem corpo').textContent = 'HTTP 204';
+    else { timelineAdd('bad', 'Excluir lista', 'Esperado 204').textContent = dl && dl.status ? 'HTTP ' + dl.status : 'erro'; d++; }
+    return d;
   }
 
   function finishFlow(div) {
@@ -1783,8 +2511,37 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     $('btnLogout').addEventListener('click', doLogout);
     $('btnPostLogout').addEventListener('click', doPostLogout);
     $('btnHealth').addEventListener('click', doHealth);
-    $('btnApiNoToken').addEventListener('click', doApiNoToken);
-    $('btnApiToken').addEventListener('click', doApiToken);
+    $('btnInfo').addEventListener('click', doInfo);
+    $('btnMeToken').addEventListener('click', doMeToken);
+    $('btnMeNoToken').addEventListener('click', doMeNoToken);
+    $('btnMeRefresh').addEventListener('click', doMeRefresh);
+    $('btnMeBad').addEventListener('click', doMeBad);
+    $('btnQToken').addEventListener('click', doQToken);
+    $('btnQNoToken').addEventListener('click', doQNoToken);
+    $('btnRouteAll').addEventListener('click', runAllRoutes);
+    $('btnCreateList').addEventListener('click', doCreateList);
+    $('btnListActive').addEventListener('click', doListActive);
+    $('btnListAll').addEventListener('click', doListAll);
+    $('btnGetList').addEventListener('click', function () { doGetList(); });
+    $('btnGetAny').addEventListener('click', doGetAny);
+    $('btnRename').addEventListener('click', doRename);
+    $('btnArchive').addEventListener('click', doArchive);
+    $('btnAddItem').addEventListener('click', doAddItem);
+    $('btnCheck').addEventListener('click', function () { doItemPatch({ checked: true }, 'PATCH .../items/{itemId} marcar'); });
+    $('btnUncheck').addEventListener('click', function () { doItemPatch({ checked: false }, 'PATCH .../items/{itemId} desmarcar'); });
+    $('btnQty5').addEventListener('click', function () { doItemPatch({ quantity: 5 }, 'PATCH .../items/{itemId} quantidade'); });
+    $('btnDelItem').addEventListener('click', doDeleteItem);
+    $('btnNormTest').addEventListener('click', doNormTest);
+    $('btnDeleteList').addEventListener('click', doDeleteList);
+    $('btnCopyListId').addEventListener('click', function () { copyText(listState.id, 'Id copiado.'); });
+    $('btnIsolation').addEventListener('click', doIsolation);
+    $('btnSuite').addEventListener('click', runSuite);
+    $('btnClearHist').addEventListener('click', function () { $('histList').replaceChildren(); });
+    renderProgress();
+    refreshListUi();
+    updateSuiteButton();
+    updateRouteSummary();
+    refreshRouteAuth();
     $('btnFlow').addEventListener('click', runFlow);
 
     $('btnCopyAccess').addEventListener('click', function () { copyText($('accessOut').value, 'Access token copiado.'); });
@@ -1792,6 +2549,7 @@ Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: 
     $('btnPrint').addEventListener('click', function () { window.print(); });
 
     setSession(null, null);
+    setListButtonsEnabled(false);
     $('btnReuse').disabled = true;
     $('btnPostLogout').disabled = true;
   }

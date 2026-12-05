@@ -37,6 +37,8 @@ public class User {
     @LastModifiedDate
     private Instant updatedAt;
 
+    private String householdId;
+
     public String getId() {
         return id;
     }
@@ -101,4 +103,11 @@ public class User {
         this.updatedAt = updatedAt;
     }
 
+    public String getHouseholdId() {
+        return householdId;
+    }
+
+    public void setHouseholdId(String householdId) {
+        this.householdId = householdId;
+    }
 }
