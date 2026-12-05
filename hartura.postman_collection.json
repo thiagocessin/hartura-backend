@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Hartura API",
-    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam automaticamente os tokens na collection.",
+    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam os tokens; criar lista e adicionar item salvam seus IDs na collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -105,6 +105,138 @@
       }
     },
     {
+      "name": "Listas",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Criar lista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const lista = pm.response.json();",
+                  "    pm.test('Lista criada contém id', function () {",
+                  "        pm.expect(lista.id).to.be.a('string').and.not.empty;",
+                  "        pm.collectionVariables.set('listId', lista.id);",
+                  "        pm.collectionVariables.set('itemId', '');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compras da semana\",\n  \"type\": \"WEEKLY\",\n  \"items\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/lists"
+          }
+        },
+        {
+          "name": "Listar listas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/lists?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "lists"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "status", "value": "ACTIVE", "disabled": true },
+                { "key": "sort", "value": "createdAt,desc", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar lista",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        },
+        {
+          "name": "Atualizar lista",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compras atualizadas\",\n  \"type\": \"WEEKLY\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        },
+        {
+          "name": "Adicionar item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const lista = pm.response.json();",
+                  "    pm.test('Lista contém o item adicionado', function () {",
+                  "        pm.expect(lista.items).to.be.an('array').that.is.not.empty;",
+                  "        const item = lista.items[lista.items.length - 1];",
+                  "        pm.expect(item.id).to.be.a('string').and.not.empty;",
+                  "        pm.collectionVariables.set('itemId', item.id);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Arroz\",\n  \"quantity\": 1,\n  \"unit\": \"kg\",\n  \"category\": \"Mercearia\",\n  \"notes\": \"Integral\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items"
+          }
+        },
+        {
+          "name": "Atualizar item",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"checked\": true,\n  \"price\": 10.50\n}"
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Remover item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Remover lista",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        }
+      ]
+    },
+    {
       "name": "Saúde",
       "request": {
         "method": "GET",
@@ -123,6 +255,8 @@
     { "key": "baseUrl", "value": "http://localhost:8080" },
     { "key": "googleIdToken", "value": "" },
     { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" }
+    { "key": "refreshToken", "value": "" },
+    { "key": "listId", "value": "" },
+    { "key": "itemId", "value": "" }
   ]
 }
