@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Hartura API",
-    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam os tokens; criar lista e adicionar item salvam seus IDs na collection.",
+    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam os tokens; criar lista, adicionar item e criar item na despensa salvam seus IDs na collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -221,6 +221,28 @@
           }
         },
         {
+          "name": "Concluir lista",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('idempotencyKey')) {",
+                  "    pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "description": "Marque ao menos um item como comprado antes de concluir. A chave é mantida para repetição segura: limpe idempotencyKey antes de concluir outra lista ou iniciar outra operação.",
+            "method": "POST",
+            "header": [{ "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }],
+            "url": "{{baseUrl}}/api/lists/{{listId}}/complete"
+          }
+        },
+        {
           "name": "Remover item",
           "request": {
             "method": "DELETE",
@@ -232,6 +254,147 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Despensa",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Listar itens da despensa",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/pantry?page=0&size=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pantry"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "50" },
+                { "key": "status", "value": "LOW", "disabled": true },
+                { "key": "location", "value": "PANTRY", "disabled": true },
+                { "key": "sort", "value": "name,asc", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumo da despensa",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pantry/summary"
+          }
+        },
+        {
+          "name": "Criar item da despensa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const item = pm.response.json();",
+                  "    pm.test('Item criado contém id', function () {",
+                  "        pm.expect(item.id).to.be.a('string').and.not.empty;",
+                  "        pm.collectionVariables.set('pantryItemId', item.id);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Feijão\",\n  \"quantity\": 1,\n  \"unit\": \"kg\",\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/pantry"
+          }
+        },
+        {
+          "name": "Buscar item da despensa",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
+          }
+        },
+        {
+          "name": "Atualizar item da despensa",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
+          }
+        },
+        {
+          "name": "Ajustar quantidade",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}/quantity"
+          }
+        },
+        {
+          "name": "Repor item",
+          "request": {
+            "description": "Adiciona o item à lista ativa mais recente ou cria uma lista se necessário. A resposta informa listId, listCreated e itemAdded.",
+            "method": "POST",
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}/repurchase"
+          }
+        },
+        {
+          "name": "Remover item da despensa",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Histórico",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "Listar histórico",
+          "request": {
+            "description": "Para consultar a próxima página, copie nextCursor da resposta para historyCursor e habilite o parâmetro cursor.",
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/history?size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "history"],
+              "query": [
+                { "key": "size", "value": "20" },
+                { "key": "cursor", "value": "{{historyCursor}}", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gastos mensais",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/history/monthly-spend"
           }
         }
       ]
@@ -257,6 +420,9 @@
     { "key": "accessToken", "value": "" },
     { "key": "refreshToken", "value": "" },
     { "key": "listId", "value": "" },
-    { "key": "itemId", "value": "" }
+    { "key": "itemId", "value": "" },
+    { "key": "pantryItemId", "value": "" },
+    { "key": "historyCursor", "value": "" },
+    { "key": "idempotencyKey", "value": "" }
   ]
 }

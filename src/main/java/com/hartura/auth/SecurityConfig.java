@@ -48,7 +48,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/auth/**").permitAll()
                                                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                                                 "/v3/api-docs", "/v3/api-docs.yaml",
-                                                                "/v3/api-docs/**").permitAll()
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
                                                 .requestMatchers("/error").permitAll()
                                                 .anyRequest().authenticated())
                                 // Retorna 401 quando uma rota protegida exige autenticação.
@@ -79,7 +80,7 @@ public class SecurityConfig {
                                 .toList());
                 // Limita métodos e cabeçalhos aceitos em requisições entre origens.
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+                config.setAllowedHeaders(List.of("*"));
                 // Permite que o JavaScript leia Authorization na resposta.
                 config.setExposedHeaders(List.of("Authorization"));
                 // Não permite credenciais CORS e mantém o preflight em cache por uma hora.

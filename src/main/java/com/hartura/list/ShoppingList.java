@@ -1,5 +1,6 @@
 package com.hartura.list;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -29,6 +31,17 @@ public class ShoppingList {
 
     @LastModifiedDate
     private Instant updatedAt;
+
+    @Transient
+    private BigDecimal totalEstimated;
+
+    public BigDecimal getTotalEstimated() {
+        return totalEstimated;
+    }
+
+    public void setTotalEstimated(BigDecimal totalEstimated) {
+        this.totalEstimated = totalEstimated;
+    }
 
     public enum ListType {
         WEEKLY, MONTHLY, ONE_OFF

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hartura — Console de teste do ciclo completo</title>
+<title>Hartura · Console de testes da API</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1030,1537 +1030,2321 @@ table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: ce
 </script>
 <style>
 :root {
---accent: #22d3ee;
---accent-contrast: #04141a;
+--accent: #16624B;
+--accent-contrast: #ffffff;
 }
-body { background: var(--bg); }
-.hdr { border-bottom: 1px solid var(--border); padding: 20px 0; }
-.card-sec { margin-bottom: 20px; }
-.card-sec header h2 { font-size: 1.05rem; margin: 0; }
-.card-sec header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--text-muted); }
-.ta-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; width: 100%; min-height: 84px; word-break: break-all; }
-.ok { color: var(--success); }
-.bad { color: var(--danger); }
-.warn { color: var(--warning); }
-.hint { font-size: 0.8rem; color: var(--text-muted); }
-.disabled-hint { font-size: 0.78rem; color: var(--warning); }
-.manual-box { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 14px; }
-.decode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
-.decode-cell { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
-.decode-cell .lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.decode-cell .val { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; word-break: break-all; }
-.compare-box { border-left: 4px solid var(--accent); padding: 12px 14px; background: var(--bg); border-radius: var(--radius); margin-top: 12px; }
-.compare-box p { margin: 4px 0; font-size: 0.9rem; }
-.resp-status { font-weight: 700; font-size: 1.1rem; }
-.s2 { color: var(--success); }
-.s4 { color: var(--warning); }
-.s5 { color: var(--danger); }
-.pre-json { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; white-space: pre-wrap; word-break: break-all; max-height: 240px; overflow: auto; margin: 0; }
-.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.timeline li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-.dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 3px; }
-.dot.ok { background: var(--success); }
-.dot.bad { background: var(--danger); }
-.dot.info { background: var(--text-muted); }
-.verdict { font-size: 1.05rem; font-weight: 700; padding: 14px; border-radius: var(--radius); text-align: center; margin-top: 12px; }
-.verdict.ok { background: rgba(34,197,94,0.12); color: var(--success); border: 1px solid var(--success); }
-.verdict.bad { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid var(--danger); }
-.bigbtn { width: 100%; padding: 14px; font-size: 1rem; }
-.sticky-resp { position: sticky; top: 12px; }
-.warn-box { border: 1px solid var(--warning); background: rgba(245,158,11,0.08); border-radius: var(--radius); padding: 10px 12px; font-size: 0.85rem; }
-.err-box { border: 1px solid var(--danger); background: rgba(239,68,68,0.08); border-radius: var(--radius); padding: 10px 12px; font-size: 0.85rem; }
-.grid-main { display: grid; grid-template-columns: 1fr; gap: 20px; }
-@media (min-width: 980px) { .grid-main { grid-template-columns: 1.6fr 1fr; } }
-.step-tag { font-size: 0.7rem; }
-.route-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.hist { max-height: 360px; overflow-y: auto; display: grid; gap: 8px; }
-.hist-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: var(--bg); font-size: 0.8rem; }
-.hist-item .hm { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
-.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.checklist li { font-size: 0.85rem; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); }
-.checklist li.ok { color: var(--success); border-color: var(--success); }
-.checklist li.bad { color: var(--danger); border-color: var(--danger); }
-.list-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; background: var(--bg); font-size: 0.85rem; }
-.norm-col { background: rgba(34,211,238,0.12); font-weight: 600; }
-.retry-note { font-size: 0.75rem; color: var(--warning); }
-.lists-disabled-hint { font-size: 0.78rem; color: var(--warning); }
-</style>
-@media print { .sticky-resp, button, .no-print { display: none !important; } }
+body {
+background: #F7F4EC;
+font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.hc-header {
+position: sticky;
+top: 0;
+z-index: 30;
+background: #ffffff;
+border-bottom: 1px solid var(--border);
+padding: 12px 16px;
+}
+.hc-header-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 10px;
+}
+@media (min-width: 900px) {
+.hc-header-grid {
+grid-template-columns: 1.2fr 1.2fr auto auto auto;
+align-items: end;
+}
+}
+.hc-field-label {
+font-size: 12px;
+color: #4b5563;
+display: block;
+margin-bottom: 4px;
+}
+.hc-tabs {
+display: flex;
+gap: 6px;
+overflow-x: auto;
+padding: 10px 16px;
+background: #F7F4EC;
+border-bottom: 1px solid var(--border);
+}
+.hc-tab {
+flex: 0 0 auto;
+min-height: 44px;
+padding: 8px 16px;
+border-radius: 999px;
+border: 1px solid #c9c3b3;
+background: #ffffff;
+color: #1f2937;
+font-weight: 600;
+cursor: pointer;
+}
+.hc-tab[aria-selected="true"] {
+background: #16624B;
+color: #ffffff;
+border-color: #16624B;
+}
+.hc-main {
+max-width: 1100px;
+margin: 0 auto;
+padding: 20px 16px 40px;
+}
+.hc-section {
+display: none;
+}
+.hc-section.is-active {
+display: block;
+}
+.hc-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 16px;
+}
+@media (min-width: 900px) {
+.hc-grid.two {
+grid-template-columns: 1fr 1fr;
+}
+}
+.hc-card {
+background: #ffffff;
+border: 1px solid #e5e0d2;
+border-radius: 12px;
+padding: 18px;
+box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.hc-card h3 {
+margin: 0 0 4px;
+font-size: 17px;
+color: #16624B;
+}
+.hc-card p.hint {
+margin: 0 0 12px;
+color: #4b5563;
+font-size: 14px;
+}
+.hc-row {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+align-items: center;
+}
+.hc-btn {
+min-height: 44px;
+padding: 8px 14px;
+border-radius: 8px;
+border: 1px solid #16624B;
+background: #16624B;
+color: #ffffff;
+font-weight: 600;
+cursor: pointer;
+font-size: 14px;
+}
+.hc-btn.secondary {
+background: #ffffff;
+color: #16624B;
+}
+.hc-btn.small {
+min-height: 32px;
+padding: 4px 10px;
+font-size: 12px;
+}
+.hc-btn:disabled {
+background: #e5e7eb;
+border-color: #d1d5db;
+color: #6b7280;
+cursor: not-allowed;
+}
+.hc-btn.secondary:disabled {
+background: #f3f4f6;
+}
+.hc-input, .hc-select, .hc-textarea {
+min-height: 44px;
+padding: 8px 10px;
+border: 1px solid #cfc8b6;
+border-radius: 8px;
+font-size: 14px;
+background: #ffffff;
+color: #111827;
+width: 100%;
+box-sizing: border-box;
+}
+.hc-textarea {
+min-height: 110px;
+font-family: ui-monospace, Menlo, Consolas, monospace;
+font-size: 12px;
+}
+.hc-input.inline { width: auto; min-width: 140px; }
+.hc-help {
+font-size: 13px;
+color: #6b7280;
+}
+.hc-help.warn { color: #B26A00; }
+.hc-badge {
+display: inline-block;
+padding: 3px 10px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 600;
+background: #eef2f0;
+color: #16624B;
+}
+.hc-badge.ok { background: #DDF3E8; color: #135239; }
+.hc-badge.warn { background: #FDF1D8; color: #7A4B00; }
+.hc-badge.fail { background: #F9DEDB; color: #8E2B20; }
+.hc-badge.muted { background: #eeeeee; color: #4b5563; }
+.hc-banner {
+padding: 12px 14px;
+border-radius: 8px;
+font-size: 14px;
+margin: 10px 0;
+border: 1px solid;
+}
+.hc-banner.warn { background: #FFF7E6; border-color: #D98E04; color: #7A4B00; }
+.hc-banner.fail { background: #FDECEA; border-color: #C0392B; color: #8E2B20; }
+.hc-banner.ok { background: #E8F6EF; border-color: #16624B; color: #135239; }
+.hc-verdict {
+margin-top: 10px;
+padding: 10px 12px;
+border-radius: 8px;
+font-size: 14px;
+font-weight: 600;
+}
+.hc-verdict.ok { background: #E8F6EF; color: #135239; }
+.hc-verdict.warn { background: #FFF7E6; color: #7A4B00; }
+.hc-verdict.fail { background: #FDECEA; color: #8E2B20; }
+.hc-verdict.neutral { background: #f3f4f6; color: #374151; }
+.hc-pre {
+background: #f9fafb;
+border: 1px solid #e5e7eb;
+border-radius: 8px;
+padding: 10px;
+font-size: 12px;
+overflow: auto;
+max-height: 260px;
+white-space: pre-wrap;
+word-break: break-all;
+}
+.hc-table-wrap {
+overflow-x: auto;
+border: 1px solid #e5e7eb;
+border-radius: 8px;
+}
+.hc-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 14px;
+min-width: 620px;
+}
+.hc-table th, .hc-table td {
+padding: 8px 10px;
+border-bottom: 1px solid #eee;
+text-align: left;
+vertical-align: top;
+}
+.hc-table th {
+background: #faf8f2;
+color: #374151;
+font-size: 12px;
+text-transform: uppercase;
+letter-spacing: .03em;
+}
+.hc-norm {
+background: #FDF3D6;
+font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.hc-kv {
+display: grid;
+grid-template-columns: 120px 1fr;
+gap: 6px 12px;
+font-size: 14px;
+}
+.hc-kv dt { color: #6b7280; }
+.hc-kv dd { margin: 0; word-break: break-all; }
+.hc-log-row {
+border-bottom: 1px solid #eee;
+padding: 8px 4px;
+cursor: pointer;
+font-size: 13px;
+}
+.hc-log-row:hover { background: #faf8f2; }
+.hc-log-status { font-weight: 700; }
+.hc-log-status.s2 { color: #135239; }
+.hc-log-status.s4 { color: #B26A00; }
+.hc-log-status.s5 { color: #C0392B; }
+.hc-log-body { display: none; margin-top: 6px; }
+.hc-log-body.open { display: block; }
+.hc-grey { color: #6b7280; }
+.hc-timer { font-weight: 700; }
+.hc-timer.low { color: #C0392B; }
+.hc-session-pill {
+background: #eef2f0;
+color: #16624B;
+border-radius: 999px;
+padding: 6px 12px;
+font-size: 13px;
+font-weight: 600;
+min-height: 44px;
+display: inline-flex;
+align-items: center;
+}
+.hc-session-pill.out { background: #f3f4f6; color: #4b5563; }
+.hc-footer {
+text-align: center;
+color: #6b7280;
+font-size: 12px;
+padding: 20px 0 0;
+}
+.hc-eyebrow {
+display: inline-block;
+background: #DDF3E8;
+color: #135239;
+padding: 4px 12px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: .04em;
+text-transform: uppercase;
+}
+.hc-gsi-slot {
+min-height: 44px;
+margin: 8px 0;
+}
+@media print {
+.hc-header, .hc-tabs, .hc-noprint, .hc-section:not(#log) { display: none !important; }
+#log { display: block !important; }
+#log .hc-log-body { display: block !important; }
+body { background: #fff; }
+.hc-card { border: none; box-shadow: none; }
+}
 </style>
 </head>
 <body>
-<header class="hdr">
-<div class="shell-container">
-<div class="row between">
+<!-- ================= CABEÇALHO FIXO ================= -->
+<header class="hc-header">
+<div class="hc-header-grid">
 <div>
-<span class="eyebrow">Hartura • Autenticação</span>
-<h1 class="text-2xl font-bold m-0 mt-1">Console de teste do ciclo completo</h1>
-<p class="muted text-sm m-0 mt-1">Valida login Google, rotação de refresh, revogação, logout e rotas protegidas do backend Spring Boot.</p>
+<span class="hc-eyebrow">Ambiente de desenvolvimento</span>
+<h1 style="margin:6px 0 0;font-size:20px;color:#16624B;">Hartura · Console de testes</h1>
 </div>
-<div class="row gap-2">
-<span class="shell-badge" id="sessionBadge">Sem sessão</span>
-<button class="btn" data-variant="outline" data-size="sm" id="btnPrint">Imprimir relatório</button>
+<div>
+<label class="hc-field-label" for="inBaseUrl">URL do backend</label>
+<input class="hc-input" id="inBaseUrl" type="text" value="http://localhost:8080" autocomplete="off">
+</div>
+<div>
+<label class="hc-field-label" for="inClientId">Google Client ID</label>
+<input class="hc-input" id="inClientId" type="text" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
+</div>
+<div>
+<button class="hc-btn secondary" id="btnConectarGoogle" type="button">Conectar Google</button>
+</div>
+<div class="hc-row">
+<span class="hc-session-pill out" id="sessionBadge">sem sessão</span>
+<button class="hc-btn secondary small" id="btnSair" type="button">Sair</button>
 </div>
 </div>
-</div>
+<div class="hc-help" style="margin-top:6px;">Tokens ficam só em memória: recarregar a página encerra a sessão.</div>
 </header>
 
-<main class="shell-container shell-section">
-<div class="warn-box mb-4">
-<strong>Página de teste.</strong> Não use com dados reais. Os tokens ficam apenas em memória e são perdidos ao recarregar a página.
-</div>
+<!-- ================= ABAS ================= -->
+<nav class="hc-tabs" id="tabsBar" role="tablist" aria-label="Seções do console">
+<button class="hc-tab" type="button" role="tab" data-aba="conexao" aria-selected="true">Conexão</button>
+<button class="hc-tab" type="button" role="tab" data-aba="login" aria-selected="false">Login</button>
+<button class="hc-tab" type="button" role="tab" data-aba="sessao" aria-selected="false">Sessão</button>
+<button class="hc-tab" type="button" role="tab" data-aba="listas" aria-selected="false">Listas</button>
+<button class="hc-tab" type="button" role="tab" data-aba="itens" aria-selected="false">Itens</button>
+<button class="hc-tab" type="button" role="tab" data-aba="compra" aria-selected="false">Compra</button>
+<button class="hc-tab" type="button" role="tab" data-aba="log" aria-selected="false">Log</button>
+</nav>
 
-<details class="card panel p-4 mb-4">
-<summary class="font-semibold">Contrato da API</summary>
-<div class="stack gap-2 mt-3 text-sm">
-<p class="m-0"><code>POST /auth/google</code> — corpo <code>{"idToken":"..."}</code> — 200 <code>{"accessToken","refreshToken"}</code> ou 401 <code>{"erro"}</code></p>
-<p class="m-0"><code>POST /auth/refresh</code> — corpo <code>{"refreshToken":"..."}</code> — 200 com um par NOVO de tokens</p>
-<p class="m-0"><code>POST /auth/logout</code> — corpo <code>{"refreshToken":"..."}</code> — 204 sem corpo</p>
-<p class="m-0"><code>GET /actuator/health</code> — público, 200</p>
-<p class="m-0"><code>GET /api/me</code> — protegido, requer <code>Authorization: Bearer {accessToken}</code> — 200 <code>{"id","email","name","roles","active","createdAt"}</code> ou 401</p>
-<p class="m-0"><code>GET /api/qualquer</code> — protegido, 401 sem token; com access token retorna 404 (autenticou, mas não há handler)</p>
-<p class="m-0"><code>GET /actuator/info</code> — público, 200</p>
-<p class="m-0">Regra do filtro: apenas tokens com <code>type "access"</code> autenticam. Um refresh token enviado como Bearer deve retornar 401.</p>
-<p class="m-0">Access token expira em 900 s. Refresh token expira em 2592000 s. Rotação: reutilizar o refresh antigo retorna 401 <code>{"erro":"Sessão encerrada"}</code>. Após logout, o refresh guardado retorna 401.</p>
-<p class="m-0">Redis (Upstash): chave <code>hartura:refresh:{userId}:{jti}</code></p>
-<p class="m-0"><code>POST /api/lists</code> — protegido — corpo <code>{"name":"...","type":"WEEKLY|MONTHLY|ONE_OFF","items":[{"name","quantity","unit","category","notes"}]}</code> — 201 com a lista criada</p>
-<p class="m-0"><code>GET /api/lists?status=ACTIVE&page=0&size=20</code> — protegido — 200 com página <code>{content[], totalElements, totalPages, number, size}</code></p>
-<p class="m-0"><code>GET /api/lists/{id}</code> — protegido — 200 com a lista ou 404</p>
-<p class="m-0"><code>PATCH /api/lists/{id}</code> — corpo <code>{"name"?,"type"?,"status"?}</code> — 200</p>
-<p class="m-0"><code>DELETE /api/lists/{id}</code> — 204 sem corpo</p>
-<p class="m-0"><code>POST /api/lists/{id}/items</code> — corpo <code>{"name","quantity","unit","category","notes"}</code> — 200 com a lista atualizada</p>
-<p class="m-0"><code>PATCH /api/lists/{id}/items/{itemId}</code> — corpo <code>{"name"?,"quantity"?,"unit"?,"category"?,"checked"?,"price"?,"notes"?}</code> — 200</p>
-<p class="m-0"><code>DELETE /api/lists/{id}/items/{itemId}</code> — 200 com a lista atualizada</p>
-<p class="m-0">Enum type: WEEKLY, MONTHLY, ONE_OFF. Enum status: DRAFT, ACTIVE, COMPLETED, ARCHIVED.</p>
-<p class="m-0">Regra de PATCH: campo nulo significa "não alterar". <code>{"checked":true}</code> marca; <code>{"checked":false}</code> desmarca.</p>
-<p class="m-0">Campo <code>normalizedName</code> é calculado pelo servidor a partir do nome do item ("Café", "cafe" e "CAFÉ " viram o mesmo produto).</p>
-<p class="m-0">Regra de isolamento: acessar lista de outro usuário devolve 404, nunca 403.</p>
-</div>
-</details>
+<main class="hc-main">
 
-<div class="grid-main">
-<section>
-<!-- Configuração -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>Configuração</h2>
-<p>Endereço do backend e Client ID do Google, salvos neste navegador.</p>
-</header>
-<div class="p-4 stack gap-3">
-<div class="field">
-<label for="cfgUrl">URL do backend</label>
-<input class="input" id="cfgUrl" type="url" placeholder="http://localhost:8080">
-<span class="hint">Padrão: http://localhost:8080</span>
+<!-- ================= ABA 1 · CONEXÃO ================= -->
+<section id="conexao" class="hc-section is-active">
+<h2 style="margin:0 0 4px;color:#16624B;">Conexão</h2>
+<p class="hc-help" style="margin:0 0 14px;">Verifica se o backend responde e se o Google Identity Services pode ser carregado nesta origem.</p>
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Saúde do servidor</h3>
+<p class="hint">Prova que o backend está no ar e que mongo e redis respondem.</p>
+<div class="hc-row">
+<button class="hc-btn" id="btnHealth" type="button">Testar GET /actuator/health</button>
 </div>
-<div class="field">
-<label for="cfgClientId">Google Client ID</label>
-<input class="input" id="cfgClientId" type="text" placeholder="123456-abc.apps.googleusercontent.com">
-<span class="hint">Usado apenas para renderizar o botão oficial do Google.</span>
+<div id="healthOut" class="hc-pre" style="margin-top:10px;display:none;"></div>
 </div>
-<div class="row gap-2">
-<button class="btn" id="btnLoadGsi">Carregar Google Sign-In</button>
-<span class="hint" id="gsiStatus">Script ainda não carregado.</span>
+<div class="hc-card">
+<h3>Informações da aplicação</h3>
+<p class="hint">Confere o endpoint /actuator/info, opcional em produção.</p>
+<div class="hc-row">
+<button class="hc-btn" id="btnInfo" type="button">GET /actuator/info</button>
 </div>
-<div id="gsiError" class="err-box" hidden>
-O Google recusou esta origem. O domínio desta página precisa estar em "Origens JavaScript autorizadas" no Google Auth Platform.
+<div id="infoOut" class="hc-verdict neutral" style="display:none;"></div>
 </div>
+<div class="hc-card">
+<h3>Script do Google</h3>
+<p class="hint">Carrega o Google Identity Services sob demanda e renderiza o botão oficial.</p>
+<div class="hc-row">
+<button class="hc-btn" id="btnCarregarGoogle" type="button">Carregar script do Google</button>
+<span class="hc-badge muted" id="gsiStatus">não carregado</span>
 </div>
+<div id="gsiWarn" class="hc-banner fail" style="display:none;">
+O Google recusou a origem desta página. O domínio precisa estar em "Origens JavaScript autorizadas" no Google Cloud Console. Alternativa: cole o idToken manualmente na aba Login.
 </div>
-
-<!-- 1. idToken -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>1. Obter o idToken</h2>
-<p>Use o botão oficial do Google ou cole um idToken manualmente.</p>
-</header>
-<div class="p-4 stack gap-3">
-<div id="gsiButton" class="row"></div>
-<div class="manual-box stack gap-2">
-<div class="field">
-<label for="idTokenInput">Ou cole um idToken manualmente</label>
-<textarea class="input ta-mono" id="idTokenInput" placeholder="eyJ..."></textarea>
-</div>
-<span class="hint">Caminho alternativo que não depende do Google.</span>
-<span class="text-xs muted" id="idTokenSize">0 caracteres</span>
-</div>
-</div>
-</div>
-
-<!-- 2. Login -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>2. POST /auth/google</h2>
-<p>Troca o idToken por um par de tokens da Hartura.</p>
-</header>
-<div class="p-4 stack gap-3">
-<div class="row gap-2">
-<button class="btn" id="btnLogin">Fazer login — POST /auth/google</button>
-</div>
-<span class="hint" id="loginHint">Cole ou obtenha um idToken na seção 1.</span>
-</div>
-</div>
-
-<!-- 3. Sessão -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>3. Sessão atual</h2>
-<p>Tokens em uso e decodificação automática dos JWTs.</p>
-</header>
-<div class="p-4 stack gap-4">
-<div class="stack gap-2">
-<div class="row between"><span class="font-semibold text-sm">Access token</span><button class="btn" data-variant="outline" data-size="sm" id="btnCopyAccess">Copiar</button></div>
-<textarea class="input ta-mono" id="accessOut" readonly placeholder="Nenhum access token"></textarea>
-<div id="accessDecode" class="decode-grid"></div>
-<span class="text-xs muted" id="accessExp"></span>
-</div>
-<div class="stack gap-2">
-<div class="row between"><span class="font-semibold text-sm">Refresh token</span><button class="btn" data-variant="outline" data-size="sm" id="btnCopyRefresh">Copiar</button></div>
-<textarea class="input ta-mono" id="refreshOut" readonly placeholder="Nenhum refresh token"></textarea>
-<div id="refreshDecode" class="decode-grid"></div>
-<span class="text-xs muted" id="refreshExp"></span>
-</div>
-<div class="decode-cell" id="accessLeft" hidden><div class="lbl">Falta expirar</div><div class="val" id="accessLeftVal"></div></div>
-<div class="err-box" id="accessWarn" hidden>access token quase expirando — renove antes de testar /api/me</div>
-<div class="warn-box" id="redisHint" hidden>
-Procure no Upstash a chave <code>hartura:refresh:{userId}:{jti}</code> — sub: <strong id="redisSub">—</strong> · jti: <strong id="redisJti">—</strong>. Ela deve sumir após o logout.
-</div>
-</div>
-</div>
-
-<!-- 4. Refresh -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>4. Testar o refresh (rotação)</h2>
-<p>Usa o refresh token atual e verifica se o par foi trocado.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn" id="btnRefresh" disabled>Chamar POST /auth/refresh</button>
-<span class="disabled-hint" id="refreshHint">Faça login na seção 2 para liberar.</span>
-<div id="compareBox" class="compare-box" hidden></div>
-</div>
-</div>
-
-<!-- 5. Reuso -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>5. Testar reuso do token antigo</h2>
-<p>Reenvia o refresh anterior ao último refresh. Espera-se 401.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn" id="btnReuse" disabled>Reenviar o refresh ANTIGO — POST /auth/refresh</button>
-<span class="disabled-hint" id="reuseHint">Execute a seção 4 antes.</span>
-<div id="reuseResult" class="text-sm"></div>
-</div>
-</div>
-
-<!-- 6. Logout -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>6. Logout</h2>
-<p>Revoga o refresh token atual. Espera-se 204 sem corpo.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn" id="btnLogout" disabled>Chamar POST /auth/logout</button>
-<span class="disabled-hint" id="logoutHint">Faça login antes de sair.</span>
-<div id="logoutResult" class="text-sm"></div>
-</div>
-</div>
-
-<!-- 7. Após logout -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>7. Testar refresh após logout</h2>
-<p>Reenvia o último refresh usado. Espera-se 401.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn" id="btnPostLogout" disabled>Renovar depois do logout — POST /auth/refresh</button>
-<span class="disabled-hint" id="postLogoutHint">Execute a seção 6 antes.</span>
-<div id="postLogoutResult" class="text-sm"></div>
-</div>
-</div>
-
-<!-- 8. Rotas e proteção -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>8. Rotas e proteção (validação do JwtAuthenticationFilter)</h2>
-<p>Cada teste escreve no painel de resposta com o endpoint indicado.</p>
-</header>
-<div class="p-4 stack gap-3">
-<div class="stack gap-2">
-<div class="row between text-sm"><span id="routeSummary">0 de 8 conformes</span></div>
-<div style="background:var(--border);border-radius:99px;height:8px;overflow:hidden"><div id="routeBar" style="height:100%;width:0%;background:var(--success);transition:width .3s"></div></div>
-</div>
-<div class="route-row">
-<button class="btn" data-variant="outline" id="btnHealth">GET /actuator/health — sem token</button>
-<button class="btn" data-variant="outline" id="btnInfo">GET /actuator/info — sem token</button>
-<button class="btn" data-variant="outline" id="btnMeToken">GET /api/me — com access token</button>
-<button class="btn" data-variant="outline" id="btnMeNoToken">GET /api/me — sem token</button>
-<button class="btn" data-variant="outline" id="btnMeRefresh">GET /api/me — com refresh token (deve falhar)</button>
-<button class="btn" data-variant="outline" id="btnMeBad">GET /api/me — com token adulterado</button>
-<button class="btn" data-variant="outline" id="btnQToken">GET /api/qualquer — com access token</button>
-<button class="btn" data-variant="outline" id="btnQNoToken">GET /api/qualquer — sem token</button>
-</div>
-<span class="hint" id="routeAuthHint">Botões com token ficam desabilitados até o login. Faça login na seção 2.</span>
-<div id="routeResult" class="text-sm stack gap-2"></div>
-</div>
-</div>
-
-<!-- 8b. Todos os testes de rota -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>8b. Rodar todos os testes de rota</h2>
-<p>Executa os oito testes da seção 8 em sequência, com 400 ms entre chamadas.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn bigbtn" id="btnRouteAll">Rodar todos os testes de rota</button>
-<ul class="timeline" id="routeTimeline"></ul>
-<div id="routeVerdict"></div>
-</div>
-</div>
-
-<!-- 8c. Listas: CRUD integrado ao login -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>8c. Listas: CRUD integrado ao login</h2>
-<p>Usa automaticamente o access token da sessão. Em 401 tenta um refresh automático uma vez.</p>
-</header>
-<div class="p-4 stack gap-4">
-<div id="listsSessionMsg" class="err-box" hidden>sessão expirada — faça login novamente</div>
-<div class="stack gap-3">
-<span class="font-semibold text-sm">A) Criar lista</span>
-<div class="field"><label for="listName">Nome da lista</label><input class="input" id="listName" type="text" value="Compra da semana"></div>
-<div class="field"><label for="listType">Tipo</label>
-<select class="input" id="listType"><option value="WEEKLY">WEEKLY (Semanal)</option><option value="MONTHLY">MONTHLY (Mensal)</option><option value="ONE_OFF">ONE_OFF (Avulsa)</option></select></div>
-<div class="cols-2 gap-2">
-<div class="field"><label for="init1Name">Item 1</label><input class="input" id="init1Name" type="text" value="Café"><input class="input" id="init1Qty" type="number" value="2" min="0"><input class="input" id="init1Unit" type="text" value="un"></div>
-<div class="field"><label for="init2Name">Item 2</label><input class="input" id="init2Name" type="text" value="Arroz"><input class="input" id="init2Qty" type="number" value="1" min="0"><input class="input" id="init2Unit" type="text" value="kg"></div>
-</div>
-<span class="hint">Os dois itens iniciais são opcionais: deixe o nome vazio para não enviá-los.</span>
-<button class="btn" id="btnCreateList">Criar lista — POST /api/lists</button>
-<div class="row gap-2"><span class="text-sm" id="activeListLabel">Nenhuma lista ativa.</span><button class="btn" data-variant="outline" data-size="sm" id="btnCopyListId" disabled>Copiar id</button></div>
-</div>
-
-<div class="stack gap-3">
-<span class="font-semibold text-sm">B) Operações na lista</span>
-<span class="lists-disabled-hint" id="listOpsHint">crie uma lista primeiro</span>
-<div class="route-row">
-<button class="btn" data-variant="outline" id="btnListActive" disabled>Listar ativas — GET /api/lists?status=ACTIVE</button>
-<button class="btn" data-variant="outline" id="btnListAll" disabled>Listar todas — GET /api/lists</button>
-<button class="btn" data-variant="outline" id="btnGetList" disabled>Buscar por id — GET /api/lists/{id}</button>
-</div>
-<div id="listsView" class="stack gap-2"></div>
-<div class="field"><label for="anyId">Id qualquer</label><input class="input" id="anyId" type="text"></div>
-<button class="btn" data-variant="outline" id="btnGetAny">Buscar id informado</button>
-<div class="field"><label for="renameInput">Novo nome</label><input class="input" id="renameInput" type="text" value="Compra do mês"></div>
-<div class="route-row">
-<button class="btn" data-variant="outline" id="btnRename" disabled>Renomear — PATCH /api/lists/{id}</button>
-<button class="btn" data-variant="outline" id="btnArchive" disabled>Mudar status para ARCHIVED — PATCH /api/lists/{id}</button>
-</div>
-</div>
-
-<div class="stack gap-3">
-<span class="font-semibold text-sm">C) Itens da lista</span>
-<div class="cols-3 gap-2">
-<div class="field"><label for="newItemName">Novo item</label><input class="input" id="newItemName" type="text" value="Leite"></div>
-<div class="field"><label for="newItemQty">Quantidade</label><input class="input" id="newItemQty" type="number" value="1" min="0"></div>
-<div class="field"><label for="newItemUnit">Unidade</label><input class="input" id="newItemUnit" type="text" value="l"></div>
-</div>
-<button class="btn" id="btnAddItem" disabled>Adicionar item — POST /api/lists/{id}/items</button>
-<span class="text-sm" id="lastItemLabel">último item: —</span>
-<div class="cols-2 gap-2">
-<div class="field"><label for="opListId">listId</label><input class="input" id="opListId" type="text"></div>
-<div class="field"><label for="opItemId">itemId</label><input class="input" id="opItemId" type="text"></div>
-</div>
-<div class="route-row">
-<button class="btn" data-variant="outline" id="btnCheck" disabled>Marcar item — PATCH .../items/{itemId}</button>
-<button class="btn" data-variant="outline" id="btnUncheck" disabled>Desmarcar item — PATCH .../items/{itemId}</button>
-<button class="btn" data-variant="outline" id="btnQty5" disabled>Alterar quantidade para 5 — PATCH .../items/{itemId}</button>
-<button class="btn" data-variant="destructive" id="btnDelItem" disabled>Remover item — DELETE .../items/{itemId}</button>
-</div>
-<div class="shell-table-wrap" id="itemsView"></div>
-</div>
-
-<div class="stack gap-2">
-<span class="font-semibold text-sm">D) Verificação da normalização</span>
-<div id="normVerdict" class="text-sm"></div>
-<button class="btn" data-variant="outline" id="btnNormTest" disabled>Testar normalização com 'CAFÉ '</button>
-</div>
-
-<div class="stack gap-2">
-<span class="font-semibold text-sm">E) Remover lista</span>
-<button class="btn" data-variant="destructive" id="btnDeleteList" disabled>Excluir lista — DELETE /api/lists/{id}</button>
-</div>
-</div>
-</div>
-
-<!-- 8d. Isolamento entre usuários -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>8d. Isolamento entre usuários</h2>
-<p>Cole o access token de um SEGUNDO usuário para provar que a lista do primeiro não é acessível.</p>
-</header>
-<div class="p-4 stack gap-3">
-<div class="field"><label for="otherToken">Access token do segundo usuário</label><textarea class="input ta-mono" id="otherToken"></textarea></div>
-<button class="btn" id="btnIsolation" disabled>Buscar a lista do primeiro usuário com o token do segundo — GET /api/lists/{id}</button>
-<div id="isolationVerdict"></div>
-</div>
-</div>
-
-<!-- Progresso da semana 4 -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>Progresso da semana 4</h2>
-<p id="progressCount">0 de 12 validados</p>
-</header>
-<div class="p-4 stack gap-3">
-<ul class="checklist" id="progressList"></ul>
-<button class="btn bigbtn" id="btnSuite" disabled>Rodar suíte da semana 4</button>
-</div>
-</div>
-
-<!-- 9. Fluxo automático -->
-<div class="card panel card-sec">
-<header class="p-4 pb-0">
-<h2>9. Fluxo automático completo</h2>
-<p>Login → refresh → GET /api/me com o access novo → reenvio do antigo → logout → GET /api/me com o access anterior → refresh após logout → criar lista com 2 itens → adicionar terceiro → marcar → buscar → remover → excluir lista.</p>
-</header>
-<div class="p-4 stack gap-3">
-<button class="btn bigbtn" id="btnFlow">Rodar fluxo completo</button>
-<ul class="timeline" id="timeline"></ul>
-<div id="verdict"></div>
 </div>
 </div>
 </section>
 
-<aside>
-<div class="card panel card-sec sticky-resp">
-<header class="p-4 pb-0">
-<h2>Última resposta</h2>
-<p>Resultado da chamada mais recente.</p>
-</header>
-<div class="p-4 stack gap-2">
-<div id="respPanel" class="stack gap-2"><span class="hint">Nenhuma chamada realizada ainda.</span></div>
-<div class="row between"><span class="font-semibold text-sm">Histórico</span><button class="btn" data-variant="outline" data-size="sm" id="btnClearHist">Limpar histórico</button></div>
-<div class="hist" id="histList"></div>
+<!-- ================= ABA 2 · LOGIN ================= -->
+<section id="login" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Login</h2>
+<p class="hc-help" style="margin:0 0 14px;">Obtém o par de tokens trocando um idToken do Google em POST /auth/google.</p>
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Bloco A · Entrar com Google</h3>
+<p class="hint">Use o botão oficial ou cole um idToken capturado manualmente.</p>
+<div id="gsiSlot" class="hc-gsi-slot"></div>
+<div class="hc-help" id="gsiSlotHelp">Carregue o script na aba Conexão para ver o botão oficial.</div>
+<label class="hc-field-label" for="inIdToken" style="margin-top:12px;">ou cole um idToken manualmente</label>
+<textarea class="hc-textarea" id="inIdToken" placeholder="eyJhbGciOiJSUzI1NiIs..."></textarea>
+<div class="hc-help" id="idTokenCount">0 caracteres</div>
+</div>
+<div class="hc-card">
+<h3>Bloco B · Enviar para o backend</h3>
+<p class="hint">Chama POST /auth/google com {"idToken": valor} e guarda os tokens recebidos.</p>
+<button class="hc-btn" id="btnLoginGoogle" type="button" style="width:100%;font-size:16px;min-height:52px;">Fazer login — POST /auth/google</button>
+<div id="loginOut" class="hc-verdict neutral" style="display:none;margin-top:12px;"></div>
+<div class="hc-row" style="margin-top:12px;">
+<button class="hc-btn secondary" id="btnIrSessao" type="button" disabled>Usar este token e ir para Sessão</button>
+<span class="hc-help warn" id="irSessaoHelp">faça login primeiro</span>
 </div>
 </div>
-</aside>
 </div>
+</section>
+
+<!-- ================= ABA 3 · SESSÃO ================= -->
+<section id="sessao" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Sessão</h2>
+<p class="hc-help" style="margin:0 0 14px;">Inspeciona os tokens e testa o ciclo de vida: rotação, reuso, logout e identidade.</p>
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Access token</h3>
+<p class="hint">Valor truncado, claims decodificadas e tempo restante até a expiração.</p>
+<div class="hc-row">
+<code id="accessTrunc" class="hc-help">—</code>
+<button class="hc-btn secondary small" id="btnCopiarAccess" type="button" disabled>Copiar</button>
+</div>
+<dl class="hc-kv" style="margin-top:12px;">
+<dt>sub</dt><dd id="kvSub">—</dd>
+<dt>email</dt><dd id="kvEmail">—</dd>
+<dt>type</dt><dd id="kvType">—</dd>
+<dt>exp</dt><dd id="kvExp">—</dd>
+</dl>
+<div class="hc-help" style="margin-top:10px;">expira em <span class="hc-timer" id="expiraEm">—</span></div>
+</div>
+<div class="hc-card">
+<h3>Refresh token</h3>
+<p class="hint">Se for JWT, mostra o jti. Se for opaco, informa que não há payload.</p>
+<div class="hc-row">
+<code id="refreshTrunc" class="hc-help">—</code>
+<button class="hc-btn secondary small" id="btnCopiarRefresh" type="button" disabled>Copiar</button>
+</div>
+<div id="refreshInfo" class="hc-help" style="margin-top:10px;">—</div>
+<div class="hc-row" style="margin-top:12px;">
+<span class="hc-help">Chave no Redis:</span>
+<code id="redisKey">—</code>
+<button class="hc-btn secondary small" id="btnCopiarRedis" type="button" disabled>Copiar</button>
+</div>
+</div>
+</div>
+
+<div class="hc-card" style="margin-top:16px;">
+<h3>Ciclo de vida</h3>
+<p class="hint">Cada botão já mostra o veredito automático ao lado do resultado.</p>
+<div class="hc-grid two">
+<div>
+<button class="hc-btn" id="btnRotacionar" type="button" disabled>Rotacionar — POST /auth/refresh</button>
+<div class="hc-help" id="rotHelp" style="margin:6px 0;">faça login na aba Login</div>
+<div id="rotOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+<div>
+<button class="hc-btn" id="btnReuso" type="button" disabled>Reenviar refresh ANTIGO — espera 401</button>
+<div class="hc-help" id="reusoHelp" style="margin:6px 0;">rotacione antes</div>
+<div id="reusoOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+<div>
+<button class="hc-btn" id="btnLogout" type="button" disabled>Logout — POST /auth/logout</button>
+<div class="hc-help" id="logoutHelp" style="margin:6px 0;">faça login na aba Login</div>
+<div id="logoutOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+<div>
+<button class="hc-btn" id="btnRenovarPosLogout" type="button" disabled>Renovar após logout — espera 401</button>
+<div class="hc-help" id="renovarHelp" style="margin:6px 0;">faça logout primeiro</div>
+<div id="renovarOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+</div>
+
+<div class="hc-grid two" style="margin-top:16px;">
+<div class="hc-card">
+<h3>Identidade · GET /api/me</h3>
+<p class="hint">Confere se o id retornado corresponde ao sub do access token.</p>
+<button class="hc-btn" id="btnMe" type="button" disabled>GET /api/me</button>
+<div class="hc-help" id="meHelp" style="margin:6px 0;">faça login na aba Login</div>
+<div id="meOut" class="hc-pre" style="display:none;margin-top:8px;"></div>
+<div id="meVerdict" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+<div class="hc-card">
+<h3>Testes negativos de autenticação</h3>
+<p class="hint">Sem token e com o refresh token usado como Bearer devem ser rejeitados.</p>
+<div class="hc-row">
+<button class="hc-btn secondary" id="btnMeSemToken" type="button">GET /api/me sem token</button>
+<button class="hc-btn secondary" id="btnMeRefreshBearer" type="button" disabled>GET /api/me com refresh token como Bearer</button>
+</div>
+<div class="hc-help" id="refBearerHelp" style="margin:6px 0;">faça login na aba Login</div>
+<div id="negOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+</section>
+
+<!-- ================= ABA 4 · LISTAS ================= -->
+<section id="listas" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Listas</h2>
+<p class="hc-help" style="margin:0 0 14px;">Criação, consulta, alteração, exclusão e isolamento entre usuários das listas de compras.</p>
+
+<div class="hc-card" style="margin-bottom:16px;">
+<h3>Lista ativa</h3>
+<p class="hint">O id usado pelas abas Itens e Compra.</p>
+<div class="hc-row">
+<span class="hc-badge" id="listaAtivaBadge">lista ativa: nenhuma</span>
+<button class="hc-btn secondary small" id="btnCopiarLista" type="button" disabled>Copiar id</button>
+</div>
+</div>
+
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Criar lista</h3>
+<p class="hint">POST /api/lists com itens iniciais; espera 201.</p>
+<label class="hc-field-label" for="inListName">Nome</label>
+<input class="hc-input" id="inListName" type="text" value="Compra da semana">
+<label class="hc-field-label" for="inListType" style="margin-top:10px;">Tipo</label>
+<select class="hc-select hc-input" id="inListType">
+<option value="WEEKLY" selected>WEEKLY (Semanal)</option>
+<option value="MONTHLY">MONTHLY (Mensal)</option>
+<option value="ONE_OFF">ONE_OFF (Avulsa)</option>
+</select>
+<label class="hc-field-label" style="margin-top:10px;">Itens iniciais</label>
+<div class="hc-row">
+<input class="hc-input inline" id="ini1Name" type="text" value="Café" aria-label="Nome do item 1">
+<input class="hc-input inline" id="ini1Qty" type="number" value="2" aria-label="Quantidade do item 1" style="width:90px;">
+<input class="hc-input inline" id="ini1Unit" type="text" value="un" aria-label="Unidade do item 1" style="width:80px;">
+</div>
+<div class="hc-row" style="margin-top:8px;">
+<input class="hc-input inline" id="ini2Name" type="text" value="Arroz" aria-label="Nome do item 2">
+<input class="hc-input inline" id="ini2Qty" type="number" value="1" aria-label="Quantidade do item 2" style="width:90px;">
+<input class="hc-input inline" id="ini2Unit" type="text" value="kg" aria-label="Unidade do item 2" style="width:80px;">
+</div>
+<div class="hc-row" style="margin-top:12px;">
+<button class="hc-btn" id="btnCriarLista" type="button" disabled>Criar — POST /api/lists</button>
+<span class="hc-help" id="criarHelp">faça login na aba Login</span>
+</div>
+<div id="criarOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+
+<div class="hc-card">
+<h3>Consultar</h3>
+<p class="hint">Lista páginas de GET /api/lists e permite escolher uma lista ativa.</p>
+<div class="hc-row">
+<button class="hc-btn" id="btnListAtive" type="button" disabled>Listar ACTIVE</button>
+<button class="hc-btn secondary" id="btnListAll" type="button" disabled>Listar todas</button>
+</div>
+<div class="hc-row" style="margin-top:10px;">
+<input class="hc-input inline" id="inBuscarId" type="text" placeholder="id da lista" aria-label="Id para buscar">
+<button class="hc-btn secondary" id="btnBuscarId" type="button" disabled>Buscar por id</button>
+</div>
+<div class="hc-help" id="consultaHelp" style="margin-top:6px;">faça login na aba Login</div>
+<div id="paginaInfo" class="hc-help" style="margin-top:10px;">Nenhuma consulta feita ainda.</div>
+<div id="listasCards" class="hc-grid" style="margin-top:10px;"></div>
+</div>
+</div>
+
+<div class="hc-grid two" style="margin-top:16px;">
+<div class="hc-card">
+<h3>Alterar</h3>
+<p class="hint">PATCH altera só os campos enviados; ARCHIVED marca a lista como arquivada.</p>
+<label class="hc-field-label" for="inNovoNome">Novo nome</label>
+<input class="hc-input" id="inNovoNome" type="text" value="Compra do mês">
+<div class="hc-row" style="margin-top:10px;">
+<button class="hc-btn" id="btnPatchNome" type="button" disabled>PATCH nome</button>
+<button class="hc-btn secondary" id="btnArquivar" type="button" disabled>Arquivar — status ARCHIVED</button>
+</div>
+<div class="hc-help" id="alterarHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="alterarOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+
+<div class="hc-card">
+<h3>Excluir</h3>
+<p class="hint">DELETE remove a lista definitivamente; espera 204.</p>
+<button class="hc-btn" id="btnDeletarLista" type="button" disabled style="background:#C0392B;border-color:#C0392B;">DELETE /api/lists/{id}</button>
+<div class="hc-help" id="deletarHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="deletarOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+
+<div class="hc-grid two" style="margin-top:16px;">
+<div class="hc-card">
+<h3>Isolamento entre usuários</h3>
+<p class="hint">Cole o access token de um segundo usuário: a lista do primeiro não deve aparecer para ele.</p>
+<label class="hc-field-label" for="inToken2">Access token do segundo usuário</label>
+<textarea class="hc-textarea" id="inToken2" placeholder="cole aqui o accessToken do outro usuário"></textarea>
+<div class="hc-row" style="margin-top:10px;">
+<button class="hc-btn" id="btnIsolamento" type="button" disabled>Buscar a lista do primeiro com o token do segundo</button>
+</div>
+<div class="hc-help" id="isoHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="isoOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+<div class="hc-card">
+<h3>Rota inexistente</h3>
+<p class="hint">Com token válido, rota sem handler deve dar 404; 401 indica que o filtro não autenticou.</p>
+<button class="hc-btn" id="btnRotaInexistente" type="button" disabled>GET /api/qualquer com token</button>
+<div class="hc-help" id="rotaHelp" style="margin-top:6px;">faça login na aba Login</div>
+<div id="rotaOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+</section>
+
+<!-- ================= ABA 5 · ITENS ================= -->
+<section id="itens" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Itens</h2>
+<p class="hc-help" style="margin:0 0 14px;">Adição, alteração e remoção de itens dentro de uma lista.</p>
+
+<div class="hc-card" style="margin-bottom:16px;">
+<h3>Lista em uso</h3>
+<p class="hint">Mostra o listId atual; edite manualmente se quiser testar outra lista.</p>
+<div class="hc-row">
+<span class="hc-badge" id="itensListId">listId: nenhum</span>
+<input class="hc-input inline" id="inItensListId" type="text" placeholder="listId" aria-label="listId manual" style="min-width:240px;">
+<button class="hc-btn secondary" id="btnAplicarListId" type="button">Aplicar</button>
+<button class="hc-btn" id="btnRecarregarLista" type="button" disabled>Recarregar — GET /api/lists/{id}</button>
+</div>
+<div class="hc-help" id="itensHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+</div>
+
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Adicionar item</h3>
+<p class="hint">POST /api/lists/{id}/items; grava o id do último item criado.</p>
+<label class="hc-field-label" for="addNome">Nome</label>
+<input class="hc-input" id="addNome" type="text" value="Leite integral">
+<div class="hc-grid two" style="gap:8px;margin-top:8px;">
+<div>
+<label class="hc-field-label" for="addQtd">Quantidade</label>
+<input class="hc-input" id="addQtd" type="number" value="3">
+</div>
+<div>
+<label class="hc-field-label" for="addUnidade">Unidade</label>
+<input class="hc-input" id="addUnidade" type="text" value="L">
+</div>
+<div>
+<label class="hc-field-label" for="addCategoria">Categoria</label>
+<input class="hc-input" id="addCategoria" type="text" value="Laticínios">
+</div>
+<div>
+<label class="hc-field-label" for="addPreco">Preço (opcional)</label>
+<input class="hc-input" id="addPreco" type="number" step="0.01" value="5.49">
+</div>
+</div>
+<div class="hc-row" style="margin-top:12px;">
+<button class="hc-btn" id="btnAddItem" type="button" disabled>Adicionar — POST /api/lists/{id}/items</button>
+</div>
+<div class="hc-help" id="addHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="addOut" class="hc-verdict neutral" style="display:none;"></div>
+<div class="hc-help" id="ultimoItemTxt" style="margin-top:6px;">último item: —</div>
+</div>
+
+<div class="hc-card">
+<h3>Normalização de nome</h3>
+<p class="hint">Envia "CAFÉ " com espaço no fim e confere o normalizedName retornado.</p>
+<button class="hc-btn" id="btnNormalizacao" type="button" disabled>Testar com 'CAFÉ '</button>
+<div class="hc-help" id="normHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="normOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+
+<div class="hc-card" style="margin-top:16px;">
+<h3>Itens da lista</h3>
+<p class="hint">Cada ação atualiza a tabela com a resposta real da API.</p>
+<div class="hc-table-wrap">
+<table class="hc-table" id="tabelaItens">
+<thead>
+<tr>
+<th>nome</th>
+<th>normalizedName</th>
+<th>quantidade</th>
+<th>unidade</th>
+<th>preço</th>
+<th>checked</th>
+<th>ações</th>
+</tr>
+</thead>
+<tbody id="tabelaItensBody">
+<tr><td colspan="7" class="hc-help">Nenhum item carregado.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="hc-card" style="margin-top:16px;">
+<h3>Acesso direto</h3>
+<p class="hint">Testa um item específico por id, sem depender da tabela.</p>
+<div class="hc-grid two" style="gap:8px;">
+<div>
+<label class="hc-field-label" for="dirListId">listId</label>
+<input class="hc-input" id="dirListId" type="text" placeholder="listId">
+</div>
+<div>
+<label class="hc-field-label" for="dirItemId">itemId</label>
+<input class="hc-input" id="dirItemId" type="text" placeholder="itemId">
+</div>
+</div>
+<div class="hc-row" style="margin-top:12px;">
+<button class="hc-btn secondary" id="btnDirMarcar" type="button" disabled>marcar</button>
+<button class="hc-btn secondary" id="btnDirDesmarcar" type="button" disabled>desmarcar</button>
+<button class="hc-btn secondary" id="btnDirQtd" type="button" disabled>qtd 5</button>
+<button class="hc-btn" id="btnDirRemover" type="button" disabled style="background:#C0392B;border-color:#C0392B;">remover</button>
+</div>
+<div class="hc-help" id="dirHelp" style="margin-top:6px;">informe listId e itemId</div>
+<div id="dirOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</section>
+
+<!-- ================= ABA 6 · COMPRA ================= -->
+<section id="compra" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Compra</h2>
+<p class="hc-help" style="margin:0 0 14px;">Itens marcados vão para a despensa, os não marcados viram uma nova lista, e o preço pago fica no histórico.</p>
+
+<div class="hc-grid two">
+<div class="hc-card">
+<h3>Idempotency-Key</h3>
+<p class="hint">Chave enviada no header; a mesma chave deve devolver a mesma resposta.</p>
+<label class="hc-field-label" for="inIdemKey">Chave</label>
+<input class="hc-input" id="inIdemKey" type="text" autocomplete="off">
+<div class="hc-row" style="margin-top:10px;">
+<button class="hc-btn secondary" id="btnGerarKey" type="button">gerar</button>
+<button class="hc-btn secondary" id="btnCopiarKey" type="button">copiar</button>
+</div>
+</div>
+
+<div class="hc-card">
+<h3>Finalizar compra</h3>
+<p class="hint">POST /api/lists/{id}/complete com o header Idempotency-Key.</p>
+<button class="hc-btn" id="btnFinalizar" type="button" disabled>Finalizar — POST /api/lists/{id}/complete</button>
+<div class="hc-help" id="finHelp" style="margin-top:6px;">crie ou selecione uma lista</div>
+<div id="finOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+</div>
+
+<div class="hc-grid two" style="margin-top:16px;">
+<div class="hc-card">
+<h3>Testes de idempotência</h3>
+<p class="hint">Repete com a mesma chave, com outra chave, e tenta finalizar sem itens marcados.</p>
+<div class="hc-row">
+<button class="hc-btn secondary" id="btnRepetirMesma" type="button" disabled>Repetir com a MESMA chave</button>
+<button class="hc-btn secondary" id="btnChaveDiferente" type="button" disabled>Finalizar com chave DIFERENTE</button>
+<button class="hc-btn secondary" id="btnSemMarcados" type="button" disabled>Finalizar lista sem itens marcados</button>
+</div>
+<div class="hc-help" id="idemHelp" style="margin-top:6px;">finalize uma compra primeiro</div>
+<div id="idemOut" class="hc-verdict neutral" style="display:none;"></div>
+</div>
+
+<div class="hc-card">
+<h3>Resultado da compra</h3>
+<p class="hint">Resumo da última finalização bem-sucedida.</p>
+<div id="resumoCompra" class="hc-help">Nenhuma finalização ainda.</div>
+<div class="hc-row" style="margin-top:10px;">
+<button class="hc-btn secondary" id="btnUsarNext" type="button" disabled>usar como lista atual</button>
+</div>
+</div>
+</div>
+
+<div class="hc-card" style="margin-top:16px;">
+<h3>Despensa</h3>
+<p class="hint">GET /api/pantry lista o que foi comprado e quantas vezes.</p>
+<div class="hc-row">
+<button class="hc-btn" id="btnPantry" type="button" disabled>GET /api/pantry</button>
+<input class="hc-input inline" id="inPantryId" type="text" placeholder="id do item da despensa" aria-label="id da despensa">
+<button class="hc-btn secondary" id="btnPantryId" type="button" disabled>GET /api/pantry/{id}</button>
+</div>
+<div class="hc-help" id="pantryHelp" style="margin-top:6px;">faça login na aba Login</div>
+<div class="hc-row" style="margin-top:10px;">
+<button class="hc-btn secondary" id="btnPantryPatch" type="button" disabled>PATCH quantidade para 10</button>
+<button class="hc-btn" id="btnPantryDelete" type="button" disabled style="background:#C0392B;border-color:#C0392B;">DELETE</button>
+</div>
+<div id="pantryOut" class="hc-verdict neutral" style="display:none;"></div>
+<div class="hc-table-wrap" style="margin-top:10px;">
+<table class="hc-table">
+<thead>
+<tr>
+<th>nome</th>
+<th>normalizedName</th>
+<th>quantidade</th>
+<th>unidade</th>
+<th>purchaseCount</th>
+<th>lastPurchasedAt</th>
+</tr>
+</thead>
+<tbody id="pantryBody">
+<tr><td colspan="6" class="hc-help">Nenhum dado carregado.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="hc-card" style="margin-top:16px;">
+<h3>Conferência</h3>
+<p class="hint">Compara a última finalização com a despensa.</p>
+<div id="conferenciaOut" class="hc-verdict neutral">Ainda não há dados para conferir.</div>
+</div>
+</section>
+
+<!-- ================= ABA 7 · LOG ================= -->
+<section id="log" class="hc-section">
+<h2 style="margin:0 0 4px;color:#16624B;">Log</h2>
+<p class="hc-help" style="margin:0 0 14px;">Todas as chamadas da sessão, em ordem cronológica. Clique numa linha para ver o corpo.</p>
+<div class="hc-card">
+<div class="hc-row hc-noprint" style="margin-bottom:10px;">
+<button class="hc-btn secondary" id="btnLimparLog" type="button">Limpar log</button>
+<button class="hc-btn secondary" id="btnImprimirLog" type="button">Imprimir relatório</button>
+<span class="hc-help" id="logCount">0 chamadas</span>
+</div>
+<div id="logList"></div>
+</div>
+</section>
+
+<div class="hc-footer">Hartura · console interno de testes · a API decide o que é verdade</div>
 </main>
 
-<footer class="shell-footer">
-<div class="shell-container p-4">
-<h3 class="text-base font-bold m-0">O que significa sucesso</h3>
-<ul class="text-sm muted mt-2 stack gap-1">
-<li>Login devolve um par de tokens.</li>
-<li>Refresh devolve um par novo e diferente.</li>
-<li>/api/me responde 200 com access token.</li>
-<li>/api/me responde 401 sem token, com token adulterado e com refresh token.</li>
-<li>/api/qualquer com access token retorna 404.</li>
-<li>/actuator/health retorna 200.</li>
-<li>Refresh antigo retorna 401.</li>
-<li>Logout retorna 204.</li>
-<li>Refresh após logout retorna 401.</li>
-<li>Criar lista devolve 201 com id; listar ativas devolve a lista criada.</li>
-<li>Adicionar item devolve a lista com o item; marcar item muda checked para true.</li>
-<li>Remover item devolve a lista sem ele; excluir lista devolve 204.</li>
-<li>Buscar id de outro usuário devolve 404.</li>
-<li>normalizedName chega sem acento e em minúsculas.</li>
-<li>A chave <code>hartura:refresh:{userId}:{jti}</code> aparece no Upstash durante a sessão e some após o logout.</li>
-</ul>
-<p class="text-xs muted mt-2">Dica: o sub e o jti da sessão atual aparecem na seção 3 para facilitar a busca no Upstash.</p>
-</div>
-</footer>
-
 <script>
-(function () {
-  // ---------- estado ----------
-  var cfgStore = window.skipStore('hartura-config', { url: 'http://localhost:8080', clientId: '' });
-  var state = { access: null, refresh: null, refreshAntigo: null, lastRefreshUsed: null, loggedOut: false, rotated: false };
-  var ui = {};
-  var gsiLoaded = false;
-
-  function $(id) { return document.getElementById(id); }
-
-  function baseUrl() {
-    var u = ($('cfgUrl').value || 'http://localhost:8080').trim();
-    return u.replace(/\/+$/, '');
-  }
-
-  function saveConfig() {
-    cfgStore.set({ url: $('cfgUrl').value.trim(), clientId: $('cfgClientId').value.trim() });
-  }
-
-  // ---------- decodificação JWT ----------
-  function b64urlDecode(seg) {
-    var s = seg.replace(/-/g, '+').replace(/_/g, '/');
-    while (s.length % 4) s += '=';
-    var bin = atob(s);
-    var out = '';
-    for (var i = 0; i < bin.length; i++) out += String.fromCharCode(bin.charCodeAt(i));
-    try { return decodeURIComponent(escape(out)); } catch (e) { return out; }
-  }
-
-  function decodeJwt(token) {
-    try {
-      var parts = token.split('.');
-      if (parts.length < 2) throw new Error('partes');
-      return JSON.parse(b64urlDecode(parts[1]));
-    } catch (e) { return null; }
-  }
-
-  function fmtTs(s) {
-    if (!s && s !== 0) return '—';
-    return new Date(s * 1000).toLocaleString('pt-BR');
-  }
-
-  function expLine(exp) {
-    var mins = Math.round((exp * 1000 - Date.now()) / 60000);
-    if (mins <= 0) return 'expirado';
-    return 'expira em ' + mins + ' minutos';
-  }
-
-  function renderDecode(containerId, expId, token, kind) {
-    var box = $(containerId);
-    var expEl = $(expId);
-    box.replaceChildren();
-    expEl.textContent = '';
-    if (!token) return;
-    var p = decodeJwt(token);
-    if (!p) {
-      box.append(cell('Erro', 'não foi possível decodificar'));
-      return;
-    }
-    box.append(cell('sub', p.sub || '—'), cell('email', p.email || '—'), cell('type', p.type || kind), cell('iat', fmtTs(p.iat)), cell('exp', fmtTs(p.exp)));
-    if (p.exp) expEl.textContent = expLine(p.exp);
-    if (kind === 'access' || kind === 'refresh') {
-      if (p.sub) { $('redisSub').textContent = p.sub; }
-      if (p.jti) { $('redisJti').textContent = p.jti; $('redisHint').hidden = false; }
-    }
-    if (kind === 'access') updateAccessLeft(p.exp);
-  }
-
-  function updateAccessLeft(exp) {
-    var box = $('accessLeft');
-    if (!exp) { box.hidden = true; return; }
-    var secs = exp - Math.floor(Date.now() / 1000);
-    var mins = Math.max(0, Math.floor(secs / 60));
-    box.hidden = false;
-    var val = $('accessLeftVal');
-    val.textContent = (secs <= 0 ? 'expirado' : mins + ' min');
-    val.className = 'val ' + (secs < 120 ? 'bad' : 'ok');
-    var warnEl = $('accessWarn');
-    if (warnEl) warnEl.hidden = !(secs < 120);
-  }
-
-  function cell(l, v) {
-    var d = document.createElement('div');
-    d.className = 'decode-cell';
-    var a = document.createElement('div'); a.className = 'lbl'; a.textContent = l;
-    var b = document.createElement('div'); b.className = 'val'; b.textContent = v;
-    d.append(a, b);
-    return d;
-  }
-
-  function setSession(access, refresh) {
-    state.access = access || null;
-    state.refresh = refresh || null;
-    if (typeof refreshRouteAuth === 'function') refreshRouteAuth();
-    $('accessOut').value = access || '';
-    $('refreshOut').value = refresh || '';
-    renderDecode('accessDecode', 'accessExp', access, 'access');
-    renderDecode('refreshDecode', 'refreshExp', refresh, 'refresh');
-    $('sessionBadge').textContent = refresh ? 'Sessão ativa' : (state.loggedOut ? 'Sessão encerrada' : 'Sem sessão');
-    $('btnRefresh').disabled = !refresh;
-    if (typeof refreshListUi === 'function') { setListButtonsEnabled(!!access); refreshListUi(); updateSuiteButton(); }
-    $('refreshHint').textContent = refresh ? 'Pronto para rotacionar o refresh.' : 'Faça login na seção 2 para liberar.';
-    $('btnLogout').disabled = !refresh;
-    $('logoutHint').textContent = refresh ? 'Revoga o refresh atual.' : 'Faça login antes de sair.';
-  }
-
-  // ---------- resposta compartilhada ----------
-  function statusClass(s) {
-    if (s >= 200 && s < 300) return 's2';
-    if (s >= 400 && s < 500) return 's4';
-    return 's5';
-  }
-
-  function renderResp(label, status, ms, raw) {
-    var panel = $('respPanel');
-    panel.replaceChildren();
-    var h = document.createElement('div');
-    h.className = 'font-semibold text-sm';
-    h.textContent = label;
-    var st = document.createElement('div');
-    st.className = 'resp-status ' + statusClass(status);
-    st.textContent = 'HTTP ' + status + ' · ' + ms + ' ms';
-    panel.append(h, st);
-    var pre = document.createElement('pre');
-    pre.className = 'pre-json';
-    if (status === 204 || raw === '' || raw == null) {
-      pre.textContent = 'corpo vazio';
-    } else {
-      var fmt = raw;
-      try { fmt = JSON.stringify(JSON.parse(raw), null, 2); } catch (e) {}
-      pre.textContent = fmt;
-    }
-    panel.append(pre);
-    var rawEl = document.createElement('details');
-    var sum = document.createElement('summary');
-    sum.className = 'text-xs muted';
-    sum.textContent = 'Corpo bruto';
-    var rawPre = document.createElement('pre');
-    rawPre.className = 'pre-json';
-    rawPre.textContent = raw || '(vazio)';
-    rawEl.append(sum, rawPre);
-    panel.append(rawEl);
-  }
-
-  function renderNetworkError(label) {
-    var panel = $('respPanel');
-    panel.replaceChildren();
-    var h = document.createElement('div');
-    h.className = 'font-semibold text-sm';
-    h.textContent = label;
-    var box = document.createElement('div');
-    box.className = 'err-box stack gap-1';
-    var msg = document.createElement('div');
-    msg.textContent = 'Requisição bloqueada. Provavelmente CORS não está configurado no backend, ou o backend não está rodando.';
-    box.append(msg);
-    var ul = document.createElement('ul');
-    ul.className = 'text-xs';
-    ['Backend de pé', '.cors(...) configurado no SecurityConfig', 'Origem desta página listada em CORS_ORIGINS', 'Backend reiniciado após alterar o .env'].forEach(function (x) {
-      var li = document.createElement('li'); li.textContent = x; ul.append(li);
-    });
-    box.append(ul);
-    panel.append(box);
-  }
-
-  // ---------- chamada HTTP ----------
-  async function call(label, method, path, body, headers) {
-    var t0 = performance.now();
-    var opts = { method: method, headers: Object.assign({}, headers || {}) };
-    if (body !== undefined) {
-      opts.headers['Content-Type'] = 'application/json';
-      opts.body = JSON.stringify(body);
-    }
-    var res, raw = '';
-    try {
-      res = await fetch(baseUrl() + path, opts);
-      raw = await res.text();
-    } catch (e) {
-      renderNetworkError(label);
-      return { networkError: true };
-    }
-    var ms = Math.round(performance.now() - t0);
-    renderResp(label, res.status, ms, raw);
-    var json = null;
-    try { json = raw ? JSON.parse(raw) : null; } catch (e) {}
-    return { status: res.status, body: raw, json: json, ms: ms };
-  }
-
-  // ---------- configuração e Google ----------
-  function loadGsi() {
-    saveConfig();
-    var clientId = $('cfgClientId').value.trim();
-    if (!clientId) { $('gsiStatus').textContent = 'Informe o Google Client ID.'; return; }
-    $('gsiError').hidden = true;
-    if (window.google && window.google.accounts) { renderGsiButton(clientId); return; }
-    var s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.onload = function () { gsiLoaded = true; $('gsiStatus').textContent = 'Script carregado.'; renderGsiButton(clientId); };
-    s.onerror = function () { $('gsiStatus').textContent = 'Falha ao carregar o script do Google.'; $('gsiError').hidden = false; };
-    document.head.append(s);
-    $('gsiStatus').textContent = 'Carregando…';
-  }
-
-  function renderGsiButton(clientId) {
-    try {
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: function (resp) {
-          if (!resp || !resp.credential) { $('gsiError').hidden = false; return; }
-          $('idTokenInput').value = resp.credential;
-          updateIdSize();
-          toastOk('idToken recebido do Google (' + resp.credential.length + ' caracteres).');
-        }
-      });
-      var target = $('gsiButton');
-      target.replaceChildren();
-      window.google.accounts.id.renderButton(target, { theme: 'filled_black', size: 'large', text: 'signin_with' });
-    } catch (e) {
-      $('gsiError').hidden = false;
-    }
-  }
-
-  function updateIdSize() {
-    var v = $('idTokenInput').value.trim();
-    $('idTokenSize').textContent = v.length + ' caracteres';
-    $('btnLogin').disabled = !v;
-    $('loginHint').textContent = v ? 'idToken pronto para envio.' : 'Cole ou obtenha um idToken na seção 1.';
-  }
-
-  function toastOk(m) { window.skipUI.toast(m, { type: 'success' }); }
-  function toastErr(m) { window.skipUI.toast(m, { type: 'error' }); }
-
-  // ---------- passos ----------
-  async function doLogin() {
-    var id = $('idTokenInput').value.trim();
-    if (!id) { toastErr('Informe um idToken.'); return null; }
-    var r = await call('POST /auth/google', 'POST', '/auth/google', { idToken: id });
-    if (r.networkError) return r;
-    if (r.status === 200 && r.json && r.json.accessToken) {
-      state.loggedOut = false;
-      state.refreshAntigo = null;
-      state.lastRefreshUsed = null;
-      $('btnReuse').disabled = true;
-      $('reuseHint').textContent = 'Execute a seção 4 antes.';
-      $('btnPostLogout').disabled = true;
-      $('postLogoutHint').textContent = 'Execute a seção 6 antes.';
-      setSession(r.json.accessToken, r.json.refreshToken);
-      toastOk('Login concluído. Par de tokens guardado em memória.');
-    } else {
-      toastErr('Login recusado (HTTP ' + r.status + ').');
-    }
-    return r;
-  }
-
-  async function doRefresh() {
-    if (!state.refresh) { toastErr('Não há refresh token.'); return null; }
-    var usado = state.refresh;
-    state.refreshAntigo = usado;
-    state.lastRefreshUsed = usado;
-    var r = await call('POST /auth/refresh', 'POST', '/auth/refresh', { refreshToken: usado });
-    if (r.networkError) return r;
-    var cmp = $('compareBox');
-    cmp.hidden = false;
-    cmp.replaceChildren();
-    if (r.status === 200 && r.json && r.json.accessToken && r.json.refreshToken) {
-      setSession(r.json.accessToken, r.json.refreshToken);
-      $('btnReuse').disabled = false;
-      $('reuseHint').textContent = 'Reenvia o refresh anterior: ' + usado.slice(0, 16) + '…';
-      var p1 = document.createElement('p'); p1.className = 'ok'; p1.textContent = 'Par novo recebido';
-      cmp.append(p1);
-      if (r.json.refreshToken !== usado) {
-        var p2 = document.createElement('p'); p2.className = 'ok'; p2.textContent = 'Rotação confirmada: o refresh novo é diferente do anterior';
-        cmp.append(p2);
-      } else {
-        var p3 = document.createElement('p'); p3.className = 'bad'; p3.textContent = 'FALHA: o refresh novo é igual ao anterior';
-        cmp.append(p3);
-      }
-      toastOk('Refresh rotacionado.');
-    } else if (r.status === 401) {
-      var p4 = document.createElement('p'); p4.className = 'bad';
-      p4.textContent = 'Sessão encerrada — o token não existe mais no Redis ou foi revogado';
-      cmp.append(p4);
-      toastErr('Refresh recusado (401).');
-    } else {
-      var p5 = document.createElement('p'); p5.className = 'warn';
-      p5.textContent = 'Resposta inesperada: HTTP ' + r.status;
-      cmp.append(p5);
-    }
-    return r;
-  }
-
-  function interpretReuse(r) {
-    var box = $('reuseResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    if (r.status === 401) {
-      p.className = 'ok';
-      p.textContent = 'Rotação validada: o token antigo foi revogado' + (r.json && r.json.erro ? ' (' + r.json.erro + ')' : '');
-    } else if (r.status === 200) {
-      p.className = 'bad';
-      p.textContent = 'PROBLEMA: o token antigo ainda funciona. A revogação não está sendo aplicada.';
-    } else {
-      p.className = 'warn';
-      p.textContent = 'Status ' + r.status + ' — ' + (r.body || '(corpo vazio)');
-    }
-    box.append(p);
-  }
-
-  async function doReuse() {
-    if (!state.refreshAntigo) { toastErr('Nenhum refresh antigo guardado.'); return null; }
-    var r = await call('POST /auth/refresh (antigo)', 'POST', '/auth/refresh', { refreshToken: state.refreshAntigo });
-    if (r.networkError) return r;
-    interpretReuse(r);
-    return r;
-  }
-
-  function interpretPostLogout(r) {
-    var box = $('postLogoutResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    if (r.status === 401) { p.className = 'ok'; p.textContent = 'Sessão encerrada corretamente'; }
-    else if (r.status === 200) { p.className = 'bad'; p.textContent = 'PROBLEMA: ainda é possível renovar depois do logout'; }
-    else { p.className = 'warn'; p.textContent = 'Status ' + r.status + ' — ' + (r.body || '(corpo vazio)'); }
-    box.append(p);
-  }
-
-  async function doLogout() {
-    if (!state.refresh) { toastErr('Sem refresh token para encerrar.'); return null; }
-    var usado = state.refresh;
-    var r = await call('POST /auth/logout', 'POST', '/auth/logout', { refreshToken: usado });
-    if (r.networkError) return r;
-    var box = $('logoutResult');
-    box.replaceChildren();
-    var p = document.createElement('div');
-    if (r.status === 204) {
-      state.loggedOut = true;
-      state.lastRefreshUsed = usado;
-      setSession(null, null);
-      $('sessionBadge').textContent = 'Sessão encerrada';
-      p.className = 'ok';
-      p.textContent = (r.body === '' ? '204 No Content — sessão encerrada' : '204 — sessão encerrada');
-      $('btnPostLogout').disabled = false;
-      $('postLogoutHint').textContent = 'Reenvia o refresh usado antes do logout.';
-      toastOk('Logout concluído.');
-    } else if (r.status === 401) {
-      p.className = 'bad'; p.textContent = 'Logout falhou (401).';
-      toastErr('Logout falhou.');
-    } else {
-      p.className = 'warn'; p.textContent = 'Status ' + r.status + ' — ' + (r.body || '(corpo vazio)');
-    }
-    box.append(p);
-    return r;
-  }
-
-  async function doPostLogout() {
-    if (!state.lastRefreshUsed) { toastErr('Nenhum refresh para reenviar.'); return null; }
-    var r = await call('POST /auth/refresh (após logout)', 'POST', '/auth/refresh', { refreshToken: state.lastRefreshUsed });
-    if (r.networkError) return r;
-    interpretPostLogout(r);
-    return r;
-  }
-
-  var routeResults = {};
-  var ROUTE_TOTAL = 8;
-
-  var listState = { id: null, lastItemId: null, list: null, retried: false };
-  var progress = {};
-  var PROGRESS_ITEMS = [
-    ['create', 'Criar lista'], ['addItem', 'Adicionar item'], ['checkItem', 'Marcar item'],
-    ['uncheckItem', 'Desmarcar item'], ['qty', 'Alterar quantidade'], ['removeItem', 'Remover item'],
-    ['filterList', 'Listar com filtro'], ['getById', 'Buscar por id'], ['rename', 'Renomear'],
-    ['deleteList', 'Excluir lista'], ['norm', 'Normalização funcionando'], ['isolation', 'Isolamento entre usuários']
-  ];
-
-  function renderProgress() {
-    var ul = $('progressList');
-    ul.replaceChildren();
-    var ok = 0;
-    PROGRESS_ITEMS.forEach(function (it) {
-      var st = progress[it[0]];
-      if (st === 'ok') ok++;
-      var li = document.createElement('li');
-      li.textContent = it[1];
-      if (st) li.className = st;
-      ul.append(li);
-    });
-    $('progressCount').textContent = ok + ' de 12 validados';
-  }
-
-  function markProgress(key, passed) {
-    progress[key] = passed ? 'ok' : 'bad';
-    renderProgress();
-  }
-
-  function updateSuiteButton() {
-    $('btnSuite').disabled = !state.refresh;
-  }
-
-  function addHistory(label, method, path, status, ms, body) {
-    var list = $('histList');
-    var item = document.createElement('div');
-    item.className = 'hist-item stack gap-1';
-    var head = document.createElement('div');
-    head.className = 'font-semibold';
-    head.textContent = method + ' ' + path + ' · HTTP ' + status + ' · ' + ms + ' ms';
-    var sum = document.createElement('div');
-    sum.className = 'muted';
-    sum.textContent = label;
-    var pre = document.createElement('pre');
-    pre.className = 'pre-json hm';
-    var fmt = body || '(vazio)';
-    try { fmt = JSON.stringify(JSON.parse(body), null, 2); } catch (e) {}
-    pre.textContent = fmt;
-    var copy = document.createElement('button');
-    copy.className = 'btn';
-    copy.setAttribute('data-variant', 'outline');
-    copy.setAttribute('data-size', 'sm');
-    copy.textContent = 'Copiar JSON';
-    copy.addEventListener('click', function () { copyText(fmt, 'JSON copiado.'); });
-    item.append(head, sum, pre, copy);
-    list.prepend(item);
-  }
-
-  async function authCall(label, method, path, body) {
-    var r = await call(label, method, path, body, state.access ? { Authorization: 'Bearer ' + state.access } : {});
-    if (r.networkError) return r;
-    if (r.status === 401 && state.refresh && !listState.retried) {
-      listState.retried = true;
-      var rr = await refreshSilently();
-      listState.retried = false;
-      if (rr) {
-        $('listsSessionMsg').hidden = true;
-        var note = document.createElement('div');
-        note.className = 'retry-note';
-        note.textContent = 'token renovado automaticamente';
-        $('respPanel').append(note);
-        return call(label, method, path, body, { Authorization: 'Bearer ' + state.access });
-      }
-      $('listsSessionMsg').hidden = false;
-      setListButtonsEnabled(false);
-    }
-    return r;
-  }
-
-  async function refreshSilently() {
-    if (!state.refresh) return false;
-    var r = await call('POST /auth/refresh (automático)', 'POST', '/auth/refresh', { refreshToken: state.refresh });
-    if (r.status === 200 && r.json && r.json.accessToken) {
-      setSession(r.json.accessToken, r.json.refreshToken);
-      return true;
-    }
-    return false;
-  }
-
-  function setListButtonsEnabled(on) {
-    ['btnListActive', 'btnListAll', 'btnGetList', 'btnRename', 'btnArchive', 'btnAddItem', 'btnCheck', 'btnUncheck', 'btnQty5', 'btnDelItem', 'btnNormTest', 'btnDeleteList', 'btnCopyListId', 'btnIsolation', 'btnSuite'].forEach(function (id) {
-      var el = $(id);
-      if (!el) return;
-      if (id === 'btnIsolation') el.disabled = !on || !listState.id;
-      else if (id === 'btnSuite') el.disabled = !on || !state.refresh;
-      else if (id === 'btnCopyListId') el.disabled = !on || !listState.id;
-      else if (id === 'btnGetList' || id === 'btnRename' || id === 'btnArchive' || id === 'btnAddItem' || id === 'btnNormTest' || id === 'btnDeleteList' || id === 'btnListActive' || id === 'btnListAll') el.disabled = !on || (id !== 'btnListActive' && id !== 'btnListAll' && !listState.id);
-      else el.disabled = !on;
-    });
-    if (on) {
-      $('btnListActive').disabled = false;
-      $('btnListAll').disabled = false;
-    }
-  }
-
-  function refreshListUi() {
-    var has = !!listState.id;
-    $('activeListLabel').textContent = has ? 'lista ativa: ' + listState.id : 'Nenhuma lista ativa.';
-    $('btnCopyListId').disabled = !has;
-    $('listOpsHint').hidden = has;
-    ['btnGetList', 'btnRename', 'btnArchive', 'btnAddItem', 'btnNormTest', 'btnDeleteList'].forEach(function (id) { $(id).disabled = !has; });
-    ['btnCheck', 'btnUncheck', 'btnQty5', 'btnDelItem'].forEach(function (id) { $(id).disabled = !has; });
-    $('btnIsolation').disabled = !has;
-    if (has && !$('opListId').value) $('opListId').value = listState.id;
-    $('btnListActive').disabled = !state.access;
-    $('btnListAll').disabled = !state.access;
-    $('btnCreateList').disabled = !state.access;
-  }
-
-  function renderListCard(l) {
-    var card = document.createElement('div');
-    card.className = 'list-card stack gap-1';
-    var total = (l.items || []).length;
-    var checked = (l.items || []).filter(function (i) { return i.checked; }).length;
-    card.innerHTML = '';
-    var t = document.createElement('div'); t.className = 'font-semibold'; t.textContent = l.name;
-    var m = document.createElement('div'); m.className = 'muted';
-    m.textContent = 'tipo ' + l.type + ' · status ' + l.status + ' · ' + total + ' itens · ' + checked + ' marcados · id ' + l.id;
-    card.append(t, m);
-    return card;
-  }
-
-  function renderItems(l) {
-    var wrap = $('itemsView');
-    wrap.replaceChildren();
-    if (!l || !l.items) return;
-    var table = document.createElement('table');
-    table.className = 'shell-table';
-    var thead = document.createElement('thead');
-    var htr = document.createElement('tr');
-    ['id', 'nome', 'normalizedName', 'quantidade', 'unidade', 'checked'].forEach(function (h) {
-      var th = document.createElement('th'); th.textContent = h; htr.append(th);
-    });
-    thead.append(htr); table.append(thead);
-    var tbody = document.createElement('tbody');
-    l.items.forEach(function (it) {
-      var tr = document.createElement('tr');
-      [it.id, it.name, it.normalizedName, it.quantity, it.unit, String(it.checked)].forEach(function (v, idx) {
-        var td = document.createElement('td');
-        td.textContent = v == null ? '—' : v;
-        if (idx === 2) td.className = 'norm-col';
-        tr.append(td);
-      });
-      tbody.append(tr);
-    });
-    table.append(tbody);
-    wrap.append(table);
-  }
-
-  function setList(l) {
-    listState.list = l;
-    if (l && l.id != null) listState.id = String(l.id);
-    refreshListUi();
-    renderItems(l);
-  }
-
-  function showListsView(content) {
-    var v = $('listsView');
-    v.replaceChildren();
-    (content || []).forEach(function (l) { v.append(renderListCard(l)); });
-  }
-
-  async function doCreateList() {
-    var items = [];
-    [[1], [2]].forEach(function (x) {
-      var n = $('init' + x[0] + 'Name').value.trim();
-      if (!n) return;
-      items.push({ name: n, quantity: Number($('init' + x[0] + 'Qty').value) || 0, unit: $('init' + x[0] + 'Unit').value.trim(), category: null, notes: null });
-    });
-    var body = { name: $('listName').value.trim(), type: $('listType').value, items: items };
-    var r = await authCall('POST /api/lists', 'POST', '/api/lists', body);
-    if (r.networkError) return r;
-    if (r.status === 201 && r.json) { setList(r.json); addHistory('criar lista', 'POST', '/api/lists', r.status, r.ms, r.body); }
-    else { toastErr('Criação falhou (HTTP ' + r.status + ').'); }
-    return r;
-  }
-
-  async function doListActive() {
-    var r = await authCall('GET /api/lists?status=ACTIVE', 'GET', '/api/lists?status=ACTIVE&page=0&size=20');
-    if (r.status === 200 && r.json) showListsView(r.json.content);
-    return r;
-  }
-
-  async function doListAll() {
-    var r = await authCall('GET /api/lists', 'GET', '/api/lists?page=0&size=20');
-    if (r.status === 200 && r.json) showListsView(r.json.content);
-    return r;
-  }
-
-  async function doGetList(id) {
-    var target = id || listState.id;
-    var r = await authCall('GET /api/lists/{id}', 'GET', '/api/lists/' + target);
-    if (r.status === 200 && r.json) setList(r.json);
-    return r;
-  }
-
-  async function doGetAny() {
-    var id = $('anyId').value.trim();
-    if (!id) { toastErr('Informe um id.'); return null; }
-    var r = await authCall('GET /api/lists/' + id, 'GET', '/api/lists/' + id);
-    var box = $('listsView');
-    var v = document.createElement('div');
-    if (r.status === 404) { v.className = 'verdict ok'; v.textContent = 'isolamento OK'; }
-    else if (r.status === 200) { v.className = 'verdict bad'; v.textContent = 'id encontrado (HTTP 200)'; }
-    else { v.className = 'verdict bad'; v.textContent = 'HTTP ' + r.status; }
-    box.prepend(v);
-    return r;
-  }
-
-  async function doRename() {
-    var r = await authCall('PATCH /api/lists/{id}', 'PATCH', '/api/lists/' + listState.id, { name: $('renameInput').value.trim() });
-    if (r.status === 200 && r.json) setList(r.json);
-    return r;
-  }
-
-  async function doArchive() {
-    var r = await authCall('PATCH /api/lists/{id} status', 'PATCH', '/api/lists/' + listState.id, { status: 'ARCHIVED' });
-    if (r.status === 200 && r.json) setList(r.json);
-    return r;
-  }
-
-  async function doAddItem() {
-    var name = $('newItemName').value.trim();
-    var body = { name: name, quantity: Number($('newItemQty').value) || 0, unit: $('newItemUnit').value.trim(), category: null, notes: null };
-    var r = await authCall('POST /api/lists/{id}/items', 'POST', '/api/lists/' + listState.id + '/items', body);
-    if (r.status === 200 && r.json) {
-      setList(r.json);
-      var items = r.json.items || [];
-      var last = items[items.length - 1];
-      if (last) {
-        listState.lastItemId = String(last.id);
-        $('lastItemLabel').textContent = 'último item: ' + last.id;
-        $('opItemId').value = last.id;
-      }
-      verifyNormalization(name, last);
-    }
-    return r;
-  }
-
-  function verifyNormalization(sent, item) {
-    var box = $('normVerdict');
-    var nn = item && item.normalizedName;
-    var sentNorm = String(sent).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    var hasAccentOrCase = /[^\x00-\x7F]/.test(sent) || sent !== sent.toLowerCase();
-    if (nn == null || nn === sent) {
-      box.className = 'verdict bad';
-      box.textContent = 'normalização NÃO está rodando';
-      markProgress('norm', false);
-    } else if (hasAccentOrCase && nn === sentNorm) {
-      box.className = 'verdict ok';
-      box.textContent = "normalização funcionando: '" + sent + "' → '" + nn + "'";
-      markProgress('norm', true);
-    } else if (nn === sentNorm) {
-      box.className = 'verdict ok';
-      box.textContent = "normalização funcionando: '" + sent + "' → '" + nn + "'";
-      markProgress('norm', true);
-    } else {
-      box.className = 'verdict bad';
-      box.textContent = 'normalização NÃO está rodando';
-      markProgress('norm', false);
-    }
-  }
-
-  async function doNormTest() {
-    var txt = 'CAFÉ ';
-    var r = await authCall('POST /api/lists/{id}/items (teste normalização)', 'POST', '/api/lists/' + listState.id + '/items', { name: txt, quantity: 1, unit: 'un', category: null, notes: null });
-    if (r.status === 200 && r.json) {
-      setList(r.json);
-      var items = r.json.items || [];
-      verifyNormalization(txt, items[items.length - 1]);
-    }
-    return r;
-  }
-
-  function itemOpIds() {
-    return { l: $('opListId').value.trim() || listState.id, i: $('opItemId').value.trim() || listState.lastItemId };
-  }
-
-  async function doItemPatch(body, label) {
-    var ids = itemOpIds();
-    var r = await authCall(label, 'PATCH', '/api/lists/' + ids.l + '/items/' + ids.i, body);
-    if (r.status === 200 && r.json) setList(r.json);
-    return r;
-  }
-
-  async function doDeleteItem() {
-    var ids = itemOpIds();
-    var r = await authCall('DELETE /api/lists/{id}/items/{itemId}', 'DELETE', '/api/lists/' + ids.l + '/items/' + ids.i);
-    if (r.status === 200 && r.json) setList(r.json);
-    return r;
-  }
-
-  async function doDeleteList() {
-    var r = await authCall('DELETE /api/lists/{id}', 'DELETE', '/api/lists/' + listState.id);
-    if (r.status === 204) {
-      listState.id = null; listState.list = null; listState.lastItemId = null;
-      $('listsView').replaceChildren();
-      $('itemsView').replaceChildren();
-      $('lastItemLabel').textContent = 'último item: —';
-      refreshListUi();
-      toastOk('Lista excluída.');
-    }
-    return r;
-  }
-
-  async function doIsolation() {
-    var tok = $('otherToken').value.trim();
-    if (!tok) { toastErr('Cole o token do segundo usuário.'); return null; }
-    var r = await call('GET /api/lists/{id} (outro usuário)', 'GET', '/api/lists/' + listState.id, undefined, { Authorization: 'Bearer ' + tok });
-    if (r.networkError) return r;
-    var v = $('isolationVerdict');
-    var d = document.createElement('div');
-    if (r.status === 404) { d.className = 'verdict ok'; d.textContent = 'isolamento OK: lista de outro usuário não acessível'; markProgress('isolation', true); }
-    else if (r.status === 200) { d.className = 'verdict bad'; d.textContent = 'FALHA DE SEGURANÇA: dados de outro usuário expostos'; markProgress('isolation', false); }
-    else if (r.status === 403) { d.className = 'verdict warn'; d.textContent = '403 confirma que a lista existe — o correto seria 404'; markProgress('isolation', false); }
-    else { d.className = 'verdict bad'; d.textContent = 'HTTP ' + r.status; markProgress('isolation', false); }
-    v.replaceChildren(d);
-    return r;
-  }
-
-  async function runSuite() {
-    progress = {};
-    renderProgress();
-    var r = await doCreateList();
-    markProgress('create', !!(r && r.status === 201 && listState.id));
-    await sleep(400);
-    r = await doAddItem();
-    markProgress('addItem', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doItemPatch({ checked: true }, 'PATCH .../items/{itemId} marcar');
-    markProgress('checkItem', !!(r && r.status === 200 && r.json && r.json.items && r.json.items.some(function (i) { return i.checked === true; })));
-    await sleep(400);
-    r = await doItemPatch({ checked: false }, 'PATCH .../items/{itemId} desmarcar');
-    markProgress('uncheckItem', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doItemPatch({ quantity: 5 }, 'PATCH .../items/{itemId} quantidade');
-    markProgress('qty', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doDeleteItem();
-    markProgress('removeItem', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doListActive();
-    markProgress('filterList', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doGetList();
-    markProgress('getById', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doRename();
-    markProgress('rename', !!(r && r.status === 200));
-    await sleep(400);
-    r = await doDeleteList();
-    markProgress('deleteList', !!(r && r.status === 204));
-    await sleep(400);
-    markProgress('norm', !!progress.norm && progress.norm === 'ok');
-    markProgress('isolation', progress.isolation === 'ok');
-  }
-
-  function updateRouteSummary() {
-    var done = Object.keys(routeResults).length;
-    var ok = 0;
-    Object.keys(routeResults).forEach(function (k) { if (routeResults[k] === 'ok') ok++; });
-    $('routeSummary').textContent = ok + ' de ' + ROUTE_TOTAL + ' conformes';
-    $('routeBar').style.width = (ok / ROUTE_TOTAL * 100) + '%';
-  }
-
-  function routeNote(kind, text) {
-    var box = $('routeResult');
-    var p = document.createElement('div');
-    p.className = kind;
-    p.textContent = text;
-    box.append(p);
-    return p;
-  }
-
-  function setRouteOutcome(key, verdictKind) {
-    routeResults[key] = verdictKind;
-    updateRouteSummary();
-  }
-
-  function refreshRouteAuth() {
-    var hasAccess = !!state.access;
-    var hasRefresh = !!state.refresh;
-    $('btnMeToken').disabled = !hasAccess;
-    $('btnQToken').disabled = !hasAccess;
-    $('btnMeRefresh').disabled = !hasRefresh;
-    $('routeAuthHint').textContent = (hasAccess && hasRefresh) ? 'Tokens disponíveis para os testes.' : 'Botões com token ficam desabilitados até o login. Faça login na seção 2.';
-  }
-
-  function emptyRouteResult() {
-    $('routeResult').replaceChildren();
-  }
-
-  async function doHealth() {
-    emptyRouteResult();
-    var r = await call('GET /actuator/health — sem token', 'GET', '/actuator/health');
-    if (r.networkError) return r;
-    var ok = r.status === 200;
-    routeNote(ok ? 'ok' : 'bad', (ok ? 'Conforme: ' : 'Divergente: ') + 'esperado 200 — recebido ' + r.status);
-    setRouteOutcome('health', ok ? 'ok' : 'bad');
-    return r;
-  }
-
-  async function doInfo() {
-    emptyRouteResult();
-    var r = await call('GET /actuator/info — sem token', 'GET', '/actuator/info');
-    if (r.networkError) return r;
-    if (r.status === 200) { routeNote('ok', 'Conforme: 200'); setRouteOutcome('info', 'ok'); }
-    else if (r.status === 404) { routeNote('muted', 'Aceitável: 404 — endpoint não exposto'); setRouteOutcome('info', 'ok'); }
-    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('info', 'bad'); }
-    return r;
-  }
-
-  async function doMeToken() {
-    emptyRouteResult();
-    if (!state.access) { toastErr('Faça login antes.'); return null; }
-    var r = await call('GET /api/me — com access token', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.access });
-    if (r.networkError) return r;
-    if (r.status !== 200) { routeNote('bad', 'Divergente: esperado 200 — recebido ' + r.status); setRouteOutcome('me-token', 'bad'); return r; }
-    var box = $('routeResult');
-    var pre = document.createElement('pre');
-    pre.className = 'pre-json';
-    var j = r.json || {};
-    pre.textContent = ['id: ' + j.id, 'email: ' + j.email, 'name: ' + j.name, 'roles: ' + JSON.stringify(j.roles), 'active: ' + j.active, 'createdAt: ' + j.createdAt].join('\n');
-    box.append(pre);
-    var claims = decodeJwt(state.access) || {};
-    var same = claims.sub != null && String(claims.sub) === String(j.id);
-    routeNote(same ? 'ok' : 'bad', same ? 'sub confere com o id retornado' : 'DIVERGÊNCIA: sub não bate com o id');
-    setRouteOutcome('me-token', same ? 'ok' : 'bad');
-    return r;
-  }
-
-  async function doMeNoToken() {
-    emptyRouteResult();
-    var r = await call('GET /api/me — sem token', 'GET', '/api/me');
-    if (r.networkError) return r;
-    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-none', 'ok'); }
-    else if (r.status === 200) { routeNote('err-box bad', 'ALERTA: rota desprotegida — respondeu 200 sem token.'); setRouteOutcome('me-none', 'bad'); }
-    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-none', 'bad'); }
-    return r;
-  }
-
-  async function doMeRefresh() {
-    emptyRouteResult();
-    if (!state.refresh) { toastErr('Faça login antes.'); return null; }
-    var r = await call('GET /api/me — com refresh token (deve falhar)', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.refresh });
-    if (r.networkError) return r;
-    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-refresh', 'ok'); }
-    else if (r.status === 200) { routeNote('err-box bad', 'FALHA DE SEGURANÇA: refresh token está valendo como access. Falta a checagem de type no filtro.'); setRouteOutcome('me-refresh', 'bad'); }
-    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-refresh', 'bad'); }
-    return r;
-  }
-
-  async function doMeBad() {
-    emptyRouteResult();
-    var r = await call('GET /api/me — com token adulterado', 'GET', '/api/me', undefined, { Authorization: 'Bearer abc.def.ghi' });
-    if (r.networkError) return r;
-    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('me-bad', 'ok'); }
-    else if (r.status >= 500) { routeNote('warn warn-box', 'Aviso: o filtro está lançando exceção em vez de apenas não autenticar (HTTP ' + r.status + ').'); setRouteOutcome('me-bad', 'bad'); }
-    else { routeNote('bad', 'Divergente: recebido ' + r.status); setRouteOutcome('me-bad', 'bad'); }
-    return r;
-  }
-
-  async function doQToken() {
-    emptyRouteResult();
-    if (!state.access) { toastErr('Faça login antes.'); return null; }
-    var r = await call('GET /api/qualquer — com access token', 'GET', '/api/qualquer', undefined, { Authorization: 'Bearer ' + state.access });
-    if (r.networkError) return r;
-    var ok = false;
-    if (r.status === 404) { routeNote('ok', 'Filtro OK: autenticou e a rota não existe'); ok = true; }
-    else if (r.status === 401) routeNote('bad', 'Filtro não autenticou');
-    else if (r.status === 403) routeNote('warn warn-box', 'falta HttpStatusEntryPoint na SecurityConfig');
-    else routeNote('bad', 'Divergente: recebido ' + r.status);
-    setRouteOutcome('q-token', ok ? 'ok' : 'bad');
-    return r;
-  }
-
-  async function doQNoToken() {
-    emptyRouteResult();
-    var r = await call('GET /api/qualquer — sem token', 'GET', '/api/qualquer');
-    if (r.networkError) return r;
-    if (r.status === 401) { routeNote('ok', 'Conforme: 401'); setRouteOutcome('q-none', 'ok'); }
-    else { routeNote('bad', 'Divergente: esperado 401 — recebido ' + r.status); setRouteOutcome('q-none', 'bad'); }
-    return r;
-  }
-
-  async function runAllRoutes() {
-    var tl = $('routeTimeline');
-    tl.replaceChildren();
-    $('routeVerdict').replaceChildren();
-    routeResults = {};
-    updateRouteSummary();
-    var tests = [
-      ['health', 'GET /actuator/health', doHealth, function (r) { return r.status === 200; }],
-      ['info', 'GET /actuator/info', doInfo, function (r) { return r.status === 200 || r.status === 404; }],
-      ['me-token', 'GET /api/me com access', doMeToken, function (r) { return r.status === 200 && routeResults['me-token'] === 'ok'; }],
-      ['me-none', 'GET /api/me sem token', doMeNoToken, function (r) { return r.status === 401; }],
-      ['me-refresh', 'GET /api/me com refresh', doMeRefresh, function (r) { return r.status === 401; }],
-      ['me-bad', 'GET /api/me token adulterado', doMeBad, function (r) { return r.status === 401; }],
-      ['q-token', 'GET /api/qualquer com access', doQToken, function (r) { return r.status === 404; }],
-      ['q-none', 'GET /api/qualquer sem token', doQNoToken, function (r) { return r.status === 401; }]
-    ];
-    var div = 0;
-    for (var i = 0; i < tests.length; i++) {
-      var t = tests[i];
-      if (i > 0) await sleep(400);
-      var r = await t[2]();
-      var li = document.createElement('li');
-      var dot = document.createElement('span');
-      var txt = document.createElement('div');
-      var title = document.createElement('div'); title.className = 'font-semibold text-sm'; title.textContent = t[1];
-      var verdict = document.createElement('div'); verdict.className = 'text-xs muted';
-      var st = document.createElement('span'); st.className = 'text-xs';
-      if (!r) {
-        dot.className = 'dot info';
-        verdict.textContent = 'não executado (pré-requisito ausente)';
-        st.textContent = '—';
-      } else if (r.networkError) {
-        dot.className = 'dot bad'; div++;
-        verdict.textContent = 'erro de rede';
-        st.textContent = 'rede';
-      } else {
-        var expected = t[3](r);
-        dot.className = 'dot ' + (expected ? 'ok' : 'bad');
-        if (!expected) div++;
-        verdict.textContent = expected ? 'conforme o esperado' : 'divergente do esperado';
-        st.textContent = 'HTTP ' + r.status;
-      }
-      txt.append(title, verdict);
-      li.append(dot, txt, st);
-      tl.append(li);
-    }
-    var v = document.createElement('div');
-    if (div === 0) { v.className = 'verdict ok'; v.textContent = 'Proteção validada'; }
-    else { v.className = 'verdict bad'; v.textContent = div + ' divergência' + (div > 1 ? 's' : '') + ' encontrada' + (div > 1 ? 's' : ''); }
-    $('routeVerdict').replaceChildren(v);
-  }
-
-  // ---------- fluxo automático ----------
-  var sleep = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
-
-  function timelineAdd(kind, title, detail) {
-    var li = document.createElement('li');
-    var dot = document.createElement('span'); dot.className = 'dot ' + kind;
-    var txt = document.createElement('div');
-    var t = document.createElement('div'); t.className = 'font-semibold text-sm'; t.textContent = title;
-    var d = document.createElement('div'); d.className = 'text-xs muted'; d.textContent = detail;
-    txt.append(t, d);
-    var st = document.createElement('span'); st.className = 'text-xs'; st.textContent = '';
-    li.append(dot, txt, st);
-    $('timeline').append(li);
-    return st;
-  }
-
-  async function runFlow() {
-    $('timeline').replaceChildren();
-    $('verdict').replaceChildren();
-    if (!$('idTokenInput').value.trim()) { toastErr('Cole um idToken ou use o Google antes do fluxo.'); return; }
-    var div = 0;
-    var steps = [];
-
-    var r1 = await doLogin();
-    if (r1 && r1.status === 200) refreshListUi();
-    if (!r1 || r1.networkError || r1.status !== 200) {
-      var s1 = timelineAdd('bad', 'Login', 'Esperado 200 com par de tokens');
-      s1.textContent = r1 && r1.status ? 'HTTP ' + r1.status : 'erro de rede'; div++;
-      finishFlow(div); return;
-    }
-    timelineAdd('ok', 'Login', 'Recebeu par de tokens').textContent = 'HTTP 200';
-
-    await sleep(500);
-    var r2 = await doRefresh();
-    if (!r2 || r2.networkError || r2.status !== 200 || state.refreshAntigo === state.refresh) {
-      var st2 = timelineAdd('bad', 'Refresh', 'Esperado 200 com par novo e diferente');
-      st2.textContent = r2 && r2.status ? 'HTTP ' + r2.status : 'erro'; div++;
-    } else {
-      timelineAdd('ok', 'Refresh', 'Par novo e diferente').textContent = 'HTTP 200';
-    }
-
-    await sleep(500);
-    var rNew = await call('GET /api/me com access NOVO', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + state.access });
-    if (rNew && rNew.status === 200) timelineAdd('ok', 'GET /api/me com access novo', 'Access novo aceito').textContent = 'HTTP 200';
-    else { var stN = timelineAdd('bad', 'GET /api/me com access novo', 'Esperado 200'); stN.textContent = rNew && rNew.status ? 'HTTP ' + rNew.status : 'erro'; div++; }
-
-    await sleep(500);
-    var r3 = await doReuse();
-    if (r3 && r3.status === 401) timelineAdd('ok', 'Reenvio do refresh antigo', 'Revogado como esperado').textContent = 'HTTP 401';
-    else { var st3 = timelineAdd('bad', 'Reenvio do refresh antigo', 'Esperado 401'); st3.textContent = r3 && r3.status ? 'HTTP ' + r3.status : 'erro'; div++; }
-
-    await sleep(500);
-    var r4 = await doLogout();
-    if (r4 && r4.status === 204) timelineAdd('ok', 'Logout', 'Sessão encerrada').textContent = 'HTTP 204';
-    else { var st4 = timelineAdd('bad', 'Logout', 'Esperado 204'); st4.textContent = r4 && r4.status ? 'HTTP ' + r4.status : 'erro'; div++; }
-
-    await sleep(500);
-    var accessAnterior = state.access;
-    var rOld = accessAnterior ? await call('GET /api/me com access anterior (informativo)', 'GET', '/api/me', undefined, { Authorization: 'Bearer ' + accessAnterior }) : null;
-    if (rOld && rOld.status === 200) timelineAdd('info', 'GET /api/me com access anterior', 'Informativo: access continua válido até expirar (não é revogado no logout)').textContent = 'HTTP 200';
-    else if (rOld) timelineAdd('info', 'GET /api/me com access anterior', 'Informativo: access não aceito após logout').textContent = 'HTTP ' + rOld.status;
-
-    await sleep(500);
-    var r5 = await doPostLogout();
-    if (r5 && r5.status === 401) timelineAdd('ok', 'Refresh após logout', 'Negado como esperado').textContent = 'HTTP 401';
-    else { var st5 = timelineAdd('bad', 'Refresh após logout', 'Esperado 401'); st5.textContent = r5 && r5.status ? 'HTTP ' + r5.status : 'erro'; div++; }
-
-    var rl = await runListsFlowSteps();
-    div += rl;
-
-    finishFlow(div);
-  }
-
-  async function runListsFlowSteps() {
-    var d = 0;
-    await sleep(400);
-    var c = await doCreateList();
-    if (!c || c.status !== 201) { timelineAdd('bad', 'Criar lista (2 itens)', 'Esperado 201').textContent = c && c.status ? 'HTTP ' + c.status : 'erro'; return d + 1; }
-    timelineAdd('ok', 'Criar lista (2 itens)', 'Lista criada').textContent = 'HTTP 201';
-    await sleep(400);
-    var a = await doAddItem();
-    if (a && a.status === 200) timelineAdd('ok', 'Adicionar terceiro item', 'Lista com o item').textContent = 'HTTP 200';
-    else { timelineAdd('bad', 'Adicionar terceiro item', 'Esperado 200').textContent = a && a.status ? 'HTTP ' + a.status : 'erro'; d++; }
-    await sleep(400);
-    var m = await doItemPatch({ checked: true }, 'PATCH marcar (fluxo)');
-    if (m && m.status === 200) timelineAdd('ok', 'Marcar item', 'checked = true').textContent = 'HTTP 200';
-    else { timelineAdd('bad', 'Marcar item', 'Esperado 200').textContent = m && m.status ? 'HTTP ' + m.status : 'erro'; d++; }
-    await sleep(400);
-    var g = await doGetList();
-    if (g && g.status === 200) timelineAdd('ok', 'Buscar lista', 'Lista recuperada').textContent = 'HTTP 200';
-    else { timelineAdd('bad', 'Buscar lista', 'Esperado 200').textContent = g && g.status ? 'HTTP ' + g.status : 'erro'; d++; }
-    await sleep(400);
-    var rm = await doDeleteItem();
-    if (rm && rm.status === 200) timelineAdd('ok', 'Remover item', 'Item removido').textContent = 'HTTP 200';
-    else { timelineAdd('bad', 'Remover item', 'Esperado 200').textContent = rm && rm.status ? 'HTTP ' + rm.status : 'erro'; d++; }
-    await sleep(400);
-    var dl = await doDeleteList();
-    if (dl && dl.status === 204) timelineAdd('ok', 'Excluir lista', 'Sem corpo').textContent = 'HTTP 204';
-    else { timelineAdd('bad', 'Excluir lista', 'Esperado 204').textContent = dl && dl.status ? 'HTTP ' + dl.status : 'erro'; d++; }
-    return d;
-  }
-
-  function finishFlow(div) {
-    var v = document.createElement('div');
-    if (div === 0) { v.className = 'verdict ok'; v.textContent = 'Fluxo completo validado'; }
-    else { v.className = 'verdict bad'; v.textContent = 'Fluxo com ' + div + ' divergência' + (div > 1 ? 's' : ''); }
-    $('verdict').replaceChildren(v);
-  }
-
-  // ---------- inicialização ----------
-  function init() {
-    var cfg = cfgStore.get() || {};
-    $('cfgUrl').value = cfg.url || 'http://localhost:8080';
-    $('cfgClientId').value = cfg.clientId || '';
-    $('cfgUrl').addEventListener('change', saveConfig);
-    $('cfgClientId').addEventListener('change', saveConfig);
-    $('btnLoadGsi').addEventListener('click', loadGsi);
-
-    $('idTokenInput').addEventListener('input', updateIdSize);
-    updateIdSize();
-
-    $('btnLogin').addEventListener('click', doLogin);
-    $('btnRefresh').addEventListener('click', doRefresh);
-    $('btnReuse').addEventListener('click', doReuse);
-    $('btnLogout').addEventListener('click', doLogout);
-    $('btnPostLogout').addEventListener('click', doPostLogout);
-    $('btnHealth').addEventListener('click', doHealth);
-    $('btnInfo').addEventListener('click', doInfo);
-    $('btnMeToken').addEventListener('click', doMeToken);
-    $('btnMeNoToken').addEventListener('click', doMeNoToken);
-    $('btnMeRefresh').addEventListener('click', doMeRefresh);
-    $('btnMeBad').addEventListener('click', doMeBad);
-    $('btnQToken').addEventListener('click', doQToken);
-    $('btnQNoToken').addEventListener('click', doQNoToken);
-    $('btnRouteAll').addEventListener('click', runAllRoutes);
-    $('btnCreateList').addEventListener('click', doCreateList);
-    $('btnListActive').addEventListener('click', doListActive);
-    $('btnListAll').addEventListener('click', doListAll);
-    $('btnGetList').addEventListener('click', function () { doGetList(); });
-    $('btnGetAny').addEventListener('click', doGetAny);
-    $('btnRename').addEventListener('click', doRename);
-    $('btnArchive').addEventListener('click', doArchive);
-    $('btnAddItem').addEventListener('click', doAddItem);
-    $('btnCheck').addEventListener('click', function () { doItemPatch({ checked: true }, 'PATCH .../items/{itemId} marcar'); });
-    $('btnUncheck').addEventListener('click', function () { doItemPatch({ checked: false }, 'PATCH .../items/{itemId} desmarcar'); });
-    $('btnQty5').addEventListener('click', function () { doItemPatch({ quantity: 5 }, 'PATCH .../items/{itemId} quantidade'); });
-    $('btnDelItem').addEventListener('click', doDeleteItem);
-    $('btnNormTest').addEventListener('click', doNormTest);
-    $('btnDeleteList').addEventListener('click', doDeleteList);
-    $('btnCopyListId').addEventListener('click', function () { copyText(listState.id, 'Id copiado.'); });
-    $('btnIsolation').addEventListener('click', doIsolation);
-    $('btnSuite').addEventListener('click', runSuite);
-    $('btnClearHist').addEventListener('click', function () { $('histList').replaceChildren(); });
-    renderProgress();
-    refreshListUi();
-    updateSuiteButton();
-    updateRouteSummary();
-    refreshRouteAuth();
-    $('btnFlow').addEventListener('click', runFlow);
-
-    $('btnCopyAccess').addEventListener('click', function () { copyText($('accessOut').value, 'Access token copiado.'); });
-    $('btnCopyRefresh').addEventListener('click', function () { copyText($('refreshOut').value, 'Refresh token copiado.'); });
-    $('btnPrint').addEventListener('click', function () { window.print(); });
-
-    setSession(null, null);
-    setListButtonsEnabled(false);
-    $('btnReuse').disabled = true;
-    $('btnPostLogout').disabled = true;
-  }
-
-  function copyText(t, msg) {
-    if (!t) { toastErr('Nada para copiar.'); return; }
-    navigator.clipboard.writeText(t).then(function () { toastOk(msg); }, function () { toastErr('Não foi possível copiar.'); });
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
-})();
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+var STATE = {
+baseUrl: 'http://localhost:8080',
+googleClientId: '',
+accessToken: null,
+refreshToken: null,
+refreshAnterior: null,
+userEmail: null,
+userSub: null,
+listId: null,
+lastItemId: null,
+lastPantryId: null,
+idempotencyKey: null,
+segundoToken: null,
+// Dados de apoio (não são tokens)
+accessExp: null,
+accessType: null,
+ultimaCompra: null,
+ultimaListaCarregada: null,
+itensAtuais: [],
+gsiCarregado: false,
+logEntries: [],
+renovadoAviso: false,
+sessaoExpirada: false
+};
+
+var CHAVE_CONFIG = 'hartura_console_config_v1';
+
+// ============================================================
+// UTILITÁRIOS DE DOM E TEXTO
+// ============================================================
+
+// Retorna o elemento pelo id, ou null se não existir.
+function $(id) {
+return document.getElementById(id);
+}
+
+// Define o texto de um elemento sem usar HTML.
+function setTexto(id, texto) {
+var el = $(id);
+if (el) { el.textContent = String(texto); }
+}
+
+// Mostra ou oculta um elemento.
+function setVisivel(id, visivel) {
+var el = $(id);
+if (el) { el.style.display = visivel ? '' : 'none'; }
+}
+
+// Habilita ou desabilita um botão.
+function setHabilitado(id, habilitado) {
+var el = $(id);
+if (el) { el.disabled = !habilitado; }
+}
+
+// Cria um elemento com classe e texto.
+function criarEl(tag, classe, texto) {
+var el = document.createElement(tag);
+if (classe) { el.className = classe; }
+if (texto !== undefined && texto !== null) { el.textContent = String(texto); }
+return el;
+}
+
+// Preenche um bloco de veredito com classe de cor e texto.
+function setVeredito(id, tipo, texto) {
+var el = $(id);
+if (!el) { return; }
+el.className = 'hc-verdict ' + tipo;
+el.textContent = texto;
+el.style.display = '';
+}
+
+// Escapa texto para uso em atributos simples.
+function escapar(valor) {
+return String(valor === null || valor === undefined ? '' : valor);
+}
+
+// Formata data ISO para leitura local.
+function formatarData(valor) {
+if (!valor) { return '—'; }
+var d = new Date(valor);
+if (isNaN(d.getTime())) { return String(valor); }
+return d.toLocaleString('pt-BR');
+}
+
+// Trunca token mostrando início e fim.
+function truncar(token) {
+if (!token) { return '—'; }
+var s = String(token);
+if (s.length <= 36) { return s; }
+return s.substring(0, 25) + '…' + s.substring(s.length - 10);
+}
+
+// Gera GUID v4 simples.
+function gerarUuid() {
+var s = '';
+var hex = '0123456789abcdef';
+for (var i = 0; i < 36; i++) {
+if (i === 8 || i === 13 || i === 18 || i === 23) { s += '-'; }
+else if (i === 14) { s += '4'; }
+else if (i === 19) { s += hex.charAt((Math.random() * 4 | 0) + 8); }
+else { s += hex.charAt(Math.random() * 16 | 0); }
+}
+return s;
+}
+
+// Copia texto para a área de transferência com fallback.
+function copiarTexto(texto, mensagem) {
+var ok = function () { toastSeguro(mensagem || 'Copiado'); };
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(String(texto)).then(ok, function () {
+copiarFallback(texto); ok();
+});
+} else {
+copiarFallback(texto); ok();
+}
+}
+
+function copiarFallback(texto) {
+try {
+var ta = document.createElement('textarea');
+ta.value = String(texto);
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+} catch (e) {
+// Sem suporte a cópia: nada a fazer
+}
+}
+
+// Mostra toast se a função existir, senão ignora.
+function toastSeguro(mensagem, tipo) {
+try {
+if (window.skipUI && typeof window.skipUI.toast === 'function') {
+window.skipUI.toast(mensagem, tipo ? { type: tipo } : undefined);
+}
+} catch (e) {
+// Toast opcional
+}
+}
+
+// ============================================================
+// LEITURA DE RESPOSTAS (texto primeiro, JSON depois)
+// ============================================================
+
+// Tenta converter texto em objeto JSON; devolve null se falhar.
+function tentarJson(texto) {
+if (!texto) { return null; }
+try {
+return JSON.parse(texto);
+} catch (e) {
+return null;
+}
+}
+
+// Decodifica o payload de um JWT sem validar assinatura.
+function decodificarJwt(token) {
+if (!token || typeof token !== 'string') { return null; }
+var partes = token.split('.');
+if (partes.length !== 3) { return null; }
+try {
+var b64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+while (b64.length % 4 !== 0) { b64 += '='; }
+var json = decodeURIComponent(escape(window.atob(b64)));
+return JSON.parse(json);
+} catch (e) {
+return null;
+}
+}
+
+// ============================================================
+// FUNÇÃO CENTRAL DE REQUISIÇÃO
+// ============================================================
+
+// Monta a URL final evitando barra dupla.
+function montarUrl(path) {
+var base = String(STATE.baseUrl || '').replace(/\/+$/, '');
+var caminho = String(path || '');
+if (caminho.charAt(0) !== '/') { caminho = '/' + caminho; }
+return base + caminho;
+}
+
+// Rotas que não recebem Authorization.
+function ehRotaPublica(path) {
+return path.indexOf('/auth/') === 0 || path.indexOf('/actuator') === 0;
+}
+
+// Executa a requisição real contra o backend.
+// Retorna Promise<{status, ok, data, texto, tempoMs}>.
+function api(method, path, body, options) {
+var opts = options || {};
+var inicio = Date.now();
+var headers = {};
+var url = montarUrl(path);
+
+if (STATE.accessToken && !ehRotaPublica(path) && !opts.semAuth) {
+headers['Authorization'] = 'Bearer ' + (opts.tokenOverride || STATE.accessToken);
+} else if (opts.tokenOverride) {
+headers['Authorization'] = 'Bearer ' + opts.tokenOverride;
+}
+if (opts.extraHeaders) {
+for (var k in opts.extraHeaders) {
+if (Object.prototype.hasOwnProperty.call(opts.extraHeaders, k)) {
+headers[k] = opts.extraHeaders[k];
+}
+}
+}
+var temBody = body !== undefined && body !== null;
+if (temBody) { headers['Content-Type'] = 'application/json'; }
+
+var init = { method: method, headers: headers, mode: 'cors' };
+if (temBody) { init.body = JSON.stringify(body); }
+
+return fetch(url, init).then(function (resp) {
+return resp.text().then(function (texto) {
+var tempoMs = Date.now() - inicio;
+var data = tentarJson(texto);
+var resultado = { status: resp.status, ok: resp.ok, data: data, texto: texto, tempoMs: tempoMs };
+registrarLog(method, path, resultado);
+
+// Renovação automática em 401
+if (resp.status === 401 && STATE.refreshToken && path.indexOf('/auth/refresh') !== 0 && !opts.jaTentouRefresh && !opts.semRefresh) {
+return tentarRefreshAutomatico().then(function (renovou) {
+if (!renovou) { return resultado; }
+var novasOpts = {};
+for (var chave in opts) { novasOpts[chave] = opts[chave]; }
+novasOpts.jaTentouRefresh = true;
+return api(method, path, body, novasOpts);
+});
+}
+return resultado;
+});
+}, function (erro) {
+var tempoMs = Date.now() - inicio;
+var msg = erro && erro.message ? erro.message : 'erro desconhecido';
+var resultado = {
+status: 0, ok: false, data: null,
+texto: 'Falha de rede: ' + msg + '. Provavelmente é CORS ou URL do backend errada (' + url + ').',
+tempoMs: tempoMs
+};
+registrarLog(method, path, resultado);
+return resultado;
+});
+}
+
+// Tenta renovar o access token uma única vez.
+function tentarRefreshAutomatico() {
+if (!STATE.refreshToken) { return Promise.resolve(false); }
+var refreshAntigo = STATE.refreshToken;
+return fetch(montarUrl('/auth/refresh'), {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ refreshToken: refreshAntigo }),
+mode: 'cors'
+}).then(function (resp) {
+return resp.text().then(function (texto) {
+var data = tentarJson(texto);
+registrarLog('POST', '/auth/refresh (automático)', {
+status: resp.status, ok: resp.ok, data: data, texto: texto, tempoMs: 0
+});
+if (resp.ok && data && data.accessToken && data.refreshToken) {
+STATE.refreshAnterior = refreshAntigo;
+aplicarTokens(data.accessToken, data.refreshToken);
+STATE.renovadoAviso = true;
+mostrarAvisoRenovado();
+atualizarTudo();
+return true;
+}
+marcarSessaoExpirada();
+return false;
+});
+}, function () {
+marcarSessaoExpirada();
+return false;
+});
+}
+
+// Aviso discreto de renovação.
+function mostrarAvisoRenovado() {
+setTexto('avisoSessao', 'token renovado automaticamente');
+setVisivel('avisoSessao', true);
+setTimeout(function () {
+if (!STATE.sessaoExpirada) { setVisivel('avisoSessao', false); }
+}, 6000);
+}
+
+// Marca sessão expirada e desabilita controles dependentes.
+function marcarSessaoExpirada() {
+STATE.sessaoExpirada = true;
+setTexto('avisoSessao', 'sessão expirada — faça login novamente na aba Login');
+setVisivel('avisoSessao', true);
+STATE.accessToken = null;
+STATE.refreshToken = null;
+atualizarTudo();
+}
+
+// Aplica tokens recebidos e decodifica o access.
+function aplicarTokens(access, refresh) {
+STATE.accessToken = access;
+STATE.refreshToken = refresh;
+STATE.sessaoExpirada = false;
+var payload = decodificarJwt(access);
+if (payload) {
+STATE.userSub = payload.sub || null;
+STATE.userEmail = payload.email || null;
+STATE.accessExp = payload.exp || null;
+STATE.accessType = payload.type || null;
+}
+}
+
+// Registra cada chamada no log central.
+function registrarLog(method, path, res) {
+STATE.logEntries.unshift({
+hora: new Date().toLocaleTimeString('pt-BR'),
+method: method,
+path: path,
+status: res.status,
+tempoMs: res.tempoMs,
+texto: res.texto || ''
+});
+renderLog();
+}
+
+// ============================================================
+// PERSISTÊNCIA (somente baseUrl e googleClientId)
+// ============================================================
+
+function carregarConfig() {
+try {
+var bruto = window.localStorage.getItem(CHAVE_CONFIG);
+if (!bruto) { return; }
+var cfg = JSON.parse(bruto);
+if (cfg && cfg.baseUrl) { STATE.baseUrl = cfg.baseUrl; }
+if (cfg && cfg.googleClientId) { STATE.googleClientId = cfg.googleClientId; }
+} catch (e) {
+// Config inválida: usa padrão
+}
+}
+
+function salvarConfig() {
+try {
+window.localStorage.setItem(CHAVE_CONFIG, JSON.stringify({
+baseUrl: STATE.baseUrl,
+googleClientId: STATE.googleClientId
+}));
+} catch (e) {
+// Armazenamento indisponível
+}
+}
+
+// ============================================================
+// NAVEGAÇÃO ENTRE ABAS
+// ============================================================
+
+// Exibe apenas a aba pedida.
+function mostrarAba(nome) {
+var secoes = document.querySelectorAll('.hc-section');
+for (var i = 0; i < secoes.length; i++) {
+secoes[i].classList.remove('is-active');
+}
+var alvo = $(nome);
+if (alvo) { alvo.classList.add('is-active'); }
+var abas = document.querySelectorAll('.hc-tab');
+for (var j = 0; j < abas.length; j++) {
+abas[j].setAttribute('aria-selected', abas[j].getAttribute('data-aba') === nome ? 'true' : 'false');
+}
+if (nome === 'itens') { atualizarTudo(); }
+if (nome === 'compra') {
+if (!STATE.idempotencyKey) { gerarChave(); }
+atualizarTudo();
+}
+}
+
+// ============================================================
+// ATUALIZAÇÃO GERAL DA INTERFACE (habilitar/desabilitar)
+// ============================================================
+
+function atualizarTudo() {
+atualizarCabecalho();
+atualizarSessao();
+atualizarListas();
+atualizarItens();
+atualizarCompra();
+}
+
+function atualizarCabecalho() {
+var logado = !!STATE.accessToken;
+var badge = $('sessionBadge');
+if (badge) {
+if (logado) {
+badge.textContent = 'logado: ' + (STATE.userEmail || 'usuário');
+badge.className = 'hc-session-pill';
+} else {
+badge.textContent = 'sem sessão';
+badge.className = 'hc-session-pill out';
+}
+}
+setHabilitado('btnSair', logado || !!STATE.refreshToken);
+}
+
+function atualizarSessao() {
+var logado = !!STATE.accessToken;
+var temRefresh = !!STATE.refreshToken;
+
+setTexto('accessTrunc', truncar(STATE.accessToken));
+setHabilitado('btnCopiarAccess', logado);
+setTexto('kvSub', STATE.userSub || '—');
+setTexto('kvEmail', STATE.userEmail || '—');
+setTexto('kvType', STATE.accessType || '—');
+setTexto('kvExp', STATE.accessExp ? new Date(STATE.accessExp * 1000).toLocaleString('pt-BR') : '—');
+
+setTexto('refreshTrunc', truncar(STATE.refreshToken));
+setHabilitado('btnCopiarRefresh', temRefresh);
+var refreshPayload = decodificarJwt(STATE.refreshToken);
+if (!temRefresh) {
+setTexto('refreshInfo', 'sem refresh token');
+} else if (refreshPayload && refreshPayload.jti) {
+setTexto('refreshInfo', 'jti: ' + refreshPayload.jti);
+} else {
+setTexto('refreshInfo', 'token opaco, sem payload decodificável');
+}
+
+var redis = logado && STATE.userSub ? 'hartura:refresh:' + STATE.userSub + ':' + (refreshPayload && refreshPayload.jti ? refreshPayload.jti : '{jti}') : '—';
+setTexto('redisKey', redis);
+setHabilitado('btnCopiarRedis', logado && !!STATE.userSub);
+
+setHabilitado('btnRotacionar', temRefresh);
+setTexto('rotHelp', temRefresh ? 'pronto para rotacionar' : 'faça login na aba Login');
+setHabilitado('btnReuso', !!STATE.refreshAnterior);
+setTexto('reusoHelp', STATE.refreshAnterior ? 'pronto' : 'rotacione antes para ter um refresh antigo');
+setHabilitado('btnLogout', temRefresh);
+setTexto('logoutHelp', temRefresh ? 'pronto' : 'faça login na aba Login');
+setHabilitado('btnRenovarPosLogout', !temRefresh && STATE.loggedOut === true);
+setTexto('renovarHelp', STATE.loggedOut ? 'pronto para testar' : 'faça logout primeiro');
+
+setHabilitado('btnMe', logado);
+setTexto('meHelp', logado ? 'pronto' : 'faça login na aba Login');
+setHabilitado('btnMeRefreshBearer', temRefresh);
+setTexto('refBearerHelp', temRefresh ? 'pronto' : 'faça login na aba Login');
+
+setHabilitado('btnIrSessao', logado);
+setTexto('irSessaoHelp', logado ? 'pronto' : 'faça login primeiro');
+setHabilitado('btnLoginGoogle', true);
+}
+
+function atualizarListas() {
+var logado = !!STATE.accessToken;
+var temLista = !!STATE.listId;
+setTexto('listaAtivaBadge', temLista ? 'lista ativa: ' + STATE.listId : 'lista ativa: nenhuma');
+setHabilitado('btnCopiarLista', temLista);
+setHabilitado('btnCriarLista', logado);
+setTexto('criarHelp', logado ? 'pronto' : 'faça login na aba Login');
+setHabilitado('btnListAtive', logado);
+setHabilitado('btnListAll', logado);
+setHabilitado('btnBuscarId', logado);
+setTexto('consultaHelp', logado ? 'pronto' : 'faça login na aba Login');
+setHabilitado('btnPatchNome', temLista);
+setHabilitado('btnArquivar', temLista);
+setHabilitado('btnDeletarLista', temLista);
+setTexto('alterarHelp', temLista ? 'pronto' : 'crie ou selecione uma lista');
+setTexto('deletarHelp', temLista ? 'pronto' : 'crie ou selecione uma lista');
+setHabilitado('btnIsolamento', temLista && logado && !!STATE.segundoToken);
+setTexto('isoHelp', !temLista ? 'crie ou selecione uma lista' : (!STATE.segundoToken ? 'cole o token do segundo usuário' : 'pronto'));
+setHabilitado('btnRotaInexistente', logado);
+setTexto('rotaHelp', logado ? 'pronto' : 'faça login na aba Login');
+}
+
+function atualizarItens() {
+var logado = !!STATE.accessToken;
+var temLista = !!STATE.listId;
+setTexto('itensListId', temLista ? 'listId: ' + STATE.listId : 'listId: nenhum');
+setHabilitado('btnRecarregarLista', temLista && logado);
+setHabilitado('btnAddItem', temLista && logado);
+setTexto('addHelp', !temLista ? 'crie ou selecione uma lista' : (!logado ? 'faça login na aba Login' : 'pronto'));
+setHabilitado('btnNormalizacao', temLista && logado);
+setTexto('normHelp', !temLista ? 'crie ou selecione uma lista' : (!logado ? 'faça login na aba Login' : 'pronto'));
+var temItens = STATE.itensAtuais.length > 0;
+setTexto('itensHelp', !temLista ? 'crie ou selecione uma lista' : (!temItens ? 'carregue os itens' : 'pronto'));
+setHabilitado('btnDirMarcar', temLista && logado);
+setHabilitado('btnDirDesmarcar', temLista && logado);
+setHabilitado('btnDirQtd', temLista && logado);
+setHabilitado('btnDirRemover', temLista && logado);
+setTexto('ultimoItemTxt', STATE.lastItemId ? 'último item: ' + STATE.lastItemId : 'último item: —');
+}
+
+function atualizarCompra() {
+var logado = !!STATE.accessToken;
+var temLista = !!STATE.listId;
+var temCompra = !!STATE.ultimaCompra;
+setHabilitado('btnFinalizar', temLista && logado);
+setTexto('finHelp', !temLista ? 'crie ou selecione uma lista' : (!logado ? 'faça login na aba Login' : 'pronto'));
+setHabilitado('btnRepetirMesma', temCompra && logado);
+setHabilitado('btnChaveDiferente', temCompra && logado);
+setHabilitado('btnSemMarcados', temLista && logado);
+setTexto('idemHelp', temCompra ? 'pronto' : 'finalize uma compra primeiro');
+setHabilitado('btnUsarNext', temCompra && !!STATE.ultimaCompra.nextListId);
+setHabilitado('btnPantry', logado);
+setHabilitado('btnPantryId', logado);
+setHabilitado('btnPantryPatch', logado && !!STATE.lastPantryId);
+setHabilitado('btnPantryDelete', logado && !!STATE.lastPantryId);
+setTexto('pantryHelp', !logado ? 'faça login na aba Login' : (STATE.lastPantryId ? 'item selecionado: ' + STATE.lastPantryId : 'carregue a despensa e informe um id'));
+}
+
+// ============================================================
+// CABEÇALHO E CONFIGURAÇÃO
+// ============================================================
+
+function lerConfigDaTela() {
+var base = $('inBaseUrl').value.trim();
+STATE.baseUrl = base || 'http://localhost:8080';
+STATE.googleClientId = $('inClientId').value.trim();
+salvarConfig();
+}
+
+function inicializarCabecalho() {
+$('inBaseUrl').value = STATE.baseUrl;
+$('inClientId').value = STATE.googleClientId;
+$('inBaseUrl').addEventListener('change', lerConfigDaTela);
+$('inClientId').addEventListener('change', lerConfigDaTela);
+$('btnConectarGoogle').addEventListener('click', function () {
+lerConfigDaTela();
+carregarScriptGoogle(true);
+});
+$('btnSair').addEventListener('click', fazerLogoutLocal);
+}
+
+// Sair limpa a sessão local.
+function fazerLogoutLocal() {
+STATE.accessToken = null;
+STATE.refreshToken = null;
+STATE.refreshAnterior = null;
+STATE.userEmail = null;
+STATE.userSub = null;
+STATE.accessExp = null;
+STATE.accessType = null;
+STATE.sessaoExpirada = false;
+STATE.loggedOut = false;
+setVisivel('avisoSessao', false);
+atualizarTudo();
+toastSeguro('Sessão encerrada no navegador');
+}
+
+// ============================================================
+// ABA 1 · CONEXÃO
+// ============================================================
+
+function inicializarConexao() {
+$('btnHealth').addEventListener('click', testarHealth);
+$('btnInfo').addEventListener('click', testarInfo);
+$('btnCarregarGoogle').addEventListener('click', function () { carregarScriptGoogle(false); });
+}
+
+function testarHealth() {
+lerConfigDaTela();
+api('GET', '/actuator/health', null, { semAuth: true }).then(function (r) {
+var out = $('healthOut');
+out.style.display = '';
+var linhas = ['status HTTP: ' + r.status + ' (' + r.tempoMs + ' ms)'];
+if (r.data && typeof r.data === 'object') {
+if (r.data.status) { linhas.push('status: ' + r.data.status); }
+if (r.data.components) {
+var comp = r.data.components;
+if (comp.mongo) { linhas.push('mongo: ' + comp.mongo.status); }
+if (comp.redis) { linhas.push('redis: ' + comp.redis.status); }
+}
+} else {
+linhas.push(r.texto || '(sem corpo)');
+}
+out.textContent = linhas.join('\n');
+});
+}
+
+function testarInfo() {
+api('GET', '/actuator/info', null, { semAuth: true }).then(function (r) {
+if (r.status === 404) {
+setVeredito('infoOut', 'neutral', 'endpoint não exposto (aceitável)');
+} else if (r.status === 0) {
+setVeredito('infoOut', 'fail', r.texto);
+} else {
+setVeredito('infoOut', r.ok ? 'ok' : 'warn', 'status ' + r.status + ' · ' + (r.texto || '').substring(0, 300));
+}
+});
+}
+
+// Carrega o script oficial do Google sob demanda.
+function carregarScriptGoogle(comAviso) {
+if (STATE.gsiCarregado) {
+renderizarBotaoGoogle();
+return;
+}
+setTexto('gsiStatus', 'carregando…');
+var script = document.createElement('script');
+script.src = 'https://accounts.google.com/gsi/client';
+script.async = true;
+script.onload = function () {
+STATE.gsiCarregado = true;
+setTexto('gsiStatus', 'carregado');
+renderizarBotaoGoogle();
+};
+script.onerror = function () {
+setTexto('gsiStatus', 'não carregado');
+setVisivel('gsiWarn', true);
+toastSeguro('Não foi possível carregar o script do Google', 'error');
+};
+document.head.appendChild(script);
+}
+
+// Renderiza o botão oficial do Google no slot da aba Login.
+function renderizarBotaoGoogle() {
+if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+setVisivel('gsiWarn', true);
+return;
+}
+if (!STATE.googleClientId) {
+setTexto('gsiSlotHelp', 'Preencha o Google Client ID no cabeçalho antes de renderizar o botão.');
+return;
+}
+try {
+window.google.accounts.id.initialize({
+client_id: STATE.googleClientId,
+callback: aoReceberCredencialGoogle
+});
+var slot = $('gsiSlot');
+slot.innerHTML = '';
+window.google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'signin_with' });
+setTexto('gsiSlotHelp', 'Botão oficial renderizado.');
+setVisivel('gsiWarn', false);
+} catch (e) {
+setVisivel('gsiWarn', true);
+setTexto('gsiSlotHelp', 'Falha ao renderizar: ' + (e && e.message ? e.message : 'erro'));
+}
+}
+
+// Recebe o credential (idToken) devolvido pelo botão oficial.
+function aoReceberCredencialGoogle(resposta) {
+if (resposta && resposta.credential) {
+$('inIdToken').value = resposta.credential;
+atualizarContadorIdToken();
+toastSeguro('idToken recebido do Google');
+}
+}
+
+// ============================================================
+// ABA 2 · LOGIN
+// ============================================================
+
+function inicializarLogin() {
+$('inIdToken').addEventListener('input', atualizarContadorIdToken);
+$('btnLoginGoogle').addEventListener('click', fazerLoginGoogle);
+$('btnIrSessao').addEventListener('click', function () { mostrarAba('sessao'); });
+atualizarContadorIdToken();
+}
+
+function atualizarContadorIdToken() {
+setTexto('idTokenCount', $('inIdToken').value.length + ' caracteres');
+}
+
+function fazerLoginGoogle() {
+lerConfigDaTela();
+var idToken = $('inIdToken').value.trim();
+if (!idToken) {
+setVeredito('loginOut', 'fail', 'Cole um idToken ou use o botão oficial antes de enviar.');
+return;
+}
+api('POST', '/auth/google', { idToken: idToken }, { semAuth: true }).then(function (r) {
+if (r.ok && r.data && r.data.accessToken) {
+aplicarTokens(r.data.accessToken, r.data.refreshToken);
+setVeredito('loginOut', 'ok', 'logado como ' + (STATE.userEmail || '—') + ' · ' + r.tempoMs + ' ms');
+toastSeguro('Login realizado', 'success');
+} else {
+setVeredito('loginOut', 'fail', 'status ' + r.status + ': ' + (r.texto || 'sem mensagem'));
+}
+atualizarTudo();
+});
+}
+
+// ============================================================
+// ABA 3 · SESSÃO
+// ============================================================
+
+function inicializarSessao() {
+$('btnCopiarAccess').addEventListener('click', function () { copiarTexto(STATE.accessToken, 'access token copiado'); });
+$('btnCopiarRefresh').addEventListener('click', function () { copiarTexto(STATE.refreshToken, 'refresh token copiado'); });
+$('btnCopiarRedis').addEventListener('click', function () { copiarTexto($('redisKey').textContent, 'chave copiada'); });
+$('btnRotacionar').addEventListener('click', testarRotacao);
+$('btnReuso').addEventListener('click', testarReuso);
+$('btnLogout').addEventListener('click', testarLogout);
+$('btnRenovarPosLogout').addEventListener('click', testarRenovarPosLogout);
+$('btnMe').addEventListener('click', testarMe);
+$('btnMeSemToken').addEventListener('click', testarMeSemToken);
+$('btnMeRefreshBearer').addEventListener('click', testarMeRefreshBearer);
+setInterval(atualizarExpiracao, 1000);
+}
+
+// Atualiza contagem regressiva do access token.
+function atualizarExpiracao() {
+var el = $('expiraEm');
+if (!el) { return; }
+if (!STATE.accessExp) {
+el.textContent = '—';
+el.className = 'hc-timer';
+return;
+}
+var restante = STATE.accessExp * 1000 - Date.now();
+if (restante <= 0) {
+el.textContent = 'expirado';
+el.className = 'hc-timer low';
+return;
+}
+var minutos = Math.floor(restante / 60000);
+var segundos = Math.floor((restante % 60000) / 1000);
+el.textContent = minutos + ' min ' + segundos + ' s';
+el.className = 'hc-timer' + (restante < 120000 ? ' low' : '');
+}
+
+// Rotação: espera 200 com par novo e diferente.
+function testarRotacao() {
+var antigo = STATE.refreshToken;
+api('POST', '/auth/refresh', { refreshToken: antigo }, { semAuth: true, semRefresh: true }).then(function (r) {
+if (r.ok && r.data && r.data.refreshToken && r.data.accessToken) {
+var diferente = r.data.refreshToken !== antigo;
+STATE.refreshAnterior = antigo;
+aplicarTokens(r.data.accessToken, r.data.refreshToken);
+if (diferente) {
+setVeredito('rotOut', 'ok', 'rotação OK: par novo recebido (' + r.status + ')');
+} else {
+setVeredito('rotOut', 'warn', 'resposta 200, mas o refresh token é igual ao anterior');
+}
+} else {
+setVeredito('rotOut', 'fail', 'status ' + r.status + ': ' + (r.texto || 'sem corpo'));
+}
+atualizarTudo();
+});
+}
+
+// Reuso de refresh antigo: espera 401.
+function testarReuso() {
+if (!STATE.refreshAnterior) { return; }
+api('POST', '/auth/refresh', { refreshToken: STATE.refreshAnterior }, { semAuth: true, semRefresh: true }).then(function (r) {
+if (r.status === 401) {
+setVeredito('reusoOut', 'ok', 'correto: refresh antigo rejeitado com 401');
+} else if (r.status === 200) {
+setVeredito('reusoOut', 'fail', 'FALHA: refresh antigo ainda aceito (200)');
+} else {
+setVeredito('reusoOut', 'warn', 'status ' + r.status + ' — esperado 401');
+}
+});
+}
+
+// Logout: espera 204.
+function testarLogout() {
+var rt = STATE.refreshToken;
+api('POST', '/auth/logout', { refreshToken: rt }, { semRefresh: true }).then(function (r) {
+if (r.status === 204) {
+setVeredito('logoutOut', 'ok', 'logout OK (204)');
+STATE.loggedOut = true;
+STATE.refreshToken = null;
+STATE.refreshAnterior = null;
+} else {
+setVeredito('logoutOut', 'fail', 'status ' + r.status + ' — esperado 204');
+}
+atualizarTudo();
+});
+}
+
+// Renovar após logout: espera 401.
+function testarRenovarPosLogout() {
+var rt = STATE.lastRefreshDeslogado || null;
+if (!rt) {
+setVeredito('renovarOut', 'warn', 'sem refresh token de referência; faça rotação e logout antes');
+return;
+}
+api('POST', '/auth/refresh', { refreshToken: rt }, { semAuth: true, semRefresh: true }).then(function (r) {
+if (r.status === 401) {
+setVeredito('renovarOut', 'ok', 'correto: renovação após logout rejeitada (401)');
+} else {
+setVeredito('renovarOut', 'fail', 'status ' + r.status + ' — esperado 401');
+}
+});
+}
+
+// GET /api/me com comparação de sub.
+function testarMe() {
+api('GET', '/api/me').then(function (r) {
+var out = $('meOut');
+out.style.display = '';
+if (r.ok && r.data) {
+out.textContent = [
+'id: ' + r.data.id,
+'email: ' + r.data.email,
+'name: ' + r.data.name,
+'roles: ' + JSON.stringify(r.data.roles),
+'active: ' + r.data.active,
+'createdAt: ' + formatarData(r.data.createdAt)
+].join('\n');
+if (String(r.data.id) === String(STATE.userSub)) {
+setVeredito('meVerdict', 'ok', 'sub confere');
+} else {
+setVeredito('meVerdict', 'fail', 'divergência: id ' + r.data.id + ' ≠ sub ' + STATE.userSub);
+}
+} else {
+out.textContent = 'status ' + r.status + '\n' + (r.texto || '');
+setVeredito('meVerdict', 'fail', 'falha ao obter /api/me');
+}
+});
+}
+
+// /api/me sem token: espera 401.
+function testarMeSemToken() {
+api('GET', '/api/me', null, { semAuth: true, semRefresh: true }).then(function (r) {
+if (r.status === 401) {
+setVeredito('negOut', 'ok', 'sem token: 401 como esperado');
+} else {
+setVeredito('negOut', 'fail', 'sem token retornou ' + r.status + ' — esperado 401');
+}
+});
+}
+
+// /api/me com refresh token como Bearer: espera 401.
+function testarMeRefreshBearer() {
+if (!STATE.refreshToken) { return; }
+api('GET', '/api/me', null, { tokenOverride: STATE.refreshToken, semRefresh: true }).then(function (r) {
+if (r.status === 401) {
+setVeredito('negOut', 'ok', 'refresh como Bearer: 401 como esperado');
+} else if (r.status === 200) {
+setVeredito('negOut', 'fail', 'ALERTA CRÍTICO: refresh token aceito como Bearer. Falta checagem de tipo do token no filtro.');
+} else {
+setVeredito('negOut', 'warn', 'status ' + r.status + ' — esperado 401');
+}
+});
+}
+
+// ============================================================
+// ABA 4 · LISTAS
+// ============================================================
+
+function inicializarListas() {
+$('btnCriarLista').addEventListener('click', criarLista);
+$('btnCopiarLista').addEventListener('click', function () { copiarTexto(STATE.listId, 'id da lista copiado'); });
+$('btnListAtive').addEventListener('click', function () { listarListas('ACTIVE'); });
+$('btnListAll').addEventListener('click', function () { listarListas(null); });
+$('btnBuscarId').addEventListener('click', buscarListaPorId);
+$('btnPatchNome').addEventListener('click', patchNomeLista);
+$('btnArquivar').addEventListener('click', arquivarLista);
+$('btnDeletarLista').addEventListener('click', deletarLista);
+$('btnIsolamento').addEventListener('click', testarIsolamento);
+$('btnRotaInexistente').addEventListener('click', testarRotaInexistente);
+$('inToken2').addEventListener('input', function () {
+STATE.segundoToken = $('inToken2').value.trim() || null;
+atualizarListas();
+});
+}
+
+// Monta o corpo dos itens iniciais a partir da aba Listas.
+function montarItensIniciais() {
+var itens = [];
+var pares = [
+{ n: 'ini1Name', q: 'ini1Qty', u: 'ini1Unit' },
+{ n: 'ini2Name', q: 'ini2Qty', u: 'ini2Unit' }
+];
+for (var i = 0; i < pares.length; i++) {
+var nome = $(pares[i].n).value.trim();
+if (nome) {
+itens.push({
+name: nome,
+quantity: Number($(pares[i].q).value) || 1,
+unit: $(pares[i].u).value.trim() || 'un',
+category: null,
+notes: null
+});
+}
+}
+return itens;
+}
+
+// Cria a lista e guarda o id.
+function criarLista() {
+var corpo = {
+name: $('inListName').value.trim() || 'Compra da semana',
+type: $('inListType').value,
+items: montarItensIniciais()
+};
+api('POST', '/api/lists', corpo).then(function (r) {
+if (r.status === 201 && r.data && r.data.id) {
+STATE.listId = r.data.id;
+setVeredito('criarOut', 'ok', 'lista criada (201) · lista ativa: ' + STATE.listId);
+toastSeguro('Lista criada', 'success');
+} else {
+setVeredito('criarOut', 'fail', 'status ' + r.status + ': ' + (r.texto || ''));
+}
+atualizarTudo();
+});
+}
+
+// Lista páginas e renderiza cartões.
+function listarListas(status) {
+var caminho = '/api/lists?page=0&size=20';
+if (status) { caminho = '/api/lists?status=' + status + '&page=0&size=20'; }
+api('GET', caminho).then(function (r) {
+if (!r.ok || !r.data) {
+setTexto('paginaInfo', 'status ' + r.status + ': ' + (r.texto || ''));
+return;
+}
+var conteudo = r.data.content || [];
+setTexto('paginaInfo', 'totalElements: ' + r.data.totalElements + ' · totalPages: ' + r.data.totalPages + ' · página ' + r.data.number + ' (tamanho ' + r.data.size + ')');
+renderizarCartoesListas(conteudo);
+});
+}
+
+// Monta cartões de listas com botão para usar o id.
+function renderizarCartoesListas(listas) {
+var container = $('listasCards');
+container.innerHTML = '';
+if (!listas.length) {
+container.appendChild(criarEl('div', 'hc-help', 'Nenhuma lista nesta página.'));
+return;
+}
+for (var i = 0; i < listas.length; i++) {
+(function (lista) {
+var itens = lista.items || [];
+var marcados = 0;
+for (var k = 0; k < itens.length; k++) { if (itens[k].checked) { marcados++; } }
+var card = criarEl('div', 'hc-card');
+card.appendChild(criarEl('strong', '', lista.name));
+card.appendChild(criarEl('div', 'hc-help', 'tipo: ' + lista.type + ' · status: ' + lista.status));
+card.appendChild(criarEl('div', 'hc-help', 'itens: ' + itens.length + ' · marcados: ' + marcados));
+card.appendChild(criarEl('div', 'hc-help', 'id: ' + lista.id));
+var btn = criarEl('button', 'hc-btn secondary small', 'usar este id');
+btn.type = 'button';
+btn.style.marginTop = '8px';
+btn.addEventListener('click', function () {
+usarListaComoAtual(lista.id);
+});
+card.appendChild(btn);
+container.appendChild(card);
+})(listas[i]);
+}
+}
+
+// Define a lista atual e recarrega a aba Itens.
+function usarListaComoAtual(id) {
+STATE.listId = id;
+$('inItensListId').value = id;
+$('dirListId').value = id;
+atualizarTudo();
+carregarListaAtual();
+mostrarAba('itens');
+}
+
+function buscarListaPorId() {
+var id = $('inBuscarId').value.trim();
+if (!id) { return; }
+api('GET', '/api/lists/' + encodeURIComponent(id)).then(function (r) {
+if (r.ok && r.data) {
+STATE.ultimaListaCarregada = r.data;
+renderizarCartoesListas([r.data]);
+setTexto('paginaInfo', 'lista encontrada (' + r.status + ')');
+} else {
+setTexto('paginaInfo', 'status ' + r.status + ': ' + (r.texto || 'não encontrada'));
+}
+});
+}
+
+// PATCH de nome.
+function patchNomeLista() {
+api('PATCH', '/api/lists/' + STATE.listId, { name: $('inNovoNome').value.trim() }).then(function (r) {
+setVeredito('alterarOut', r.ok ? 'ok' : 'fail', 'PATCH nome → status ' + r.status);
+});
+}
+
+// Arquiva a lista.
+function arquivarLista() {
+api('PATCH', '/api/lists/' + STATE.listId, { status: 'ARCHIVED' }).then(function (r) {
+setVeredito('alterarOut', r.ok ? 'ok' : 'fail', 'arquivar → status ' + r.status);
+});
+}
+
+// DELETE da lista atual.
+function deletarLista() {
+var id = STATE.listId;
+api('DELETE', '/api/lists/' + id).then(function (r) {
+if (r.status === 204) {
+STATE.listId = null;
+STATE.itensAtuais = [];
+setVeredito('deletarOut', 'ok', 'lista excluída (204)');
+toastSeguro('Lista excluída');
+} else {
+setVeredito('deletarOut', 'fail', 'status ' + r.status + ' — esperado 204');
+}
+atualizarTudo();
+});
+}
+
+// Isolamento: busca a lista do primeiro com o token do segundo.
+function testarIsolamento() {
+var token2 = $('inToken2').value.trim();
+api('GET', '/api/lists/' + STATE.listId, null, { tokenOverride: token2, semRefresh: true }).then(function (r) {
+if (r.status === 404) {
+setVeredito('isoOut', 'ok', 'isolamento OK (404)');
+} else if (r.status === 200) {
+setVeredito('isoOut', 'fail', 'FALHA DE SEGURANÇA: dados de outro usuário expostos');
+} else if (r.status === 403) {
+setVeredito('isoOut', 'warn', '403 confirma que a lista existe — o correto seria 404');
+} else {
+setVeredito('isoOut', 'warn', 'status ' + r.status + ' — esperado 404');
+}
+});
+}
+
+// Rota inexistente com token válido: espera 404.
+function testarRotaInexistente() {
+api('GET', '/api/qualquer').then(function (r) {
+if (r.status === 404) {
+setVeredito('rotaOut', 'ok', '404: filtro autenticou e não há handler');
+} else if (r.status === 401) {
+setVeredito('rotaOut', 'fail', '401: o filtro não está autenticando');
+} else {
+setVeredito('rotaOut', 'warn', 'status ' + r.status + ' — esperado 404');
+}
+});
+}
+
+// ============================================================
+// ABA 5 · ITENS
+// ============================================================
+
+function inicializarItens() {
+$('btnAplicarListId').addEventListener('click', function () {
+var valor = $('inItensListId').value.trim();
+if (valor) {
+STATE.listId = valor;
+$('dirListId').value = valor;
+atualizarTudo();
+}
+});
+$('btnRecarregarLista').addEventListener('click', carregarListaAtual);
+$('btnAddItem').addEventListener('click', adicionarItem);
+$('btnNormalizacao').addEventListener('click', testarNormalizacao);
+$('btnDirMarcar').addEventListener('click', function () { patchDireto({ checked: true }, 'marcar'); });
+$('btnDirDesmarcar').addEventListener('click', function () { patchDireto({ checked: false }, 'desmarcar'); });
+$('btnDirQtd').addEventListener('click', function () { patchDireto({ quantity: 5 }, 'quantidade 5'); });
+$('btnDirRemover').addEventListener('click', removerDireto);
+}
+
+// Carrega a lista atual e atualiza tabela.
+function carregarListaAtual() {
+if (!STATE.listId) { return; }
+api('GET', '/api/lists/' + STATE.listId).then(function (r) {
+if (r.ok && r.data) {
+STATE.itensAtuais = r.data.items || [];
+renderizarTabelaItens();
+} else {
+STATE.itensAtuais = [];
+renderizarTabelaItens();
+toastSeguro('Lista não carregada: status ' + r.status, 'error');
+}
+atualizarTudo();
+});
+}
+
+// Monta a tabela de itens com ações por linha.
+function renderizarTabelaItens() {
+var corpo = $('tabelaItensBody');
+corpo.innerHTML = '';
+if (!STATE.itensAtuais.length) {
+var vazio = document.createElement('tr');
+var td = criarEl('td', 'hc-help', 'Nenhum item carregado.');
+td.colSpan = 7;
+vazio.appendChild(td);
+corpo.appendChild(vazio);
+return;
+}
+for (var i = 0; i < STATE.itensAtuais.length; i++) {
+corpo.appendChild(montarLinhaItem(STATE.itensAtuais[i]));
+}
+}
+
+// Cria uma linha da tabela com quatro botões.
+function montarLinhaItem(item) {
+var tr = document.createElement('tr');
+tr.appendChild(criarEl('td', '', item.name));
+var tdNorm = criarEl('td', 'hc-norm', item.normalizedName);
+tr.appendChild(tdNorm);
+tr.appendChild(criarEl('td', '', item.quantity));
+tr.appendChild(criarEl('td', '', item.unit));
+tr.appendChild(criarEl('td', '', item.price !== null && item.price !== undefined ? item.price : '—'));
+tr.appendChild(criarEl('td', '', item.checked ? 'sim' : 'não'));
+var tdAcoes = document.createElement('td');
+tdAcoes.appendChild(botaoLinha('marcar', function () { patchItemLista(item.id, { checked: true }); }));
+tdAcoes.appendChild(botaoLinha('desmarcar', function () { patchItemLista(item.id, { checked: false }); }));
+tdAcoes.appendChild(botaoLinha('qtd 5', function () { patchItemLista(item.id, { quantity: 5 }); }));
+tdAcoes.appendChild(botaoLinha('remover', function () { removerItemLista(item.id); }));
+tr.appendChild(tdAcoes);
+return tr;
+}
+
+// Botão pequeno para a tabela.
+function botaoLinha(texto, acao) {
+var b = criarEl('button', 'hc-btn secondary small', texto);
+b.type = 'button';
+b.style.margin = '2px';
+b.addEventListener('click', acao);
+return b;
+}
+
+// PATCH de item dentro da lista atual.
+function patchItemLista(itemId, campos) {
+api('PATCH', '/api/lists/' + STATE.listId + '/items/' + itemId, campos).then(function (r) {
+if (r.ok && r.data) {
+STATE.itensAtuais = r.data.items || STATE.itensAtuais;
+renderizarTabelaItens();
+toastSeguro('Item atualizado');
+} else {
+toastSeguro('Falha no PATCH: status ' + r.status, 'error');
+}
+});
+}
+
+// DELETE de item na lista atual.
+function removerItemLista(itemId) {
+api('DELETE', '/api/lists/' + STATE.listId + '/items/' + itemId).then(function (r) {
+if (r.ok && r.data) {
+STATE.itensAtuais = r.data.items || [];
+renderizarTabelaItens();
+toastSeguro('Item removido');
+} else {
+toastSeguro('Falha no DELETE: status ' + r.status, 'error');
+}
+});
+}
+
+// Adiciona item com os campos do formulário.
+function adicionarItem() {
+var corpo = {
+name: $('addNome').value.trim(),
+quantity: Number($('addQtd').value) || 1,
+unit: $('addUnidade').value.trim() || 'un',
+category: $('addCategoria').value.trim() || null,
+price: $('addPreco').value ? Number($('addPreco').value) : null,
+notes: null
+};
+api('POST', '/api/lists/' + STATE.listId + '/items', corpo).then(function (r) {
+if (r.ok && r.data) {
+STATE.itensAtuais = r.data.items || [];
+var ultimo = STATE.itensAtuais.length ? STATE.itensAtuais[STATE.itensAtuais.length - 1] : null;
+STATE.lastItemId = ultimo ? ultimo.id : null;
+setVeredito('addOut', 'ok', 'item adicionado (' + r.status + ')');
+renderizarTabelaItens();
+} else {
+setVeredito('addOut', 'fail', 'status ' + r.status + ': ' + (r.texto || ''));
+}
+atualizarTudo();
+});
+}
+
+// Testa normalização com 'CAFÉ ' (espaço no fim).
+function testarNormalizacao() {
+var corpo = { name: 'CAFÉ ', quantity: 1, unit: 'un', category: null, price: null, notes: null };
+api('POST', '/api/lists/' + STATE.listId + '/items', corpo).then(function (r) {
+if (!r.ok || !r.data) {
+setVeredito('normOut', 'fail', 'falha na requisição: status ' + r.status);
+return;
+}
+STATE.itensAtuais = r.data.items || [];
+renderizarTabelaItens();
+var itens = STATE.itensAtuais;
+var criado = itens[itens.length - 1];
+var norm = criado ? criado.normalizedName : null;
+if (!norm) {
+setVeredito('normOut', 'fail', 'normalizedName veio nulo');
+} else if (norm === 'CAFÉ ' || norm === 'CAFÉ' || /[À-ÿ]/.test(norm)) {
+setVeredito('normOut', 'fail', 'normalizedName ainda contém acento ou maiúsculas: "' + norm + '"');
+} else if (norm === norm.toLowerCase() && !/[À-ÿ]/.test(norm)) {
+setVeredito('normOut', 'ok', "normalização funcionando: 'CAFÉ ' → '" + norm + "'");
+} else {
+setVeredito('normOut', 'fail', 'resultado inesperado: "' + norm + '"');
+}
+});
+}
+
+// Acesso direto: PATCH com listId e itemId informados.
+function patchDireto(campos, rotulo) {
+var listId = $('dirListId').value.trim();
+var itemId = $('dirItemId').value.trim();
+if (!listId || !itemId) {
+setVeredito('dirOut', 'warn', 'informe listId e itemId');
+return;
+}
+api('PATCH', '/api/lists/' + listId + '/items/' + itemId, campos).then(function (r) {
+setVeredito('dirOut', r.ok ? 'ok' : 'fail', rotulo + ' → status ' + r.status);
+});
+}
+
+function removerDireto() {
+var listId = $('dirListId').value.trim();
+var itemId = $('dirItemId').value.trim();
+if (!listId || !itemId) {
+setVeredito('dirOut', 'warn', 'informe listId e itemId');
+return;
+}
+api('DELETE', '/api/lists/' + listId + '/items/' + itemId).then(function (r) {
+setVeredito('dirOut', r.ok ? 'ok' : 'fail', 'remover → status ' + r.status);
+});
+}
+
+// ============================================================
+// ABA 6 · COMPRA
+// ============================================================
+
+function inicializarCompra() {
+$('btnGerarKey').addEventListener('click', gerarChave);
+$('btnCopiarKey').addEventListener('click', function () { copiarTexto(STATE.idempotencyKey, 'chave copiada'); });
+$('btnFinalizar').addEventListener('click', finalizarCompra);
+$('btnRepetirMesma').addEventListener('click', repetirMesmaChave);
+$('btnChaveDiferente').addEventListener('click', chaveDiferente);
+$('btnSemMarcados').addEventListener('click', finalizarSemMarcados);
+$('btnUsarNext').addEventListener('click', usarProximaLista);
+$('btnPantry').addEventListener('click', carregarDespensa);
+$('btnPantryId').addEventListener('click', carregarItemDespensa);
+$('btnPantryPatch').addEventListener('click', patchDespensa);
+$('btnPantryDelete').addEventListener('click', deletarDespensa);
+$('inPantryId').addEventListener('input', function () {
+STATE.lastPantryId = $('inPantryId').value.trim() || null;
+atualizarCompra();
+});
+}
+
+// Gera uma nova chave de idempotência.
+function gerarChave() {
+STATE.idempotencyKey = gerarUuid();
+$('inIdemKey').value = STATE.idempotencyKey;
+}
+
+// Finaliza a compra enviando o header.
+function finalizarCompra() {
+var chave = STATE.idempotencyKey || gerarUuid();
+STATE.idempotencyKey = chave;
+$('inIdemKey').value = chave;
+api('POST', '/api/lists/' + STATE.listId + '/complete', null, {
+extraHeaders: { 'Idempotency-Key': chave }
+}).then(function (r) {
+if (r.ok && r.data) {
+STATE.ultimaCompra = r.data;
+setVeredito('finOut', 'ok', 'compra finalizada (' + r.status + ')');
+renderizarResumoCompra(r.data);
+conferirCompra();
+} else {
+setVeredito('finOut', 'fail', 'status ' + r.status + ': ' + (r.texto || ''));
+}
+atualizarTudo();
+});
+}
+
+// Mostra o cartão de resumo da última compra.
+function renderizarResumoCompra(c) {
+var box = $('resumoCompra');
+box.innerHTML = '';
+var kv = document.createElement('dl');
+kv.className = 'hc-kv';
+var campos = [
+['itemsToPantry', c.itemsToPantry],
+['itemsRemaining', c.itemsRemaining],
+['totalSpent', c.totalSpent],
+['completedAt', formatarData(c.completedAt)],
+['nextListId', c.nextListId]
+];
+for (var i = 0; i < campos.length; i++) {
+kv.appendChild(criarEl('dt', '', campos[i][0]));
+kv.appendChild(criarEl('dd', '', campos[i][1] === null || campos[i][1] === undefined ? '—' : campos[i][1]));
+}
+box.appendChild(kv);
+}
+
+// Repete finalização com a mesma chave e compara.
+function repetirMesmaChave() {
+var anterior = STATE.ultimaCompra;
+api('POST', '/api/lists/' + STATE.listId + '/complete', null, {
+extraHeaders: { 'Idempotency-Key': STATE.idempotencyKey }
+}).then(function (r) {
+if (!r.ok || !r.data) {
+setVeredito('idemOut', 'warn', 'status ' + r.status + ' com a mesma chave');
+return;
+}
+var iguais = r.data.itemsToPantry === anterior.itemsToPantry && r.data.totalSpent === anterior.totalSpent;
+if (iguais) {
+setVeredito('idemOut', 'ok', 'resposta idêntica à anterior (itemsToPantry e totalSpent coincidem)');
+} else {
+setVeredito('idemOut', 'fail', 'resposta diferente da anterior com a mesma chave');
+}
+});
+}
+
+// Usa outra chave: espera 409.
+function chaveDiferente() {
+var outra = gerarUuid();
+api('POST', '/api/lists/' + STATE.listId + '/complete', null, {
+extraHeaders: { 'Idempotency-Key': outra }
+}).then(function (r) {
+if (r.status === 409) {
+setVeredito('idemOut', 'ok', '409 com chave diferente: correto');
+} else {
+setVeredito('idemOut', 'warn', 'status ' + r.status + ' — esperado 409');
+}
+});
+}
+
+// Finaliza sem itens marcados: espera 400.
+function finalizarSemMarcados() {
+api('POST', '/api/lists/' + STATE.listId + '/complete', null, {
+extraHeaders: { 'Idempotency-Key': gerarUuid() }
+}).then(function (r) {
+if (r.status === 400) {
+setVeredito('idemOut', 'ok', '400 sem itens marcados: correto');
+} else {
+setVeredito('idemOut', 'warn', 'status ' + r.status + ' — esperado 400');
+}
+});
+}
+
+// Abre a próxima lista criada pela compra.
+function usarProximaLista() {
+if (!STATE.ultimaCompra || !STATE.ultimaCompra.nextListId) { return; }
+usarListaComoAtual(STATE.ultimaCompra.nextListId);
+}
+
+// GET /api/pantry: lista tabela.
+function carregarDespensa() {
+api('GET', '/api/pantry').then(function (r) {
+if (!r.ok || !r.data) {
+setVeredito('pantryOut', 'fail', 'status ' + r.status);
+return;
+}
+var itens = r.data.items || r.data.content || [];
+renderizarDespensa(itens);
+setVeredito('pantryOut', 'ok', itens.length + ' itens na despensa (' + r.status + ')');
+conferirCompra();
+});
+}
+
+function renderizarDespensa(itens) {
+var corpo = $('pantryBody');
+corpo.innerHTML = '';
+if (!itens.length) {
+var tr = document.createElement('tr');
+var td = criarEl('td', 'hc-help', 'Despensa vazia.');
+td.colSpan = 6;
+tr.appendChild(td);
+corpo.appendChild(tr);
+return;
+}
+for (var i = 0; i < itens.length; i++) {
+(function (it) {
+var tr = document.createElement('tr');
+tr.appendChild(criarEl('td', '', it.name));
+tr.appendChild(criarEl('td', 'hc-norm', it.normalizedName));
+tr.appendChild(criarEl('td', '', it.quantity));
+tr.appendChild(criarEl('td', '', it.unit));
+tr.appendChild(criarEl('td', '', it.purchaseCount));
+tr.appendChild(criarEl('td', '', formatarData(it.lastPurchasedAt)));
+tr.addEventListener('click', function () {
+STATE.lastPantryId = it.id;
+$('inPantryId').value = it.id;
+atualizarCompra();
+});
+corpo.appendChild(tr);
+})(itens[i]);
+}
+}
+
+// GET /api/pantry/{id}.
+function carregarItemDespensa() {
+var id = $('inPantryId').value.trim();
+if (!id) { return; }
+api('GET', '/api/pantry/' + encodeURIComponent(id)).then(function (r) {
+setVeredito('pantryOut', r.ok ? 'ok' : 'fail', 'GET /api/pantry/{id} → ' + r.status + ' · ' + (r.texto || '').substring(0, 200));
+});
+}
+
+// PATCH quantidade para 10 no item selecionado.
+function patchDespensa() {
+if (!STATE.lastPantryId) { return; }
+api('PATCH', '/api/pantry/' + STATE.lastPantryId, { quantity: 10 }).then(function (r) {
+setVeredito('pantryOut', r.ok ? 'ok' : 'fail', 'PATCH quantidade → ' + r.status);
+});
+}
+
+// DELETE no item selecionado.
+function deletarDespensa() {
+if (!STATE.lastPantryId) { return; }
+api('DELETE', '/api/pantry/' + STATE.lastPantryId).then(function (r) {
+setVeredito('pantryOut', r.ok ? 'ok' : 'fail', 'DELETE → ' + r.status);
+if (r.ok) {
+STATE.lastPantryId = null;
+$('inPantryId').value = '';
+atualizarCompra();
+}
+});
+}
+
+// Conferência: compara a última compra com a despensa.
+function conferirCompra() {
+var compra = STATE.ultimaCompra;
+if (!compra) {
+setVeredito('conferenciaOut', 'neutral', 'Ainda não há dados para conferir.');
+return;
+}
+api('GET', '/api/pantry').then(function (r) {
+var itens = (r.ok && r.data && (r.data.items || r.data.content)) || [];
+if (!itens.length) {
+setVeredito('conferenciaOut', 'neutral', 'despensa ainda vazia; carregue a despensa.');
+return;
+}
+var comCompra = 0;
+for (var i = 0; i < itens.length; i++) { if (itens[i].purchaseCount > 0) { comCompra++; } }
+if (comCompra >= compra.itemsToPantry && compra.itemsToPantry > 0) {
+setVeredito('conferenciaOut', 'ok', 'quantidade somou corretamente: ' + comCompra + ' itens com purchaseCount > 0');
+} else {
+setVeredito('conferenciaOut', 'warn', 'despensa mostra ' + comCompra + ' itens com histórico; compra enviou ' + compra.itemsToPantry);
+}
+});
+}
+
+// ============================================================
+// ABA 7 · LOG
+// ============================================================
+
+function inicializarLog() {
+$('btnLimparLog').addEventListener('click', function () {
+STATE.logEntries = [];
+renderLog();
+});
+$('btnImprimirLog').addEventListener('click', function () { window.print(); });
+}
+
+// Renderiza o log cronológico com linhas expansíveis.
+function renderLog() {
+var lista = $('logList');
+if (!lista) { return; }
+lista.innerHTML = '';
+setTexto('logCount', STATE.logEntries.length + ' chamadas');
+for (var i = 0; i < STATE.logEntries.length; i++) {
+lista.appendChild(montarLinhaLog(STATE.logEntries[i]));
+}
+}
+
+// Monta uma linha do log com corpo expansível.
+function montarLinhaLog(entrada) {
+var wrap = criarEl('div', 'hc-log-row');
+var cabeca = criarEl('div', '');
+cabeca.appendChild(criarEl('span', 'hc-help', entrada.hora + '  '));
+cabeca.appendChild(criarEl('strong', '', entrada.method + ' '));
+cabeca.appendChild(criarEl('span', '', entrada.path + '  '));
+var classeStatus = 's5';
+if (entrada.status >= 200 && entrada.status < 300) { classeStatus = 's2'; }
+else if (entrada.status >= 400 && entrada.status < 500) { classeStatus = 's4'; }
+cabeca.appendChild(criarEl('span', 'hc-log-status ' + classeStatus, entrada.status === 0 ? 'rede' : String(entrada.status)));
+cabeca.appendChild(criarEl('span', 'hc-help', '  ' + entrada.tempoMs + ' ms'));
+wrap.appendChild(cabeca);
+
+var corpo = criarEl('div', 'hc-log-body');
+var pre = criarEl('pre', 'hc-pre', formatarCorpo(entrada.texto));
+corpo.appendChild(pre);
+var copiar = criarEl('button', 'hc-btn secondary small', 'Copiar JSON');
+copiar.type = 'button';
+copiar.addEventListener('click', function (ev) {
+ev.stopPropagation();
+copiarTexto(pre.textContent, 'JSON copiado');
+});
+corpo.appendChild(copiar);
+wrap.appendChild(corpo);
+
+wrap.addEventListener('click', function () {
+corpo.classList.toggle('open');
+});
+return wrap;
+}
+
+// Formata corpo em JSON indentado; se não for JSON, devolve o texto.
+function formatarCorpo(texto) {
+if (!texto) { return '(sem corpo)'; }
+var obj = tentarJson(texto);
+if (obj === null) { return texto; }
+return JSON.stringify(obj, null, 2);
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+
+function inicializarAbas() {
+var abas = document.querySelectorAll('.hc-tab');
+for (var i = 0; i < abas.length; i++) {
+(function (aba) {
+aba.addEventListener('click', function () {
+mostrarAba(aba.getAttribute('data-aba'));
+});
+})(abas[i]);
+}
+}
+
+// Ponto de entrada: monta a página depois que o HTML está pronto.
+document.addEventListener('DOMContentLoaded', function () {
+carregarConfig();
+inicializarCabecalho();
+inicializarAbas();
+inicializarConexao();
+inicializarLogin();
+inicializarSessao();
+inicializarListas();
+inicializarItens();
+inicializarCompra();
+inicializarLog();
+mostrarAba('conexao');
+renderLog();
+atualizarTudo();
+});
 </script>
+</main>
 </body>
 </html>
