@@ -129,8 +129,9 @@ public class PantryService {
      * nome normalizado. Cria o item quando necessário, registra a compra e
      * sincroniza o status; nomes que não podem ser normalizados são ignorados.
      */
-    public void aplicarCompra(User user, String householdId, List<ListItem> comprados) {
+    public int aplicarCompra(User user, String householdId, List<ListItem> comprados) {
         Instant agora = Instant.now();
+        int itensAplicados = 0;
 
         for (ListItem item : comprados) {
             String normalizado = item.getNormalizedName() != null
@@ -169,8 +170,10 @@ public class PantryService {
 
             if (alterado != null) {
                 sincronizarStatus(alterado);
+                itensAplicados++;
             }
         }
+        return itensAplicados;
     }
 
     /** Conta os itens da residência por status, local e categoria usando agregação. */
@@ -222,7 +225,7 @@ public class PantryService {
         for (Document linha : linhas) {
             String chave = linha.getString("_id");
             mapa.put(chave != null ? chave : "OUTROS",
-                    linha.getInteger("total", 0).longValue());
+                    (long) linha.getInteger("total", 0));
         }
         return mapa;
     }
