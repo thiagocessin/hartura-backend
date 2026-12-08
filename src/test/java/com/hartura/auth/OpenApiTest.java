@@ -1,6 +1,9 @@
 package com.hartura.auth;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -8,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -17,7 +21,8 @@ import org.springframework.test.web.servlet.MockMvc;
         "spring.data.mongodb.auto-index-creation=false",
         "spring.data.redis.host=localhost",
         "spring.data.redis.password=test",
-        "hartura.auth.google-client-id=test-client-id"
+        "hartura.auth.google-client-id=test-client-id",
+        "CORS_ORIGINS=http://localhost:4200,capacitor://localhost"
 })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -52,5 +57,17 @@ class OpenApiTest {
         mvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
         mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
         mvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void preflightPermiteOrigemConfiguradaEHeaderDeIdempotencia() throws Exception {
+        mvc.perform(options("/api/lists/list-id/complete")
+                .header(HttpHeaders.ORIGIN, "capacitor://localhost")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,idempotency-key"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "capacitor://localhost"))
+                .andExpect(header().string(
+                        HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, containsString("idempotency-key")));
     }
 }

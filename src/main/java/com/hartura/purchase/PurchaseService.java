@@ -29,6 +29,7 @@ public class PurchaseService {
         purchase.setOwnerId(ownerId);
         purchase.setHouseholdId(householdId);
         purchase.setCompletedAt(Instant.now());
+        purchase.setListType(lista.getType());
 
         BigDecimal total = BigDecimal.ZERO;
 

@@ -10,6 +10,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.hartura.list.ShoppingList;
+
 @Document("purchases")
 @CompoundIndex(name = "household_completed", def = "{'householdId': 1, 'completedAt': -1}")
 public class Purchase {
@@ -24,6 +26,7 @@ public class Purchase {
     private BigDecimal total;
     private int itemCount;
     private Instant completedAt;
+    private ShoppingList.ListType listType;
 
     @CreatedDate
     private Instant createdAt;
@@ -175,6 +178,12 @@ public class Purchase {
         this.createdAt = createdAt;
     }
 
-    // getters e setters
+    public ShoppingList.ListType getListType() {
+        return listType;
+    }
+
+    public void setListType(ShoppingList.ListType listType) {
+        this.listType = listType;
+    }
 
 }

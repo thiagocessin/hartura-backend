@@ -21,6 +21,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import com.hartura.auth.User;
+import com.hartura.list.ShoppingList;
 import com.hartura.purchase.Purchase;
 
 /**
@@ -67,6 +68,7 @@ public class HistoryService {
         boolean temMais = encontrados.size() > limite;
 
         List<Purchase> pagina = temMais ? encontrados.subList(0, limite) : encontrados;
+        preencherTiposAusentes(pagina, household);
 
         // O último registro exibido indica onde a próxima página deve continuar.
         String proximo = null;
@@ -76,6 +78,30 @@ public class HistoryService {
         }
 
         return new HistoryPage(pagina, proximo, temMais);
+    }
+
+    private void preencherTiposAusentes(List<Purchase> compras, String household) {
+        List<String> listIds = compras.stream()
+                .filter(purchase -> purchase.getListType() == null)
+                .map(Purchase::getListId)
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+
+        if (listIds.isEmpty()) {
+            return;
+        }
+
+        Query query = Query.query(Criteria.where("householdId").is(household)
+                .and("id").in(listIds));
+        query.fields().include("id").include("type");
+        Map<String, ShoppingList.ListType> tiposPorLista = new LinkedHashMap<>();
+        mongoTemplate.find(query, ShoppingList.class).forEach(lista ->
+                tiposPorLista.put(lista.getId(), lista.getType()));
+
+        compras.stream()
+                .filter(purchase -> purchase.getListType() == null)
+                .forEach(purchase -> purchase.setListType(tiposPorLista.get(purchase.getListId())));
     }
 
     /**

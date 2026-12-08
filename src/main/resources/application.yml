@@ -14,13 +14,15 @@ spring:
     mongodb:
       auto-index-creation: true
     redis:
-      host: ${REDIS_HOST}
+      host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
       ssl:
-        enabled: true
+        enabled: ${REDIS_SSL:false}
 server:
   port: ${PORT:8080}
+  forward-headers-strategy: framework
 logging:
   level:
     root: WARN
@@ -37,7 +39,7 @@ management:
         include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
 springdoc:
   show-actuator: true
 hartura:
@@ -47,6 +49,6 @@ hartura:
     access-ttl: 900
     refresh-ttl: 2592000
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:4200,capacitor://localhost}--
+    allowed-origins: "${CORS_ORIGINS:http://localhost:4200,capacitor://localhost}"
   redis:
     prefix: hartura
