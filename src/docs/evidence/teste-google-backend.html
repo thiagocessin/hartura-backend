@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hartura · Console completo de testes</title>
+<title>Hartura · Console de Testes</title>
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
@@ -1029,2116 +1029,1747 @@ table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: ce
 
 </script>
 <style>
+/* Tokens do tema escuro próprio do console */
 :root {
-  --accent: #16624B;
-  --accent-text: #16624B;
-  --accent-contrast: #ffffff;
-  --areia: #F7F4EC;
-  --ambar: #D98E04;
-  --vermelho: #C0392B;
-  --cinza: #6B6B6B;
+  --accent: #3ddc97;
+  --accent-text: #3ddc97;
+  --accent-contrast: #0b0f0d;
+  --bg: #0b0f0d;
+  --surface: #121815;
+  --border: #24302a;
+  --text: #e6efe9;
+  --text-muted: #8fa39a;
+  --ok: #3ddc97;
+  --err: #ff6b6b;
+  --warn: #e8b04b;
+  --info: #5aa9e6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-body { background: var(--areia); color: #1c1c1c; font-family: system-ui, sans-serif; margin: 0; padding-bottom: 56px; }
-.cab { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid #e4e0d4; padding: 12px 16px; }
-.cab-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-.cab-linha .campo { display: flex; flex-direction: column; gap: 2px; }
-.cab-linha label { font-size: 12px; color: var(--cinza); }
-.cab-linha input { min-height: 44px; min-width: 200px; padding: 0 10px; border: 1px solid #cfc9b8; border-radius: 6px; }
-.btn-x { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; font-size: 14px; }
-.btn-x.sec { background: #fff; color: var(--accent); }
-.btn-x:disabled { opacity: .45; cursor: not-allowed; }
-.btn-x.perigo { background: var(--vermelho); border-color: var(--vermelho); }
-.selo { padding: 6px 12px; border-radius: 999px; background: #e7f1ec; color: var(--accent); font-size: 13px; font-weight: 600; }
-.abas { display: flex; overflow-x: auto; gap: 4px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #e4e0d4; }
-.aba { min-height: 44px; padding: 0 14px; border: none; background: transparent; cursor: pointer; white-space: nowrap; color: var(--cinza); border-bottom: 3px solid transparent; font-size: 14px; }
-.aba.ativa { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
-main { padding: 16px; max-width: 1200px; margin: 0 auto; }
-.aba-painel { display: none; }
-.aba-painel.ativa { display: block; }
-.grade { display: grid; grid-template-columns: 1fr; gap: 16px; }
-@media (min-width: 900px) { .grade { grid-template-columns: 1fr 1fr; } }
-.cartao { background: #fff; border: 1px solid #e4e0d4; border-radius: 10px; padding: 16px; }
-.cartao h2 { margin: 0 0 4px; font-size: 17px; color: var(--accent); }
-.sub { margin: 0 0 12px; color: var(--cinza); font-size: 13px; }
-.linha { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
-.campo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 140px; }
-.campo label { font-size: 12px; color: var(--cinza); }
-.campo input, .campo select, .campo textarea { min-height: 44px; padding: 6px 10px; border: 1px solid #cfc9b8; border-radius: 6px; font: inherit; }
-.campo textarea { min-height: 80px; }
-.ajuda { font-size: 12px; color: var(--cinza); }
-.dica { font-size: 12px; color: var(--ambar); }
-.resultado { margin-top: 10px; padding: 10px; background: #faf9f5; border-radius: 6px; font-size: 13px; white-space: pre-wrap; word-break: break-word; border: 1px solid #ece8da; }
-.veredito { padding: 8px 10px; border-radius: 6px; font-weight: 600; margin-top: 8px; font-size: 14px; }
-.v-ok { background: #e4f3ec; color: var(--accent); }
-.v-aviso { background: #fbf0d9; color: #7a5200; }
-.v-falha { background: #f7dcd8; color: var(--vermelho); }
-.v-cinza { background: #eee; color: var(--cinza); }
-.aviso-fixo { background: #fbf0d9; color: #7a5200; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
-.hero { background: linear-gradient(135deg, #e7f1ec, #fff); border-radius: 10px; padding: 16px; border: 1px solid #cfe3d9; }
-.hero .rotulo { text-transform: uppercase; font-size: 12px; color: var(--cinza); letter-spacing: .05em; }
-.hero .valor { font-size: 30px; font-weight: 800; color: var(--accent); }
-.kpi-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
-.kpi { background: #faf9f5; border: 1px solid #ece8da; border-radius: 8px; padding: 10px; }
-.kpi .n { font-size: 22px; font-weight: 700; }
-.kpi .l { font-size: 12px; color: var(--cinza); }
-table.tb { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-table.tb th, table.tb td { padding: 6px 8px; border-bottom: 1px solid #ece8da; text-align: left; vertical-align: top; }
-table.tb th { color: var(--cinza); font-weight: 600; }
-.norm { background: #fbf0d9; }
-.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.p-ok { background: #e4f3ec; color: var(--accent); }
-.p-low { background: #fbf0d9; color: #7a5200; }
-.p-crit { background: #f7dcd8; color: var(--vermelho); }
-.p-cinza { background: #eee; color: var(--cinza); }
-.cartao-item { border: 1px solid #ece8da; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #faf9f5; }
-.rodape { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e0d4; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; z-index: 30; }
-.log-linha { border-bottom: 1px solid #ece8da; padding: 6px 4px; cursor: pointer; font-size: 13px; }
-.log-linha .cab-log { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.log-corpo { display: none; margin-top: 6px; }
-.log-corpo.aberto { display: block; }
-.log-corpo pre { background: #faf9f5; padding: 8px; border-radius: 6px; overflow: auto; font-size: 12px; }
-.st-2 { color: var(--accent); font-weight: 700; }
-.st-3 { color: var(--ambar); font-weight: 700; }
-.st-4 { color: var(--ambar); font-weight: 700; }
-.st-5 { color: var(--vermelho); font-weight: 700; }
-.st-0 { color: var(--cinza); font-weight: 700; }
-.toast-auto { position: fixed; top: 80px; right: 16px; background: #fbf0d9; color: #7a5200; padding: 8px 12px; border-radius: 6px; font-size: 13px; z-index: 50; display: none; }
-.toast-auto.ativo { display: block; }
-.ok-txt { color: var(--accent); font-weight: 700; }
-.falha-txt { color: var(--vermelho); font-weight: 700; }
-.aviso-txt { color: var(--ambar); font-weight: 700; }
-.muted-txt { color: var(--cinza); }
-#googleBtnHolder { min-height: 44px; margin-top: 8px; }
-@media print {
-  .cab, .abas, .rodape, main > *:not(#aba-log), .toast-auto { display: none !important; }
-  #aba-log { display: block !important; }
-  body { background: #fff; padding: 0; }
-  .log-corpo { display: block !important; }
+body { background: var(--bg); color: var(--text); margin: 0; font-size: 14px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text-muted); font-size: 12px; margin: 0 0 12px; }
+.help { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+.mono { font-family: var(--mono); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.field label { font-size: 12px; color: var(--text-muted); }
+.input, select, textarea {
+  background: #0e1411; color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 13px;
 }
+textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid var(--info); outline-offset: 2px;
+}
+button {
+  background: #16201b; color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+button:hover { background: #1d2a23; border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-weight: 600; }
+button.primary:hover { background: #55e6a8; }
+button.danger { border-color: var(--err); color: var(--err); }
+button.danger:hover { background: #2a1717; }
+button.small { padding: 4px 8px; font-size: 12px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); font-family: var(--mono); }
+.pill.ok { color: var(--ok); border-color: var(--ok); }
+.pill.err { color: var(--err); border-color: var(--err); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+.pill.info { color: var(--info); border-color: var(--info); }
+.pill.mute { color: var(--text-muted); }
+.warnbox { border: 1px solid var(--warn); color: var(--warn); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+.infobox { border: 1px solid var(--info); color: var(--text); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; background: #0e1721; }
+.errbox { border: 1px solid var(--err); color: var(--err); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+.okbox { border: 1px solid var(--ok); color: var(--ok); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+pre.box {
+  background: #0a0f0c; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+  font-family: var(--mono); font-size: 12px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-all; margin: 0;
+}
+pre.box.tall { max-height: 200px; }
+.kpi-hero { background: linear-gradient(135deg, #0f2a1f, #121815); border: 1px solid var(--accent); border-radius: 10px; padding: 16px; }
+.kpi-hero .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.kpi-hero .val { font-size: 28px; font-weight: 700; color: var(--accent-text); font-family: var(--mono); }
+table.tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tb th, table.tb td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+table.tb th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+table.tb tr.clk { cursor: pointer; }
+table.tb tr.clk:hover td { background: #16201b; }
+.tabs-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tabs-nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-weight: 600; }
+.tab-panel[hidden] { display: none; }
+.header { position: sticky; top: 0; z-index: 10; background: rgba(11,15,13,.96); border-bottom: 1px solid var(--border); }
+.header .wrap { padding: 12px 16px; }
+.hdr-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.eyebrow { display: inline-block; font-size: 11px; color: var(--accent-text); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 10px; margin-bottom: 4px; }
+.hdr-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.hdr-fields .field { margin: 0; min-width: 220px; }
+.log-entry { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #0e1411; }
+.log-entry summary { cursor: pointer; padding: 8px 10px; font-family: var(--mono); font-size: 12px; list-style: none; }
+.log-entry .body { padding: 0 10px 10px; }
+.status-2 { color: var(--ok); } .status-3 { color: var(--info); } .status-4 { color: var(--warn); } .status-5 { color: var(--err); } .status-0 { color: var(--err); }
+.chk-row { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.footer-sum { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+.hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+@media (max-width: 640px) { .hdr-fields .field { min-width: 100%; } }
+@media print { .header, .tabs-nav, button { display: none !important; } body { background: #fff; color: #000; } }
 </style>
 </head>
 <body>
 
-<header class="cab" id="cabecalho">
-  <div class="cab-linha">
-    <div>
-      <div class="pill p-ok">Hartura · API de testes</div>
-      <h1 style="margin:4px 0 0;font-size:20px;">Hartura · Console de testes</h1>
-      <div class="muted-txt" style="font-size:12px;">Testes reais contra o backend. Nada é simulado.</div>
+<!-- ==================== CABEÇALHO FIXO ==================== -->
+<header class="header">
+  <div class="wrap">
+    <div class="hdr-top">
+      <div>
+        <span class="eyebrow">Ambiente de testes · API Spring Boot</span>
+        <h1 style="margin:0;font-size:20px;">HARTURA · CONSOLE</h1>
+        <div class="sub" style="margin:2px 0 0;">Teste autenticação, listas, itens, compra, despensa e histórico contra o backend.</div>
+      </div>
+      <div class="row">
+        <span class="pill info" id="pillBase">base: —</span>
+        <span class="pill mute" id="pillSession">sem token</span>
+        <span class="pill mute" id="pillHealth">saúde: não testada</span>
+        <button id="btnSair" class="danger">Sair</button>
+      </div>
     </div>
-    <div class="campo">
-      <label for="inputBaseUrl">URL do backend</label>
-      <input id="inputBaseUrl" type="text" value="http://localhost:8080">
+    <div class="hdr-fields">
+      <div class="field">
+        <label for="inBase">URL do backend</label>
+        <input class="input" id="inBase" value="http://localhost:8080" autocomplete="off">
+        <span class="help">Ex.: http://localhost:8080 — sem barra final.</span>
+      </div>
+      <div class="field">
+        <label for="inClientId">Google Client ID</label>
+        <input class="input" id="inClientId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+        <span class="help">Persistido no navegador.</span>
+      </div>
     </div>
-    <div class="campo">
-      <label for="inputGoogleClientId">Google Client ID</label>
-      <input id="inputGoogleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com">
-    </div>
-    <button id="btnConectarGoogle" class="btn-x sec" type="button">Conectar Google</button>
-    <span id="seloSessao" class="selo">sem sessão</span>
-    <button id="btnSair" class="btn-x perigo" type="button">Sair</button>
   </div>
 </header>
 
-<nav class="abas" id="barraAbas">
-  <button class="aba ativa" data-aba="conexao" type="button">Conexão</button>
-  <button class="aba" data-aba="login" type="button">Login</button>
-  <button class="aba" data-aba="sessao" type="button">Sessão</button>
-  <button class="aba" data-aba="listas" type="button">Listas</button>
-  <button class="aba" data-aba="itens" type="button">Itens</button>
-  <button class="aba" data-aba="compra" type="button">Compra</button>
-  <button class="aba" data-aba="despensa" type="button">Despensa</button>
-  <button class="aba" data-aba="historico" type="button">Histórico</button>
-  <button class="aba" data-aba="log" type="button">Log</button>
+<main class="wrap">
+
+<nav class="tabs-nav" role="tablist" aria-label="Abas do console">
+  <button role="tab" data-tab="conexao" aria-selected="true">Conexão</button>
+  <button role="tab" data-tab="login" aria-selected="false">Login</button>
+  <button role="tab" data-tab="sessao" aria-selected="false">Sessão</button>
+  <button role="tab" data-tab="listas" aria-selected="false">Listas</button>
+  <button role="tab" data-tab="itens" aria-selected="false">Itens</button>
+  <button role="tab" data-tab="compra" aria-selected="false">Compra</button>
+  <button role="tab" data-tab="despensa" aria-selected="false">Despensa</button>
+  <button role="tab" data-tab="historico" aria-selected="false">Histórico</button>
+  <button role="tab" data-tab="log" aria-selected="false">Log</button>
 </nav>
 
-<div id="toastAuto" class="toast-auto">token renovado automaticamente</div>
+<!-- ==================== ABA CONEXÃO ==================== -->
+<section class="tab-panel" id="tab-conexao" role="tabpanel">
+  <div class="warnbox">
+    Abra esta página em <b>http://localhost:4200</b> para o CORS aceitar a origem. Se for aberta como arquivo local, a origem vira "null" e todas as chamadas retornam status 0.
+  </div>
 
-<main>
+  <div class="grid2">
+    <div class="card">
+      <h2>Endpoints</h2>
+      <p class="sub">Todo caminho é editável. Os valores são persistidos no navegador.</p>
+      <div class="field"><label for="pLogin">login</label><input class="input" id="pLogin" value="/auth/google"></div>
+      <div class="field"><label for="pRefresh">refresh</label><input class="input" id="pRefresh" value="/auth/refresh"></div>
+      <div class="field"><label for="pLogout">logout</label><input class="input" id="pLogout" value="/auth/logout"></div>
+      <div class="field"><label for="pMe">me</label><input class="input" id="pMe" value="/api/me"></div>
+      <div class="field"><label for="pPrefix">Prefixo da API</label><input class="input" id="pPrefix" value="/api"></div>
+      <p class="help">Nota: o auth não usa o prefixo /api. O prefixo vale apenas para lists, pantry e history.</p>
+    </div>
 
-  <!-- ============ ABA 1 · CONEXÃO ============ -->
-  <section class="aba-painel ativa" id="aba-conexao">
-    <div class="grade">
-      <div class="cartao">
-        <h2>Saúde do backend</h2>
-        <p class="sub">Prova que o servidor responde em /actuator/health sem autenticação.</p>
-        <div class="linha">
-          <button id="btnHealth" class="btn-x" type="button">GET /actuator/health</button>
-        </div>
-        <div id="resHealth" class="resultado">Aguardando teste.</div>
+    <div class="card">
+      <h2>Saúde</h2>
+      <p class="sub">Consulta os endpoints do Actuator do backend.</p>
+      <div class="row">
+        <button id="btnHealth" class="primary">GET /actuator/health</button>
+        <button id="btnInfo">GET /actuator/info</button>
       </div>
-      <div class="cartao">
-        <h2>Info do serviço</h2>
-        <p class="sub">Verifica se /actuator/info está exposto.</p>
-        <div class="linha">
-          <button id="btnInfo" class="btn-x" type="button">GET /actuator/info</button>
-        </div>
-        <div id="resInfo" class="resultado">Aguardando teste.</div>
+      <div class="row" style="margin:10px 0;"><span class="pill mute" id="healthStatus">status: —</span></div>
+      <pre class="box tall" id="healthBody">Nenhuma consulta ainda.</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Diagnóstico de conexão</h2>
+    <p class="sub">Executa uma sequência de testes para localizar falhas de CORS, autenticação e rotas.</p>
+    <div class="row"><button id="btnTestAll" class="primary">Testar tudo</button></div>
+    <div id="diagList" class="mono" style="margin-top:12px;font-size:13px;"></div>
+    <p class="help">Status 0 no preflight OPTIONS indica que allowedHeaders ou o OPTIONS não estão liberados no CORS.</p>
+  </div>
+</section>
+
+<!-- ==================== ABA LOGIN ==================== -->
+<section class="tab-panel" id="tab-login" role="tabpanel" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>1. Entrar com Google</h2>
+      <p class="sub">Carregue o script do Google e renderize o botão oficial de login.</p>
+      <div class="row">
+        <button id="btnLoadGsi">Carregar script do Google</button>
+        <span class="pill mute" id="gsiState">script: não carregado</span>
       </div>
-      <div class="cartao">
-        <h2>Script do Google</h2>
-        <p class="sub">Carrega o Google Identity Services apenas sob demanda.</p>
-        <div class="linha">
-          <button id="btnCarregarGoogle" class="btn-x" type="button">Carregar script do Google</button>
-          <span id="statusGoogle" class="pill p-cinza">não carregado</span>
-        </div>
-        <div id="googleBtnHolder"></div>
-        <div class="dica" id="dicaGoogleClient">Preencha o Google Client ID no cabeçalho para renderizar o botão oficial.</div>
+      <div class="row" style="margin:10px 0;">
+        <button id="btnRenderGsi" class="primary">Renderizar botão do Google</button>
       </div>
-      <div class="cartao">
-        <h2>Diagnóstico</h2>
-        <p class="sub">Três checagens automáticas do ambiente de teste.</p>
-        <div id="diagLista"></div>
+      <div id="gsiContainer" style="min-height:44px;"></div>
+      <p class="help">O domínio desta página precisa estar em "Origens JavaScript autorizadas" no Google Cloud Console.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. idToken recebido do Google</h2>
+      <p class="sub">Preenchido assim que o callback do Google dispara, antes de qualquer chamada ao backend.</p>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <span class="pill mute" id="idTokenBadge">aguardando login no Google</span>
+        <span class="help" id="idTokenCount">0 caracteres</span>
+      </div>
+      <pre class="box tall mono" id="idTokenBox">—</pre>
+      <div class="row" style="margin-top:8px;"><button id="btnCopyId" class="small">Copiar</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Claims do idToken</h2>
+    <p class="sub">Decodificação local do payload JWT (base64url). Nenhuma requisição é feita.</p>
+    <div id="claimsWarn"></div>
+    <table class="tb" id="claimsTable">
+      <tbody>
+        <tr><th>sub</th><td id="cSub" class="mono">—</td></tr>
+        <tr><th>email</th><td id="cEmail" class="mono">—</td></tr>
+        <tr><th>name</th><td id="cName" class="mono">—</td></tr>
+        <tr><th>aud</th><td id="cAud" class="mono">—</td></tr>
+        <tr><th>iat</th><td id="cIat" class="mono">—</td></tr>
+        <tr><th>exp</th><td id="cExp" class="mono">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>4. Trocar pelo token da API</h2>
+    <p class="sub">A troca acontece automaticamente ao receber o idToken. Também é possível disparar manualmente.</p>
+    <div class="row"><button id="btnExchange" class="primary">Trocar idToken pelo token</button>
+      <button id="btnDetect">Detectar caminho de login</button></div>
+    <div id="exchangeResult" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Alternativa manual</h2>
+    <p class="sub">Cole um idToken para executar exatamente a mesma troca.</p>
+    <textarea id="manualId" rows="3" class="input" placeholder="eyJhbGciOi..."></textarea>
+    <div class="row" style="margin-top:8px;"><button id="btnManual">Trocar este idToken</button></div>
+  </div>
+</section>
+
+<!-- ==================== ABA SESSÃO ==================== -->
+<section class="tab-panel" id="tab-sessao" role="tabpanel" hidden>
+  <div class="infobox">Os tokens ficam apenas em memória. Ao recarregar a página eles são perdidos — isso é intencional.</div>
+
+  <div class="card">
+    <h2>Tokens</h2>
+    <p class="sub">Access token é enviado como Bearer em todas as chamadas autenticadas.</p>
+    <div class="field">
+      <label for="tokAccess">access token</label>
+      <textarea id="tokAccess" class="input mono" rows="3" readonly></textarea>
+      <span class="help" id="tokAccessLen">0 caracteres</span>
+    </div>
+    <div class="row">
+      <button id="btnCopyAccess" class="small">Copiar</button>
+      <button id="btnUseAccess" class="small">Usar em todas as chamadas</button>
+      <span class="pill mute" id="useAccessState">inativo</span>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label for="tokRefresh">refresh token</label>
+      <textarea id="tokRefresh" class="input mono" rows="3" readonly></textarea>
+      <span class="help" id="tokRefreshLen">0 caracteres</span>
+    </div>
+    <div class="row"><button id="btnCopyRefresh" class="small">Copiar</button></div>
+    <div id="accessClaims" class="help" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>Identidade</h2>
+    <p class="sub">Verifica quem o backend reconhece para cada token.</p>
+    <div class="row">
+      <button id="btnMe" class="primary">GET /me</button>
+      <button id="btnMeNoToken">GET sem token</button>
+      <button id="btnMeRefreshBearer">GET usando o refresh como Bearer</button>
+    </div>
+    <p class="help">Esperado: sem token e com refresh como Bearer, status 401.</p>
+  </div>
+
+  <div class="card">
+    <h2>Ciclo de vida</h2>
+    <p class="sub">Rotação, reuso do refresh antigo, logout e renovação após logout.</p>
+    <div class="row">
+      <button id="btnRotate" class="primary">Rotacionar refresh</button>
+      <button id="btnReuseOld">Reenviar refresh ANTIGO</button>
+      <button id="btnLogout" class="danger">Logout</button>
+      <button id="btnRenewAfter">Renovar após logout</button>
+    </div>
+    <p class="help">Após rotação o refresh antigo é invalidado; após logout o refresh não deve mais renovar (esperado 401).</p>
+  </div>
+</section>
+
+<!-- ==================== ABA LISTAS ==================== -->
+<section class="tab-panel" id="tab-listas" role="tabpanel" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Criar lista</h2>
+      <p class="sub">POST no prefixo da API. O id retornado vira a lista ativa.</p>
+      <div class="field"><label for="lNome">Nome</label><input class="input" id="lNome" value="Lista console"></div>
+      <div class="field"><label for="lTipo">Tipo</label>
+        <select id="lTipo"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
+      <button id="btnCreateList" class="primary">POST {prefixo}/lists</button>
+    </div>
+    <div class="card">
+      <h2>Consultar</h2>
+      <p class="sub">Listas por status ou busca por id.</p>
+      <div class="row">
+        <button id="btnListActive">Listar ACTIVE</button>
+        <button id="btnListArchived">Listar ARCHIVED</button>
+        <button id="btnListAll">Listar todas</button>
+      </div>
+      <div class="field" style="margin-top:12px;"><label for="lId">id</label><input class="input" id="lId"></div>
+      <button id="btnGetList">Buscar por id</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Alterar</h2>
+      <p class="sub">PATCH parcial sobre a lista ativa.</p>
+      <div class="field"><label for="lRename">Novo nome</label><input class="input" id="lRename"></div>
+      <button id="btnRenameList">PATCH nome</button>
+      <div class="field" style="margin-top:12px;"><label for="lStatus">Status</label>
+        <select id="lStatus"><option>ACTIVE</option><option>ARCHIVED</option></select></div>
+      <button id="btnStatusList">PATCH status</button>
+      <div class="field" style="margin-top:12px;"><label for="lTipo2">Tipo</label>
+        <select id="lTipo2"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
+      <button id="btnTypeList">PATCH tipo</button>
+    </div>
+    <div class="card">
+      <h2>Excluir e isolamento</h2>
+      <p class="sub">Exclusão espera 204. Ownership espera 404 ao usar token de outro usuário.</p>
+      <button id="btnDeleteList" class="danger">DELETE lista ativa</button>
+      <div class="field" style="margin-top:12px;"><label for="tokOther">access token do segundo usuário</label>
+        <textarea id="tokOther" class="input mono" rows="2"></textarea></div>
+      <button id="btnOwnership">Buscar a lista do primeiro com o token do segundo</button>
+      <div style="margin-top:12px;"><button id="btnNotFound">GET {prefixo}/naoexiste</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Listas do usuário</h2>
+    <p class="sub">Resultado da última consulta de listas.</p>
+    <div class="row" style="margin-bottom:8px;"><span class="pill info" id="listCount">0 listas</span></div>
+    <div id="listsTable"></div>
+  </div>
+</section>
+
+<!-- ==================== ABA ITENS ==================== -->
+<section class="tab-panel" id="tab-itens" role="tabpanel" hidden>
+  <div class="card">
+    <h2>Lista ativa</h2>
+    <p class="sub">Itens são gerenciados sobre a lista selecionada.</p>
+    <div class="row">
+      <div class="field" style="margin:0;min-width:260px;"><label for="iListId">listId</label>
+        <input class="input" id="iListId"></div>
+      <button id="btnReloadList">Recarregar lista</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Adicionar item</h2>
+      <p class="sub">POST em {prefixo}/lists/{id}/items.</p>
+      <div class="field"><label for="iNome">Nome</label><input class="input" id="iNome" value="Café"></div>
+      <div class="row">
+        <div class="field" style="flex:1;"><label for="iQtd">Quantidade</label><input class="input" id="iQtd" type="number" value="2"></div>
+        <div class="field" style="flex:1;"><label for="iUn">Unidade</label><input class="input" id="iUn" value="un"></div>
+      </div>
+      <div class="field"><label for="iCat">Categoria</label><input class="input" id="iCat" value="Mercearia"></div>
+      <div class="field"><label for="iPreco">Preço (opcional)</label><input class="input" id="iPreco" type="number" step="0.01"></div>
+      <div class="field"><label for="iObs">Observação (opcional)</label><input class="input" id="iObs"></div>
+      <button id="btnAddItem" class="primary">POST item</button>
+    </div>
+
+    <div class="card">
+      <h2>Teste de normalização</h2>
+      <p class="sub">Adiciona um item com acento e espaços e confere o nomeNormalizado.</p>
+      <div class="field"><label for="iNorm">Nome de teste</label><input class="input" id="iNorm" value="CAFÉ "></div>
+      <button id="btnNormTest">Adicionar e verificar</button>
+      <div id="normResult" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Itens da lista</h2>
+    <p class="sub">Tabela reconstruída a partir da resposta da API.</p>
+    <div class="row" style="margin-bottom:8px;"><span class="pill info" id="itemCount">0 itens</span></div>
+    <div id="itemsTable"></div>
+  </div>
+</section>
+
+<!-- ==================== ABA COMPRA ==================== -->
+<section class="tab-panel" id="tab-compra" role="tabpanel" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Idempotency-Key</h2>
+      <p class="sub">UUID v4 gerado ao carregar. Use a mesma chave para repetir uma compra.</p>
+      <div class="field"><label for="idemKey">Chave</label><input class="input mono" id="idemKey" readonly></div>
+      <div class="row">
+        <button id="btnNewKey">Gerar nova</button>
+        <button id="btnCopyKey">Copiar</button>
       </div>
     </div>
-    <div class="aviso-fixo" style="margin-top:16px;">
-      O domínio desta página precisa estar em "Origens JavaScript autorizadas" no Google Cloud Console. Caminho alternativo: colar o idToken manualmente na aba Login.
+    <div class="card">
+      <h2>Finalizar compra</h2>
+      <p class="sub">POST em {prefixo}/lists/{id}/complete com o header Idempotency-Key.</p>
+      <div class="row">
+        <button id="btnComplete" class="primary">Finalizar</button>
+        <button id="btnRepeatSame">Repetir com a MESMA chave</button>
+        <button id="btnCompleteDiff">Finalizar com chave DIFERENTE</button>
+        <button id="btnCompleteEmpty">Finalizar lista sem itens marcados</button>
+      </div>
+      <p class="help">Mesma chave devolve o mesmo resultado sem duplicar compra nem somar duas vezes na despensa. Chave diferente na mesma lista deve dar 400 ou 409. Sem itens marcados, espera 400 com a regra de negócio.</p>
+      <p class="help">O header Idempotency-Key precisa estar em allowedHeaders no CORS e o OPTIONS liberado, senão o navegador responde status 0.</p>
+      <div id="completeResult" style="margin-top:12px;"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ ABA 2 · LOGIN ============ -->
-  <section class="aba-painel" id="aba-login">
-    <div class="grade">
-      <div class="cartao">
-        <h2>Login com Google</h2>
-        <p class="sub">Use o botão oficial ou cole um idToken manualmente.</p>
-        <div id="googleBtnLogin" style="min-height:44px;"></div>
-        <div class="campo" style="margin-top:12px;">
-          <label for="textIdToken">ou cole um idToken manualmente</label>
-          <textarea id="textIdToken" placeholder="eyJhbGciOiJSUzI1NiIs..."></textarea>
-          <div class="ajuda"><span id="contadorIdToken">0</span> caracteres</div>
-        </div>
-        <div class="linha" style="margin-top:8px;">
-          <button id="btnLogin" class="btn-x" type="button" style="min-width:280px;font-size:16px;">Fazer login — POST /auth/google</button>
-          <span id="dicaLogin" class="dica">Cole um idToken para habilitar.</span>
-        </div>
-        <div id="resLogin" class="resultado">Aguardando login.</div>
-        <div class="linha" style="margin-top:8px;">
-          <button id="btnIrSessao" class="btn-x sec" type="button" disabled>Ir para Sessão</button>
-          <span id="dicaIrSessao" class="dica">Faça login primeiro.</span>
-        </div>
+<!-- ==================== ABA DESPENSA ==================== -->
+<section class="tab-panel" id="tab-despensa" role="tabpanel" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Consultar despensa</h2>
+      <p class="sub">Filtros opcionais. Campos vazios não entram na query.</p>
+      <div class="field"><label for="pq">q</label><input class="input" id="pq" placeholder="café"></div>
+      <div class="field"><label for="pStatus">status</label>
+        <input class="input" id="pStatus" list="dlStatus" placeholder="OK, LOW, OUT, CRITICAL">
+        <datalist id="dlStatus"><option value="OK"><option value="LOW"><option value="OUT"><option value="CRITICAL"></datalist></div>
+      <div class="field"><label for="pLoc">location</label>
+        <input class="input" id="pLoc" list="dlLoc" placeholder="PANTRY">
+        <datalist id="dlLoc"><option value="FRIDGE"><option value="FREEZER"><option value="PANTRY"><option value="CABINET"><option value="CLEANING"></datalist></div>
+      <div class="row">
+        <div class="field" style="flex:1;"><label for="pPage">page</label><input class="input" id="pPage" type="number" value="0"></div>
+        <div class="field" style="flex:1;"><label for="pSize">size</label><input class="input" id="pSize" type="number" value="20"></div>
       </div>
-      <div class="cartao">
-        <h2>Como o token é lido</h2>
-        <p class="sub">O payload do access token é decodificado em base64url no navegador.</p>
-        <div id="resPayload" class="resultado">Nenhum token decodificado.</div>
+      <div class="row">
+        <button id="btnPantryQuery" class="primary">GET {prefixo}/pantry</button>
+        <button id="btnPantrySummary">GET {prefixo}/pantry/summary</button>
       </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="small" data-q="cafe">q=cafe</button>
+        <button class="small" data-q="caf">q=caf</button>
+        <button class="small" data-q="café">q=café</button>
+        <button class="small" data-q="zzzz">q=zzzz</button>
+      </div>
+      <div id="quickResult" class="help" style="margin-top:8px;"></div>
     </div>
-  </section>
 
-  <!-- ============ ABA 3 · SESSÃO ============ -->
-  <section class="aba-painel" id="aba-sessao">
-    <div class="aviso-fixo">Os tokens ficam somente em memória. Recarregar a página encerra a sessão.</div>
-    <div class="grade">
-      <div class="cartao">
-        <h2>Access token</h2>
-        <p class="sub">Valor truncado, claims decodificadas e tempo restante.</p>
-        <div class="linha">
-          <code id="accTruncado" class="resultado" style="flex:1;margin:0;">—</code>
-          <button id="btnCopiarAcc" class="btn-x sec" type="button" disabled>Copiar</button>
-        </div>
-        <table class="tb" id="tabelaClaims">
-          <tbody>
-            <tr><th>sub</th><td id="cSub">—</td></tr>
-            <tr><th>email</th><td id="cEmail">—</td></tr>
-            <tr><th>type</th><td id="cType">—</td></tr>
-            <tr><th>exp</th><td id="cExp">—</td></tr>
-          </tbody>
-        </table>
-        <div class="linha" style="margin-top:8px;">
-          <span id="expiraEm" class="pill p-cinza">expira em —</span>
-        </div>
+    <div class="card">
+      <h2>Criar item</h2>
+      <p class="sub">POST em {prefixo}/pantry, espera 201.</p>
+      <div class="field"><label for="dNome">Nome</label><input class="input" id="dNome" value="Arroz"></div>
+      <div class="row">
+        <div class="field" style="flex:1;"><label for="dQtd">Quantidade</label><input class="input" id="dQtd" type="number" value="3"></div>
+        <div class="field" style="flex:1;"><label for="dMin">minQuantity</label><input class="input" id="dMin" type="number" value="2"></div>
       </div>
-      <div class="cartao">
-        <h2>Refresh token</h2>
-        <p class="sub">Se for JWT, mostra o jti decodificado.</p>
-        <div class="linha">
-          <code id="refTruncado" class="resultado" style="flex:1;margin:0;">—</code>
-          <button id="btnCopiarRef" class="btn-x sec" type="button" disabled>Copiar</button>
-        </div>
-        <div id="refInfo" class="resultado">Sem refresh token.</div>
-        <div class="linha" style="margin-top:8px;">
-          <code id="chaveRedis" class="resultado" style="flex:1;margin:0;">hartura:refresh:{sub}:{jti}</code>
-          <button id="btnCopiarChave" class="btn-x sec" type="button" disabled>Copiar</button>
-        </div>
-      </div>
-      <div class="cartao">
-        <h2>Ciclo de vida</h2>
-        <p class="sub">Cada ação tem veredito automático.</p>
-        <div class="linha">
-          <button id="btnRotacionar" class="btn-x" type="button" disabled>Rotacionar — POST /auth/refresh</button>
-          <span class="dica" id="dicaRotacionar">Faça login primeiro.</span>
-        </div>
-        <div id="vRotacionar"></div>
-        <div class="linha">
-          <button id="btnReenviarAntigo" class="btn-x" type="button" disabled>Reenviar refresh ANTIGO</button>
-          <span class="dica" id="dicaAntigo">Rotacione primeiro.</span>
-        </div>
-        <div id="vAntigo"></div>
-        <div class="linha">
-          <button id="btnLogout" class="btn-x" type="button" disabled>Logout — POST /auth/logout</button>
-          <span class="dica" id="dicaLogout">Faça login primeiro.</span>
-        </div>
-        <div id="vLogout"></div>
-        <div class="linha">
-          <button id="btnRenovarPosLogout" class="btn-x" type="button" disabled>Renovar após logout</button>
-          <span class="dica" id="dicaPosLogout">Faça logout primeiro.</span>
-        </div>
-        <div id="vPosLogout"></div>
-      </div>
-      <div class="cartao">
-        <h2>Identidade (/api/me)</h2>
-        <p class="sub">Confere se o id retornado corresponde ao sub do token.</p>
-        <div class="linha">
-          <button id="btnMe" class="btn-x" type="button" disabled>GET /api/me</button>
-          <button id="btnMeSemToken" class="btn-x sec" type="button">GET /api/me sem token</button>
-          <button id="btnMeRefresh" class="btn-x sec" type="button" disabled>GET /api/me usando o refresh token como Bearer</button>
-        </div>
-        <div id="resMe" class="resultado">Aguardando teste.</div>
-        <div id="vMe"></div>
-      </div>
+      <div class="field"><label for="dUn">Unidade</label><input class="input" id="dUn" value="kg"></div>
+      <div class="field"><label for="dCat">Categoria</label><input class="input" id="dCat" value="Grãos"></div>
+      <div class="field"><label for="dLoc">Location</label><input class="input" id="dLoc" value="PANTRY" list="dlLoc"></div>
+      <button id="btnPantryCreate" class="primary">POST item</button>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ ABA 4 · LISTAS ============ -->
-  <section class="aba-painel" id="aba-listas">
-    <div class="grade">
-      <div class="cartao">
-        <h2>Criar lista</h2>
-        <p class="sub">POST /api/lists com itens iniciais opcionais.</p>
-        <div class="linha">
-          <div class="campo"><label for="inputNomeLista">Nome</label><input id="inputNomeLista" value="Compra da semana"></div>
-          <div class="campo"><label for="selectTipoLista">Tipo</label>
-            <select id="selectTipoLista"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="criarItem1Nome">Item 1 nome</label><input id="criarItem1Nome" value="Café"></div>
-          <div class="campo"><label for="criarItem1Qtd">Qtd</label><input id="criarItem1Qtd" type="number" value="2"></div>
-          <div class="campo"><label for="criarItem1Un">Unidade</label><input id="criarItem1Un" value="un"></div>
-          <div class="campo"><label for="criarItem1Cat">Categoria</label><input id="criarItem1Cat" value="Mercearia"></div>
-          <div class="campo"><label for="criarItem1Preco">Preço</label><input id="criarItem1Preco" type="number" step="0.01" value="18.90"></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="criarItem2Nome">Item 2 nome</label><input id="criarItem2Nome" value="Arroz"></div>
-          <div class="campo"><label for="criarItem2Qtd">Qtd</label><input id="criarItem2Qtd" type="number" value="1"></div>
-          <div class="campo"><label for="criarItem2Un">Unidade</label><input id="criarItem2Un" value="kg"></div>
-          <div class="campo"><label for="criarItem2Cat">Categoria</label><input id="criarItem2Cat" value="Grãos"></div>
-          <div class="campo"><label for="criarItem2Preco">Preço</label><input id="criarItem2Preco" type="number" step="0.01" value="24.50"></div>
-        </div>
-        <div class="linha">
-          <button id="btnCriarLista" class="btn-x" type="button" disabled>Criar — POST /api/lists</button>
-          <span class="dica" id="dicaCriarLista">Faça login primeiro.</span>
-        </div>
-        <div id="destaqueListaAtiva" class="hero" style="display:none;margin-top:8px;">
-          <div class="rotulo">lista ativa</div>
-          <div class="valor" id="valorListaAtiva" style="font-size:18px;word-break:break-all;">—</div>
-          <button id="btnCopiarListaAtiva" class="btn-x sec" type="button" style="margin-top:6px;">Copiar</button>
-        </div>
-        <div id="resCriarLista" class="resultado">Aguardando criação.</div>
-        <div id="vCriarLista"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Consultar listas</h2>
-        <p class="sub">Listagens paginadas com contagem de itens marcados.</p>
-        <div class="linha">
-          <button id="btnListarActive" class="btn-x sec" type="button" disabled>Listar ACTIVE</button>
-          <button id="btnListarArchived" class="btn-x sec" type="button" disabled>Listar ARCHIVED</button>
-          <button id="btnListarTodas" class="btn-x sec" type="button" disabled>Listar todas</button>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="inputBuscaId">id da lista</label><input id="inputBuscaId"></div>
-          <button id="btnBuscarId" class="btn-x sec" type="button" disabled>Buscar por id</button>
-        </div>
-        <div class="dica" id="dicaConsultar">Faça login primeiro.</div>
-        <div id="resultadoListas"></div>
-        <div id="resListas" class="resultado">Nenhuma consulta feita.</div>
-      </div>
-
-      <div class="cartao">
-        <h2>Alterar lista</h2>
-        <p class="sub">PATCH aceita apenas os campos enviados; ausente significa não alterar.</p>
-        <div class="linha">
-          <div class="campo"><label for="inputNovoNome">Novo nome</label><input id="inputNovoNome" value="Compra do mês"></div>
-          <button id="btnPatchNome" class="btn-x" type="button" disabled>PATCH nome</button>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="selectStatusLista">Status</label>
-            <select id="selectStatusLista"><option>DRAFT</option><option selected>ACTIVE</option><option>COMPLETED</option><option>ARCHIVED</option></select></div>
-          <button id="btnPatchStatus" class="btn-x" type="button" disabled>PATCH status</button>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="selectTipoPatch">Tipo</label>
-            <select id="selectTipoPatch"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
-          <button id="btnPatchTipo" class="btn-x" type="button" disabled>PATCH tipo</button>
-        </div>
-        <div id="resAlterar" class="resultado">Aguardando alteração.</div>
-        <div id="vAlterar"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Excluir lista</h2>
-        <p class="sub">DELETE esperando 204. Após sucesso o id ativo é limpo.</p>
-        <button id="btnDeletarLista" class="btn-x perigo" type="button" disabled>DELETE /api/lists/{id}</button>
-        <span class="dica" id="dicaDeletarLista">Crie ou selecione uma lista.</span>
-        <div id="resDeletarLista" class="resultado">Aguardando.</div>
-        <div id="vDeletarLista"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Isolamento entre usuários</h2>
-        <p class="sub">Busca a lista do primeiro usuário com o token do segundo. O correto é 404.</p>
-        <div class="campo"><label for="textTokenSegundo">access token do segundo usuário</label>
-          <textarea id="textTokenSegundo" placeholder="cole aqui o access token de outro usuário"></textarea></div>
-        <div class="linha" style="margin-top:8px;">
-          <button id="btnIsolamento" class="btn-x" type="button" disabled>Buscar a lista do primeiro com o token do segundo</button>
-          <span class="dica" id="dicaIsolamento">Crie uma lista primeiro.</span>
-        </div>
-        <div id="resIsolamento" class="resultado">Aguardando.</div>
-        <div id="vIsolamento"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Rota inexistente</h2>
-        <p class="sub">Com autenticação, a rota inexistente deve dar 404.</p>
-        <button id="btnNaoExiste" class="btn-x" type="button" disabled>GET /api/naoexiste</button>
-        <span class="dica" id="dicaNaoExiste">Faça login primeiro.</span>
-        <div id="resNaoExiste" class="resultado">Aguardando.</div>
-        <div id="vNaoExiste"></div>
-      </div>
+  <div class="card">
+    <h2>Item individual</h2>
+    <p class="sub">Clique numa linha da tabela para preencher o pantryId.</p>
+    <div class="row">
+      <div class="field" style="margin:0;min-width:240px;"><label for="pantryId">pantryId</label><input class="input" id="pantryId"></div>
+      <div class="field" style="margin:0;"><label for="pNewQty">Nova quantidade</label><input class="input" id="pNewQty" type="number" value="5"></div>
     </div>
-  </section>
-
-  <!-- ============ ABA 5 · ITENS ============ -->
-  <section class="aba-painel" id="aba-itens">
-    <div class="grade">
-      <div class="cartao">
-        <h2>Lista em uso</h2>
-        <p class="sub">Id da lista usado nas operações desta aba.</p>
-        <div class="linha">
-          <div class="campo"><label for="inputListaItens">listId</label><input id="inputListaItens"></div>
-          <button id="btnRecarregarItens" class="btn-x" type="button" disabled>Recarregar — GET /api/lists/{id}</button>
-        </div>
-        <span class="dica" id="dicaItens">Crie ou selecione uma lista.</span>
-        <div id="resumoItens" class="resultado">Nenhuma lista carregada.</div>
-      </div>
-
-      <div class="cartao">
-        <h2>Adicionar item</h2>
-        <p class="sub">POST /api/lists/{id}/items. Preço e observações são opcionais.</p>
-        <div class="linha">
-          <div class="campo"><label for="addNome">Nome</label><input id="addNome" value="Leite"></div>
-          <div class="campo"><label for="addQtd">Quantidade</label><input id="addQtd" type="number" value="3"></div>
-          <div class="campo"><label for="addUn">Unidade</label><input id="addUn" value="L"></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="addCat">Categoria</label><input id="addCat" value="Laticínios"></div>
-          <div class="campo"><label for="addPreco">Preço (opcional)</label><input id="addPreco" type="number" step="0.01" placeholder="0,00"></div>
-          <div class="campo"><label for="addNotas">Observação (opcional)</label><input id="addNotas" placeholder="ex.: integral"></div>
-        </div>
-        <div class="linha">
-          <button id="btnAdicionarItem" class="btn-x" type="button" disabled>Adicionar — POST /api/lists/{id}/items</button>
-          <span class="dica" id="dicaAdd">Crie ou selecione uma lista.</span>
-        </div>
-        <div id="resAddItem" class="resultado">Aguardando.</div>
-      </div>
-
-      <div class="cartao" style="grid-column: 1 / -1;">
-        <h2>Itens da lista</h2>
-        <p class="sub">Cada ação atualiza a tabela com a resposta da API.</p>
-        <div id="tabelaItensWrap"><p class="muted-txt">Nenhum item carregado.</p></div>
-        <div id="resAcaoItem" class="resultado">Aguardando ação.</div>
-      </div>
-
-      <div class="cartao">
-        <h2>Normalização</h2>
-        <p class="sub">Confere se "CAFÉ " vira "cafe" no servidor.</p>
-        <button id="btnTesteNorm" class="btn-x" type="button" disabled>Testar com 'CAFÉ '</button>
-        <span class="dica" id="dicaNorm">Crie ou selecione uma lista.</span>
-        <div id="resNorm" class="resultado">Aguardando.</div>
-        <div id="vNorm"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Acesso direto</h2>
-        <p class="sub">Operações em um item específico informado manualmente.</p>
-        <div class="linha">
-          <div class="campo"><label for="directListId">listId</label><input id="directListId"></div>
-          <div class="campo"><label for="directItemId">itemId</label><input id="directItemId"></div>
-        </div>
-        <div class="linha">
-          <button id="btnDirNome" class="btn-x sec" type="button" disabled>PATCH nome</button>
-          <button id="btnDirQtd" class="btn-x sec" type="button" disabled>PATCH quantidade 5</button>
-          <button id="btnDirChecked" class="btn-x sec" type="button" disabled>PATCH checked</button>
-          <button id="btnDirRemover" class="btn-x perigo" type="button" disabled>DELETE item</button>
-        </div>
-        <div id="resDirecto" class="resultado">Aguardando.</div>
-      </div>
+    <div class="row" style="margin-top:10px;">
+      <button id="btnPGet">GET {prefixo}/pantry/{id}</button>
+      <button id="btnPPatch">PATCH {prefixo}/pantry/{id}</button>
+      <button id="btnPQty">PATCH {prefixo}/pantry/{id}/quantity</button>
+      <button id="btnPDel" class="danger">DELETE {prefixo}/pantry/{id}</button>
+      <button id="btnPRebuy">POST {prefixo}/pantry/{id}/repurchase</button>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ ABA 6 · COMPRA ============ -->
-  <section class="aba-painel" id="aba-compra">
-    <div class="aviso-fixo">Itens marcados entram na despensa; os não marcados viram uma nova lista; o preço pago vai ao histórico. O header Idempotency-Key exige preflight: precisa estar em allowedHeaders no CorsConfig e OPTIONS liberado no SecurityConfig, ou o navegador responde status 0.</div>
-    <div class="grade">
-      <div class="cartao">
-        <h2>Chave de idempotência</h2>
-        <p class="sub">Um GUID v4 é gerado automaticamente ao abrir a aba.</p>
-        <div class="linha">
-          <div class="campo"><label for="inputIdemKey">Idempotency-Key</label><input id="inputIdemKey"></div>
-          <button id="btnGerarKey" class="btn-x sec" type="button">gerar</button>
-          <button id="btnCopiarKey" class="btn-x sec" type="button">copiar</button>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="inputListaCompra">listId para finalizar</label><input id="inputListaCompra"></div>
-        </div>
-      </div>
+  <div class="card">
+    <h2>Resultados da despensa</h2>
+    <p class="sub">Clique numa linha para usar o id no campo pantryId.</p>
+    <div class="row" style="margin-bottom:8px;"><span class="pill info" id="pantryCount">0 itens</span></div>
+    <div id="pantryTable"></div>
+  </div>
 
-      <div class="cartao">
-        <h2>Finalizar compra</h2>
-        <p class="sub">POST /api/lists/{id}/complete com o header Idempotency-Key.</p>
-        <div class="linha">
-          <button id="btnFinalizar" class="btn-x" type="button" disabled>Finalizar — POST /api/lists/{id}/complete</button>
-          <span class="dica" id="dicaFinalizar">Carregue uma lista com itens marcados.</span>
-        </div>
-        <div id="resFinalizar" class="resultado">Aguardando.</div>
-        <div id="cartaoCompra"></div>
-        <button id="btnUsarNovaLista" class="btn-x sec" type="button" disabled>usar como lista atual</button>
-      </div>
+  <div class="card">
+    <h2>Teste de status</h2>
+    <p class="sub">Cria item com quantidade 2 e mínimo 4, ajusta para 5 e 7. Regra: quantidade &gt; min×1,5 = OK; quantidade &gt; min = LOW; senão CRITICAL.</p>
+    <button id="btnStatusTest" class="primary">Executar teste de status</button>
+    <div id="statusTestResult" style="margin-top:12px;"></div>
+  </div>
+</section>
 
-      <div class="cartao">
-        <h2>Verificação de idempotência</h2>
-        <p class="sub">Repete com a mesma chave e com outra chave para validar as respostas.</p>
-        <div class="linha">
-          <button id="btnRepetirMesma" class="btn-x" type="button" disabled>Repetir com a MESMA chave</button>
-        </div>
-        <div id="vMesma"></div>
-        <div class="linha">
-          <button id="btnChaveDiferente" class="btn-x" type="button" disabled>Finalizar com chave DIFERENTE</button>
-        </div>
-        <div id="vDiferente"></div>
+<!-- ==================== ABA HISTÓRICO ==================== -->
+<section class="tab-panel" id="tab-historico" role="tabpanel" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2>Histórico de compras</h2>
+      <p class="sub">Paginação por cursor usando o nextCursor da última resposta.</p>
+      <div class="field"><label for="hSize">size</label><input class="input" id="hSize" type="number" value="2"></div>
+      <div class="row">
+        <button id="btnHistory" class="primary">GET {prefixo}/history</button>
+        <button id="btnHistoryNext">Próxima página</button>
+        <button id="btnHistory20">GET {prefixo}/history?size=20</button>
       </div>
-
-      <div class="cartao">
-        <h2>Regra de negócio</h2>
-        <p class="sub">Lista sem itens marcados deve retornar 400 com a mensagem da regra.</p>
-        <button id="btnFinalizarVazia" class="btn-x" type="button" disabled>Finalizar lista sem itens marcados</button>
-        <span class="dica" id="dicaVazia">Crie ou selecione uma lista.</span>
-        <div id="resVazia" class="resultado">Aguardando.</div>
-      </div>
+      <div class="row" style="margin-top:10px;"><span class="pill mute" id="cursorPill">sem cursor</span></div>
+      <div id="historyResult" style="margin-top:10px;"></div>
     </div>
-  </section>
-
-  <!-- ============ ABA 7 · DESPENSA ============ -->
-  <section class="aba-painel" id="aba-despensa">
-    <div class="grade">
-      <div class="cartao" style="grid-column: 1 / -1;">
-        <h2>Consultar despensa</h2>
-        <p class="sub">Filtros opcionais por status e local de armazenagem.</p>
-        <div class="linha">
-          <div class="campo"><label for="filtroStatusPantry">Status</label>
-            <select id="filtroStatusPantry"><option value="">todos</option><option>OK</option><option>LOW</option><option>CRITICAL</option></select></div>
-          <div class="campo"><label for="filtroLocPantry">Location</label>
-            <select id="filtroLocPantry"><option value="">todos</option><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
-          <button id="btnListarPantry" class="btn-x" type="button" disabled>GET /api/pantry</button>
-          <button id="btnResumoPantry" class="btn-x sec" type="button" disabled>GET /api/pantry/summary</button>
-          <span class="dica" id="dicaPantry">Faça login primeiro.</span>
-        </div>
-        <div id="tabelaPantryWrap"><p class="muted-txt">Nenhuma consulta feita.</p></div>
-        <div id="resPantry" class="resultado">Aguardando.</div>
-        <div id="resumoPantryCartoes"></div>
+    <div class="card">
+      <h2>Gasto mensal</h2>
+      <p class="sub">Soma dos meses retornados pelo backend.</p>
+      <button id="btnMonthly" class="primary">GET {prefixo}/history/monthly-spend</button>
+      <div class="kpi-hero" style="margin-top:12px;">
+        <div class="lbl">Total do período</div>
+        <div class="val" id="monthlyTotal">R$ 0,00</div>
+        <div class="help">Soma de todos os meses retornados.</div>
       </div>
-
-      <div class="cartao">
-        <h2>Criar item na despensa</h2>
-        <p class="sub">POST /api/pantry esperando 201.</p>
-        <div class="linha">
-          <div class="campo"><label for="pNome">Nome</label><input id="pNome" value="Açúcar"></div>
-          <div class="campo"><label for="pQtd">Quantidade</label><input id="pQtd" type="number" value="2"></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="pUn">Unidade</label><input id="pUn" value="kg"></div>
-          <div class="campo"><label for="pCat">Categoria</label><input id="pCat" value="Mercearia"></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="pLoc">Location</label>
-            <select id="pLoc"><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
-          <div class="campo"><label for="pMin">minQuantity</label><input id="pMin" type="number" value="4"></div>
-        </div>
-        <button id="btnCriarPantry" class="btn-x" type="button" disabled>POST /api/pantry</button>
-        <span class="dica" id="dicaCriarPantry">Faça login primeiro.</span>
-        <div id="resCriarPantry" class="resultado">Aguardando.</div>
-      </div>
-
-      <div class="cartao">
-        <h2>Buscar, editar e excluir</h2>
-        <p class="sub">Use o pantryId selecionado na tabela ou informe manualmente.</p>
-        <div class="linha">
-          <div class="campo"><label for="inputPantryId">pantryId</label><input id="inputPantryId"></div>
-          <button id="btnBuscarPantry" class="btn-x sec" type="button" disabled>GET /api/pantry/{id}</button>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="pEditNome">Nome (vazio = não altera)</label><input id="pEditNome"></div>
-          <div class="campo"><label for="pEditQtd">Quantidade</label><input id="pEditQtd" type="number"></div>
-          <div class="campo"><label for="pEditUn">Unidade</label><input id="pEditUn"></div>
-        </div>
-        <div class="linha">
-          <div class="campo"><label for="pEditCat">Categoria</label><input id="pEditCat"></div>
-          <div class="campo"><label for="pEditLoc">Location</label>
-            <select id="pEditLoc"><option value="">não alterar</option><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
-          <div class="campo"><label for="pEditMin">minQuantity</label><input id="pEditMin" type="number"></div>
-        </div>
-        <div class="linha">
-          <button id="btnEditarPantry" class="btn-x sec" type="button" disabled>PATCH /api/pantry/{id}</button>
-          <div class="campo" style="max-width:140px;"><label for="pAjusteQtd">nova quantidade</label><input id="pAjusteQtd" type="number" value="5"></div>
-          <button id="btnAjustarQtd" class="btn-x sec" type="button" disabled>PATCH /api/pantry/{id}/quantity</button>
-        </div>
-        <div class="linha">
-          <button id="btnExcluirPantry" class="btn-x perigo" type="button" disabled>DELETE /api/pantry/{id}</button>
-          <button id="btnRepor" class="btn-x" type="button" disabled>POST /api/pantry/{id}/repurchase</button>
-        </div>
-        <span class="dica" id="dicaPantryId">Selecione um item da despensa.</span>
-        <div id="resPantryAcao" class="resultado">Aguardando.</div>
-        <div id="vRepor"></div>
-      </div>
-
-      <div class="cartao">
-        <h2>Teste de status</h2>
-        <p class="sub">Cria item com quantidade 2 e mínimo 4, depois ajusta para 5 e 7 conferindo o status.</p>
-        <button id="btnTesteStatus" class="btn-x" type="button" disabled>Executar teste de status</button>
-        <span class="dica" id="dicaTesteStatus">Faça login primeiro.</span>
-        <div id="resTesteStatus" class="resultado">Aguardando.</div>
-        <div id="vTesteStatus"></div>
-      </div>
+      <div id="monthlyTable" style="margin-top:10px;"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============ ABA 8 · HISTÓRICO ============ -->
-  <section class="aba-painel" id="aba-historico">
-    <div class="grade">
-      <div class="cartao">
-        <h2>Compras finalizadas</h2>
-        <p class="sub">GET /api/history com paginação por cursor.</p>
-        <div class="linha">
-          <button id="btnHistorico2" class="btn-x" type="button" disabled>GET /api/history?size=2</button>
-          <button id="btnHistoricoProxima" class="btn-x sec" type="button" disabled>Carregar próxima página</button>
-          <button id="btnHistorico20" class="btn-x sec" type="button" disabled>GET /api/history?size=20</button>
-        </div>
-        <span class="dica" id="dicaHistorico">Faça login primeiro.</span>
-        <div id="listaHistorico"></div>
-        <div id="resHistorico" class="resultado">Aguardando.</div>
-      </div>
-
-      <div class="cartao">
-        <h2>Gasto mensal</h2>
-        <p class="sub">Meses sem compras aparecem com total zero de propósito.</p>
-        <div class="linha">
-          <button id="btnMensal" class="btn-x" type="button" disabled>GET /api/history/monthly-spend</button>
-          <button id="btnTotalPeriodo" class="btn-x sec" type="button" disabled>Total do período</button>
-        </div>
-        <span class="dica" id="dicaMensal">Faça login primeiro.</span>
-        <div id="listaMensal"></div>
-        <div id="resTotalPeriodo" class="resultado">Aguardando.</div>
-      </div>
+<!-- ==================== ABA LOG ==================== -->
+<section class="tab-panel" id="tab-log" role="tabpanel" hidden>
+  <div class="card">
+    <h2>Log de requisições</h2>
+    <p class="sub">Toda chamada das abas aparece aqui. Clique numa entrada para expandir.</p>
+    <div class="row" style="margin-bottom:10px;">
+      <button id="btnClearLog">Limpar log</button>
+      <button id="btnPrintLog" class="primary">Imprimir relatório</button>
+      <button onclick="window.print()">Imprimir página</button>
     </div>
-  </section>
-
-  <!-- ============ ABA 9 · LOG ============ -->
-  <section class="aba-painel" id="aba-log">
-    <div class="cartao">
-      <h2>Log da sessão</h2>
-      <p class="sub">Cada chamada à API, com horário, status e tempo. Clique para ver o corpo.</p>
-      <div class="linha">
-        <button id="btnLimparLog" class="btn-x sec" type="button">Limpar log</button>
-        <button id="btnImprimirLog" class="btn-x sec" type="button">Imprimir relatório</button>
-      </div>
-      <div id="listaLog"><p class="muted-txt">Nenhuma chamada ainda.</p></div>
-    </div>
-  </section>
+    <div id="logList"></div>
+    <div class="footer-sum" id="logSummary" style="margin-top:10px;">0 requisições</div>
+  </div>
+</section>
 
 </main>
 
-<footer class="rodape" id="rodapeResumo">
-  <span id="resumoUltima">Nenhuma chamada ainda.</span>
-  <button id="btnAbrirLog" class="btn-x sec" type="button">Abrir log</button>
+<footer class="shell-footer wrap" style="color:var(--text-muted);font-size:12px;">
+  Console de testes Hartura · tokens em memória · configurações persistidas no navegador.
 </footer>
 
 <script>
-/* ==========================================================
-   ESTADO GLOBAL
-   Tokens ficam somente em memória. Apenas baseUrl e
-   googleClientId são persistidos em localStorage.
-   ========================================================== */
-const STATE = {
-  baseUrl: 'http://localhost:8080',
-  googleClientId: '',
-  accessToken: null,
-  refreshToken: null,
-  refreshAnterior: null,
-  userEmail: null,
-  userSub: null,
-  userType: null,
-  userExp: null,
-  listId: null,
-  lastItemId: null,
-  lastPantryId: null,
-  idempotencyKey: '',
-  historyCursor: null,
-  segundoToken: null,
-  log: [],
-  ultimaCompra: null,
-  ultimaCompraChave: null,
-  ultimoAntigoRefresh: null,
-  listaCarregada: null,
-  ultimaResposta: null,
-  listaAtivaTabela: []
+/* ==================================================================
+   SEÇÃO 1 — UTILITÁRIOS GERAIS E PERSISTÊNCIA
+   ================================================================== */
+
+// Chave base para o localStorage
+const LS_KEY = 'hartura-console-v1';
+
+// Estado persistido (base, Client ID, caminhos, prefixo, listId, pantryId)
+const cfg = {
+  base: 'http://localhost:8080',
+  clientId: '',
+  paths: { login: '/auth/google', refresh: '/auth/refresh', logout: '/auth/logout', me: '/api/me' },
+  prefix: '/api',
+  listId: '',
+  pantryId: ''
 };
 
-const LS_BASE = 'hartura_console_baseUrl';
-const LS_GOOGLE = 'hartura_console_googleClientId';
+// Tokens: somente em memória (intencional)
+const tokens = { access: '', refresh: '', previousRefresh: '', other: '' };
 
-/* ==========================================================
-   UTILITÁRIOS
-   ========================================================== */
+// Log em memória
+const logEntries = [];
 
-/** Escapa texto antes de inserir como HTML. */
-function esc(valor) {
-  return String(valor == null ? '' : valor)
+// Lê o estado salvo no localStorage
+function carregarConfig() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    Object.assign(cfg, s, { paths: Object.assign({}, cfg.paths, s.paths || {}) });
+  } catch (e) { /* configuração corrompida: usa padrão */ }
+}
+
+// Grava o estado no localStorage
+function salvarConfig() {
+  localStorage.setItem(LS_KEY, JSON.stringify(cfg));
+}
+
+// Escapa texto para uso seguro em HTML
+function esc(s) {
+  return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/** Retorna o elemento pelo id ou null, sem lançar erro. */
-function $(id) { return document.getElementById(id); }
-
-/** Define o texto de um elemento se ele existir. */
-function setTexto(id, texto) {
-  const el = $(id);
-  if (el) el.textContent = texto;
+// Cria elemento com classe e texto seguro
+function h(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
 }
 
-/** Define o HTML de um elemento se ele existir. */
-function setHtml(id, html) {
-  const el = $(id);
-  if (el) el.innerHTML = html;
+// Mostra um toast leve usando o shell quando disponível
+function toast(msg, tipo) {
+  if (window.skipUI && skipUI.toast) skipUI.toast(msg, { type: tipo === 'err' ? 'error' : 'success' });
 }
 
-/** Habilita ou desabilita um botão pelo id. */
-function habilitar(id, ativo) {
-  const el = $(id);
-  if (el) el.disabled = !ativo;
+// Formata bytes/tamanhos de texto
+function tam(s) { return (s || '').length + ' caracteres'; }
+
+// Converte timestamp (segundos) para data em pt-BR
+function dataBR(seg) {
+  if (!seg) return '—';
+  return new Date(seg * 1000).toLocaleString('pt-BR');
 }
 
-/** Mostra ou esconde a dica ao lado de um controle. */
-function setDica(id, texto) {
-  const el = $(id);
-  if (el) { el.textContent = texto || ''; el.style.display = texto ? '' : 'none'; }
+// Formata JSON com 2 espaços; se não for objeto, devolve o texto cru
+function jsonPretty(v, raw) {
+  if (v === undefined || v === null) return raw || '';
+  try { return JSON.stringify(v, null, 2); } catch (e) { return String(raw || ''); }
 }
 
-/** Formata data ISO em texto legível pt-BR. */
-function formatarData(valor) {
-  if (valor == null || valor === '') return '—';
-  if (typeof valor === 'number') {
-    // exp em segundos (JWT) ou ms
-    const ms = valor < 1e12 ? valor * 1000 : valor;
-    return new Date(ms).toLocaleString('pt-BR');
-  }
-  const d = new Date(valor);
-  return isNaN(d.getTime()) ? String(valor) : d.toLocaleString('pt-BR');
-}
-
-/** Formata número em moeda brasileira. */
-function formatarMoeda(valor) {
-  const n = Number(valor);
-  if (isNaN(n)) return '—';
-  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
-/** Trunca token: 25 primeiros + 10 últimos caracteres. */
-function truncar(token) {
-  if (!token) return '—';
-  if (token.length <= 40) return token;
-  return token.slice(0, 25) + '…' + token.slice(-10);
-}
-
-/** Gera um GUID v4 usando crypto quando disponível. */
-function gerarGuidV4() {
+// Gera UUID v4
+function uuidv4() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-  const bytes = new Uint8Array(16);
-  (window.crypto || window.msCrypto).getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
 }
 
-/** Decodifica o payload de um JWT (base64url). Retorna null se não for JWT. */
-function decodificarJwt(token) {
+// Decodifica o payload de um JWT (base64url), sem validar assinatura
+function decodeJwt(jwt) {
   try {
-    if (!token || token.split('.').length !== 3) return null;
-    const partes = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const pad = partes + '='.repeat((4 - partes.length % 4) % 4);
-    const json = decodeURIComponent(atob(pad).split('').map(c =>
-      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-    return JSON.parse(json);
-  } catch (e) {
-    return null;
+    const part = String(jwt).split('.')[1];
+    if (!part) return null;
+    let b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { return null; }
+}
+
+// Monta a URL completa a partir da base e do caminho
+function urlDe(path) {
+  const base = (cfg.base || '').replace(/\/+$/, '');
+  const p = path.startsWith('/') ? path : '/' + path;
+  return base + p;
+}
+
+// Caminho da API com prefixo (lists, pantry, history)
+function api(sub) {
+  const pre = (cfg.prefix || '').replace(/\/+$/, '');
+  return pre + sub;
+}
+
+/* ==================================================================
+   SEÇÃO 2 — FUNÇÃO CENTRAL DE REQUISIÇÃO
+   ================================================================== */
+
+// Classe CSS do status HTTP
+function classeStatus(st) {
+  if (st === 0) return 'status-0';
+  if (st >= 500) return 'status-5';
+  if (st >= 400) return 'status-4';
+  if (st >= 300) return 'status-3';
+  if (st >= 200) return 'status-2';
+  return 'status-0';
+}
+
+// Executa uma requisição; nunca lança exceção para erro HTTP
+async function request(method, path, opcoes) {
+  opcoes = opcoes || {};
+  const headers = Object.assign({}, opcoes.headers || {});
+  const temCorpo = opcoes.body !== undefined;
+  if (temCorpo) headers['Content-Type'] = 'application/json';
+  if (!opcoes.auth === false && tokens.access && opcoes.auth !== false) {
+    headers['Authorization'] = 'Bearer ' + (opcoes.tokenOverride || tokens.access);
   }
-}
-
-/** Mostra o aviso discreto de renovação automática por 3 segundos. */
-function avisarRenovacao() {
-  const t = $('toastAuto');
-  if (!t) return;
-  t.classList.add('ativo');
-  setTimeout(() => t.classList.remove('ativo'), 3000);
-}
-
-/** Cria um veredito visual (ok, aviso, falha, cinza) em um elemento. */
-function renderVeredito(id, tipo, texto) {
-  const classes = { ok: 'v-ok', aviso: 'v-aviso', falha: 'v-falha', cinza: 'v-cinza' };
-  setHtml(id, '<div class="veredito ' + (classes[tipo] || 'v-cinza') + '">' + esc(texto) + '</div>');
-}
-
-/** Atualiza o rodapé com o resumo da última chamada. */
-function atualizarRodape(entrada) {
-  if (!entrada) return;
-  setTexto('resumoUltima', entrada.metodo + ' ' + entrada.caminho + ' · status ' + entrada.status + ' · ' + entrada.tempoMs + ' ms');
-}
-
-/** Renderiza o resultado de uma chamada num elemento de texto. */
-function mostrarResultado(id, r) {
-  const el = $(id);
-  if (!el) return;
-  if (r.status === 0) {
-    el.textContent = mensagemStatusZero();
-    return;
+  if (opcoes.tokenOverride && opcoes.auth !== false) {
+    headers['Authorization'] = 'Bearer ' + opcoes.tokenOverride;
   }
-  const corpo = r.data !== null && r.data !== undefined ? JSON.stringify(r.data, null, 2) : (r.texto || '(sem corpo)');
-  el.textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + corpo;
-}
+  if (opcoes.auth === false) delete headers['Authorization'];
 
-/** Texto explicativo do status 0 (falha de rede / CORS). */
-function mensagemStatusZero() {
-  return 'Requisição não saiu do navegador (status 0 · Failed to fetch). Causas prováveis, em ordem:\n' +
-    '(a) header customizado como Idempotency-Key exige preflight OPTIONS: o backend precisa liberar o header em allowedHeaders e permitir OPTIONS no Spring Security;\n' +
-    '(b) a origem desta página não está em CORS_ORIGINS do backend;\n' +
-    '(c) backend fora do ar ou URL errada.';
-}
-
-/* ==========================================================
-   FUNÇÃO CENTRAL DE API
-   Única função que faz chamadas HTTP. Trata token,
-   refresh automático, log e erros de rede.
-   ========================================================== */
-async function api(method, path, body, opts) {
-  opts = opts || {};
-  const base = (STATE.baseUrl || '').replace(/\/+$/, '');
-  const caminho = path.startsWith('/') ? path : '/' + path;
-  const url = base + caminho;
-
-  const headers = {};
-  if (opts.auth !== false && STATE.accessToken) headers['Authorization'] = 'Bearer ' + STATE.accessToken;
-  if (body !== undefined && body !== null) headers['Content-Type'] = 'application/json';
-  if (opts.headers) Object.assign(headers, opts.headers);
-
-  const init = { method: method, headers: headers };
-  if (body !== undefined && body !== null) init.body = JSON.stringify(body);
-
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
   const inicio = performance.now();
-  let resposta;
-  let texto = '';
-  let status = 0;
-  let ok = false;
-  let data = null;
+  let status = 0, rawText = '', resp = null, erroRede = null;
 
   try {
-    resposta = await fetch(url, init);
-    status = resposta.status;
-    ok = resposta.ok;
-    texto = await resposta.text();
-    try { data = texto ? JSON.parse(texto) : null; } catch (e) { data = null; }
-  } catch (erroRede) {
-    status = 0;
-    ok = false;
-    texto = 'Failed to fetch';
-    data = null;
-  }
-
-  const tempoMs = Math.round(performance.now() - inicio);
-
-  // Renovação automática: 401, não é rota /auth/, não é auth:false, há refresh token
-  if (status === 401 && opts.auth !== false && caminho.indexOf('/auth/') !== 0 && STATE.refreshToken && !opts._repetiu) {
-    const antes = STATE.refreshToken;
-    const rr = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshToken }, { auth: false, _interno: true });
-    if (rr.ok && rr.data && rr.data.accessToken) {
-      STATE.refreshAnterior = antes;
-      STATE.accessToken = rr.data.accessToken;
-      STATE.refreshToken = rr.data.refreshToken;
-      aplicarDadosToken(STATE.accessToken);
-      avisarRenovacao();
-      return api(method, path, body, Object.assign({}, opts, { _repetiu: true }));
-    }
-  }
-
-  const entrada = {
-    hora: new Date().toLocaleTimeString('pt-BR'),
-    metodo: method,
-    caminho: caminho,
-    status: status,
-    tempoMs: tempoMs,
-    corpo: data !== null ? data : texto
-  };
-  if (!opts._interno) {
-    STATE.log.push(entrada);
-    atualizarRodape(entrada);
-    renderLog();
-  }
-
-  return { status: status, ok: ok, data: data, texto: texto, tempoMs: tempoMs };
-}
-
-/* ==========================================================
-   SESSÃO: aplica claims do access token na UI
-   ========================================================== */
-
-/** Decodifica o access token e atualiza STATE e painéis. */
-function aplicarDadosToken(token) {
-  const payload = decodificarJwt(token) || {};
-  STATE.userSub = payload.sub || null;
-  STATE.userEmail = payload.email || null;
-  STATE.userType = payload.type || null;
-  STATE.userExp = payload.exp || null;
-  atualizarSelo();
-  atualizarCamposSessao();
-  atualizarPermissoes();
-}
-
-/** Atualiza o selo "logado: email" no cabeçalho. */
-function atualizarSelo() {
-  const selo = $('seloSessao');
-  if (!selo) return;
-  if (STATE.accessToken) {
-    selo.textContent = 'logado: ' + (STATE.userEmail || STATE.userSub || 'usuário');
-    selo.style.background = '#e4f3ec';
-  } else {
-    selo.textContent = 'sem sessão';
-    selo.style.background = '#eee';
-  }
-}
-
-/** Atualiza tabela de claims, truncamento e contagem regressiva. */
-function atualizarCamposSessao() {
-  setTexto('accTruncado', truncar(STATE.accessToken));
-  setTexto('refTruncado', truncar(STATE.refreshToken));
-  setTexto('cSub', STATE.userSub || '—');
-  setTexto('cEmail', STATE.userEmail || '—');
-  setTexto('cType', STATE.userType || '—');
-  setTexto('cExp', STATE.userExp ? formatarData(STATE.userExp) : '—');
-  habilitar('btnCopiarAcc', !!STATE.accessToken);
-  habilitar('btnCopiarRef', !!STATE.refreshToken);
-  habilitar('btnCopiarChave', !!STATE.userSub);
-  const chave = STATE.userSub ? 'hartura:refresh:' + STATE.userSub + ':' + (refreshJti() || '{jti}') : 'hartura:refresh:{sub}:{jti}';
-  setTexto('chaveRedis', chave);
-  const refJwt = decodificarJwt(STATE.refreshToken);
-  setTexto('refInfo', STATE.refreshToken
-    ? (refJwt && refJwt.jti ? 'jti decodificado: ' + refJwt.jti : 'token opaco, sem payload decodificável')
-    : 'Sem refresh token.');
-}
-
-/** Extrai jti do refresh token quando for JWT. */
-function refreshJti() {
-  const p = decodificarJwt(STATE.refreshToken);
-  return p && p.jti ? p.jti : null;
-}
-
-/** Atualiza a contagem regressiva do access token. */
-function atualizarExpiracao() {
-  const el = $('expiraEm');
-  if (!el) return;
-  if (!STATE.userExp) { el.textContent = 'expira em —'; el.className = 'pill p-cinza'; return; }
-  const segs = STATE.userExp - Math.floor(Date.now() / 1000);
-  if (segs <= 0) {
-    el.textContent = 'expirado';
-    el.style.color = 'var(--vermelho)';
-    return;
-  }
-  const min = (segs / 60).toFixed(1);
-  el.textContent = 'expira em ' + min + ' min';
-  el.style.color = segs < 120 ? 'var(--vermelho)' : 'var(--accent)';
-}
-
-/** Habilita botões que dependem do token ou da lista. */
-function atualizarPermissoes() {
-  const logado = !!STATE.accessToken;
-  const comLista = !!STATE.listId;
-  const comItemLista = !!STATE.listaCarregada;
-
-  habilitar('btnLogin', !!( $('textIdToken') && $('textIdToken').value.trim()));
-  habilitar('btnIrSessao', logado);
-  setDica('dicaIrSessao', logado ? '' : 'Faça login primeiro.');
-  setDica('dicaLogin', logado ? 'Logado.' : 'Cole um idToken para habilitar.');
-
-  habilitar('btnRotacionar', logado && !!STATE.refreshToken);
-  habilitar('btnReenviarAntigo', !!STATE.refreshAnterior);
-  setDica('dicaAntigo', STATE.refreshAnterior ? '' : 'Rotacione primeiro.');
-  habilitar('btnLogout', logado && !!STATE.refreshToken);
-  habilitar('btnRenovarPosLogout', !!STATE.ultimoLogoutEfetuado);
-  setDica('dicaPosLogout', STATE.ultimoLogoutEfetuado ? '' : 'Faça logout primeiro.');
-  setDica('dicaRotacionar', logado ? '' : 'Faça login primeiro.');
-  setDica('dicaLogout', logado ? '' : 'Faça login primeiro.');
-  habilitar('btnMe', logado);
-  habilitar('btnMeRefresh', !!STATE.refreshToken);
-  habilitar('btnMeSemToken', true);
-
-  habilitar('btnCriarLista', logado);
-  setDica('dicaCriarLista', logado ? '' : 'Faça login primeiro.');
-  habilitar('btnListarActive', logado);
-  habilitar('btnListarArchived', logado);
-  habilitar('btnListarTodas', logado);
-  habilitar('btnBuscarId', logado && !!$('inputBuscaId').value.trim());
-  setDica('dicaConsultar', logado ? '' : 'Faça login primeiro.');
-
-  habilitar('btnPatchNome', comLista);
-  habilitar('btnPatchStatus', comLista);
-  habilitar('btnPatchTipo', comLista);
-  habilitar('btnDeletarLista', comLista);
-  setDica('dicaDeletarLista', comLista ? '' : 'Crie ou selecione uma lista.');
-  habilitar('btnIsolamento', comLista && logado);
-  setDica('dicaIsolamento', comLista ? '' : 'Crie uma lista primeiro.');
-  habilitar('btnNaoExiste', logado);
-  setDica('dicaNaoExiste', logado ? '' : 'Faça login primeiro.');
-
-  habilitar('btnRecarregarItens', comLista && logado);
-  habilitar('btnAdicionarItem', comLista && logado);
-  setDica('dicaAdd', comLista ? '' : 'Crie ou selecione uma lista.');
-  setDica('dicaItens', comLista ? '' : 'Crie ou selecione uma lista.');
-  habilitar('btnTesteNorm', comLista && logado);
-  setDica('dicaNorm', comLista ? '' : 'Crie ou selecione uma lista.');
-  habilitar('btnDirNome', logado && !!$('directListId').value && !!$('directItemId').value);
-  habilitar('btnDirQtd', logado && !!$('directListId').value && !!$('directItemId').value);
-  habilitar('btnDirChecked', logado && !!$('directListId').value && !!$('directItemId').value);
-  habilitar('btnDirRemover', logado && !!$('directListId').value && !!$('directItemId').value);
-
-  habilitar('btnFinalizar', comLista && logado && comItemLista);
-  setDica('dicaFinalizar', comItemLista ? '' : 'Carregue uma lista com itens marcados.');
-  habilitar('btnRepetirMesma', !!STATE.ultimaCompra);
-  habilitar('btnChaveDiferente', !!STATE.ultimaCompra);
-  habilitar('btnFinalizarVazia', comLista && logado);
-  setDica('dicaVazia', comLista ? '' : 'Crie ou selecione uma lista.');
-  habilitar('btnUsarNovaLista', !!(STATE.ultimaCompra && STATE.ultimaCompra.nextListId));
-
-  habilitar('btnListarPantry', logado);
-  habilitar('btnResumoPantry', logado);
-  habilitar('btnCriarPantry', logado);
-  setDica('dicaPantry', logado ? '' : 'Faça login primeiro.');
-  setDica('dicaCriarPantry', logado ? '' : 'Faça login primeiro.');
-  const temPantry = !!STATE.lastPantryId || !!$('inputPantryId').value.trim();
-  habilitar('btnBuscarPantry', logado && temPantry);
-  habilitar('btnEditarPantry', logado && temPantry);
-  habilitar('btnAjustarQtd', logado && temPantry);
-  habilitar('btnExcluirPantry', logado && temPantry);
-  habilitar('btnRepor', logado && temPantry);
-  setDica('dicaPantryId', temPantry ? '' : 'Selecione um item da despensa.');
-  habilitar('btnTesteStatus', logado);
-  setDica('dicaTesteStatus', logado ? '' : 'Faça login primeiro.');
-
-  habilitar('btnHistorico2', logado);
-  habilitar('btnHistorico20', logado);
-  habilitar('btnHistoricoProxima', logado && !!STATE.historyCursor);
-  habilitar('btnMensal', logado);
-  habilitar('btnTotalPeriodo', logado);
-  setDica('dicaHistorico', logado ? '' : 'Faça login primeiro.');
-  setDica('dicaMensal', logado ? '' : 'Faça login primeiro.');
-
-  habilitar('btnCopiarListaAtiva', comLista);
-  habilitar('btnBuscarId', logado && !!$('inputBuscaId').value.trim());
-  habilitar('btnCopiarKey', !!STATE.idempotencyKey);
-  atualizarExpiracao();
-}
-
-/* ==========================================================
-   ABAS: mostrarAba(nome)
-   ========================================================== */
-
-/** Mostra apenas a aba indicada e marca o botão ativo. */
-function mostrarAba(nome) {
-  document.querySelectorAll('.aba-painel').forEach(p => p.classList.remove('ativa'));
-  document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
-  const painel = $('aba-' + nome);
-  if (painel) painel.classList.add('ativa');
-  const botao = document.querySelector('.aba[data-aba="' + nome + '"]');
-  if (botao) botao.classList.add('ativa');
-  if (nome === 'compra' && !STATE.idempotencyKey) gerarChaveIdempotencia();
-  if (nome === 'log') renderLog();
-}
-
-/* ==========================================================
-   ABA 1 · CONEXÃO
-   ========================================================== */
-
-/** Consulta /actuator/health e mostra mongo e redis se houver components. */
-async function testarHealth() {
-  const r = await api('GET', '/actuator/health', null, { auth: false });
-  if (r.status === 0) { $('resHealth').textContent = mensagemStatusZero(); renderDiagnostico(); return; }
-  let texto = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n';
-  texto += r.data && r.data.status ? 'status: ' + r.data.status : (r.texto || '(sem corpo)');
-  if (r.data && r.data.components) {
-    const c = r.data.components;
-    texto += '\nmongo: ' + (c.mongo ? c.mongo.status : 'não informado');
-    texto += '\nredis: ' + (c.redis ? c.redis.status : 'não informado');
-  }
-  $('resHealth').textContent = texto;
-  renderDiagnostico();
-}
-
-/** Consulta /actuator/info; 404 é aceitável. */
-async function testarInfo() {
-  const r = await api('GET', '/actuator/info', null, { auth: false });
-  const el = $('resInfo');
-  if (r.status === 0) { el.textContent = mensagemStatusZero(); return; }
-  if (r.status === 404) {
-    el.innerHTML = '<span class="muted-txt">HTTP 404 · endpoint não exposto — aceitável</span>';
-    return;
-  }
-  el.textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + (r.data ? JSON.stringify(r.data, null, 2) : r.texto);
-}
-
-/** Injeta o script do Google Identity Services uma única vez. */
-function carregarScriptGoogle() {
-  return new Promise((resolve, reject) => {
-    if (window.google && google.accounts && google.accounts.id) { resolve(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Falha ao carregar o script do Google'));
-    document.head.appendChild(s);
-  });
-}
-
-/** Renderiza o botão oficial do Google nos containers existentes. */
-function renderizarBotaoGoogle() {
-  if (!window.google || !google.accounts || !google.accounts.id) return;
-  if (!STATE.googleClientId) return;
-  google.accounts.id.initialize({
-    client_id: STATE.googleClientId,
-    callback: (resposta) => {
-      if (resposta && resposta.credential) {
-        $('textIdToken').value = resposta.credential;
-        atualizarContador();
-        atualizarPermissoes();
-        fazerLogin();
-      }
-    }
-  });
-  ['googleBtnHolder', 'googleBtnLogin'].forEach(id => {
-    const holder = $(id);
-    if (holder) {
-      holder.innerHTML = '';
-      google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', text: 'signin_with' });
-    }
-  });
-}
-
-/** Carrega o script do Google sob clique e atualiza o indicador. */
-async function carregarGoogleClick() {
-  try {
-    await carregarScriptGoogle();
-    setTexto('statusGoogle', 'carregado');
-    $('statusGoogle').className = 'pill p-ok';
-    renderizarBotaoGoogle();
-    renderDiagnostico();
-    if (!STATE.googleClientId) setTexto('dicaGoogleClient', 'Informe o Google Client ID no cabeçalho para renderizar o botão.');
-    else setTexto('dicaGoogleClient', '');
-    atualizarSelo();
+    resp = await fetch(urlDe(path), {
+      method,
+      headers,
+      body: temCorpo ? JSON.stringify(opcoes.body) : undefined,
+      signal: controller.signal
+    });
+    status = resp.status;
+    rawText = await resp.text();
   } catch (e) {
-    setTexto('statusGoogle', 'falha ao carregar');
-    $('statusGoogle').className = 'pill p-low';
-    if (window.skipUI) skipUI.toast('Não foi possível carregar o script do Google.', { type: 'error' });
+    status = 0;
+    erroRede = e && e.name === 'AbortError' ? 'timeout (20s)' : (e && e.message) || 'falha de rede';
+    rawText = erroRede;
+  } finally {
+    clearTimeout(timer);
   }
+
+  const ms = Math.round(performance.now() - inicio);
+  let json = null;
+  try { json = rawText ? JSON.parse(rawText) : null; } catch (e) { json = null; }
+
+  const resultado = {
+    method, path, status, ms,
+    req: temCorpo ? opcoes.body : undefined,
+    res: json,
+    raw: rawText,
+    renovou: !!opcoes._renovou
+  };
+
+  registrarLog(resultado, opcoes.label);
+  return resultado;
 }
 
-/** Renderiza as três checagens do diagnóstico. */
-function renderDiagnostico() {
-  const checks = [
-    { nome: 'URL do backend configurada', ok: !!STATE.baseUrl },
-    { nome: 'script do Google carregado', ok: !!(window.google && google.accounts && google.accounts.id) },
-    { nome: 'sessão ativa', ok: !!STATE.accessToken }
-  ];
-  const html = checks.map(c =>
-    '<div class="linha"><span class="pill ' + (c.ok ? 'p-ok' : 'p-low') + '">' + (c.ok ? '● OK' : '● Atenção') + '</span> ' + esc(c.nome) + '</div>'
-  ).join('');
-  setHtml('diagLista', html);
-}
-
-/* ==========================================================
-   ABA 2 · LOGIN
-   ========================================================== */
-
-/** Atualiza o contador de caracteres do idToken. */
-function atualizarContador() {
-  const v = $('textIdToken').value;
-  setTexto('contadorIdToken', String(v.length));
-}
-
-/** Faz POST /auth/google com o idToken informado. */
-async function fazerLogin() {
-  const idToken = $('textIdToken').value.trim();
-  if (!idToken) return;
-  const r = await api('POST', '/auth/google', { idToken: idToken }, { auth: false });
-  if (r.status === 0) { $('resLogin').textContent = mensagemStatusZero(); return; }
-  if (r.ok && r.data && r.data.accessToken) {
-    STATE.accessToken = r.data.accessToken;
-    STATE.refreshToken = r.data.refreshToken;
-    STATE.refreshAnterior = null;
-    STATE.ultimoLogoutEfetuado = false;
-    aplicarDadosToken(STATE.accessToken);
-    $('resLogin').textContent = 'HTTP ' + r.status + ' · login efetuado. Tokens guardados só em memória.';
-    if (window.skipUI) skipUI.toast('Login efetuado.', { type: 'success' });
-  } else {
-    const msg = r.data && (r.data.message || r.data.error) ? r.data.message || r.data.error : (r.texto || 'sem corpo');
-    $('resLogin').textContent = 'HTTP ' + r.status + ' · ' + msg;
-    if (window.skipUI) skipUI.toast('Login recusado pelo backend.', { type: 'error' });
+// Requisição com renovação automática do access uma única vez em 401
+async function requestComRenovacao(method, path, opcoes) {
+  let r = await request(method, path, opcoes);
+  if (r.status === 401 && tokens.refresh && path !== cfg.paths.refresh && opcoes && opcoes.auth !== false) {
+    const ok = await renovarAccess('renovação automática após 401');
+    if (ok) {
+      const retry = Object.assign({}, opcoes, { _renovou: true });
+      r = await request(method, path, retry);
+    }
   }
-  renderPayload();
-  atualizarSelo();
-  atualizarCamposSessao();
-  atualizarPermissoes();
+  return r;
 }
 
-/** Mostra o payload decodificado do access token na aba Login. */
-function renderPayload() {
-  const p = decodificarJwt(STATE.accessToken);
-  setTexto('resPayload', p ? JSON.stringify(p, null, 2) : 'Nenhum token decodificado.');
-}
-
-/* ==========================================================
-   ABA 3 · SESSÃO
-   ========================================================== */
-
-/** Copia um texto para a área de transferência e confirma com toast. */
-function copiarTexto(texto, mensagem) {
-  if (!texto) return;
-  const fim = function () { if (window.skipUI) skipUI.toast(mensagem || 'Copiado.', { type: 'success' }); };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(texto).then(fim).catch(function () { fim(); });
-  } else { fim(); }
-}
-
-/** Rotaciona o refresh token e confere se o par é novo. */
-async function rotacionarToken() {
-  const antigo = STATE.refreshToken;
-  const r = await api('POST', '/auth/refresh', { refreshToken: antigo }, { auth: false });
-  if (r.status === 0) { renderVeredito('vRotacionar', 'falha', mensagemStatusZero()); return; }
-  if (r.status === 200 && r.data && r.data.accessToken && r.data.refreshToken) {
-    const diferente = r.data.refreshToken !== antigo;
-    STATE.refreshAnterior = antigo;
-    STATE.accessToken = r.data.accessToken;
-    STATE.refreshToken = r.data.refreshToken;
-    aplicarDadosToken(STATE.accessToken);
-    renderVeredito('vRotacionar', diferente ? 'ok' : 'falha',
-      diferente ? 'PASSOU · HTTP 200 com par novo e diferente' : 'FALHA · refresh token não mudou');
-  } else {
-    renderVeredito('vRotacionar', 'falha', 'FALHA · esperado 200, veio ' + r.status);
-  }
-  atualizarCamposSessao();
-  atualizarPermissoes();
-}
-
-/** Reenvia o refresh token antigo; esperado 401. */
-async function reenviarAntigo() {
-  if (!STATE.refreshAnterior) return;
-  const r = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshAnterior }, { auth: false });
-  if (r.status === 0) { renderVeredito('vAntigo', 'falha', mensagemStatusZero()); return; }
-  if (r.status === 401) renderVeredito('vAntigo', 'ok', 'PASSOU · token antigo rejeitado (401)');
-  else renderVeredito('vAntigo', 'falha', 'FALHA · esperado 401, veio ' + r.status);
-}
-
-/** Faz logout; esperado 204. */
-async function fazerLogout() {
-  const r = await api('POST', '/auth/logout', { refreshToken: STATE.refreshToken }, { auth: false });
-  if (r.status === 0) { renderVeredito('vLogout', 'falha', mensagemStatusZero()); return; }
-  if (r.status === 204) {
-    renderVeredito('vLogout', 'ok', 'PASSOU · HTTP 204 no logout');
-    STATE.ultimoLogoutEfetuado = true;
-  } else {
-    renderVeredito('vLogout', 'falha', 'FALHA · esperado 204, veio ' + r.status);
-  }
-  atualizarPermissoes();
-}
-
-/** Tenta renovar após logout; esperado 401. */
-async function renovarPosLogout() {
-  const r = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshToken }, { auth: false });
-  if (r.status === 0) { renderVeredito('vPosLogout', 'falha', mensagemStatusZero()); return; }
-  if (r.status === 401) renderVeredito('vPosLogout', 'ok', 'PASSOU · refresh revogado (401)');
-  else renderVeredito('vPosLogout', 'falha', 'FALHA · esperado 401, veio ' + r.status);
-}
-
-/** Chama /api/me e confere o id com o sub do token. */
-async function testarMe() {
-  const r = await api('GET', '/api/me');
-  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
-  $('resMe').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + (r.data ? JSON.stringify(r.data, null, 2) : r.texto);
-  if (r.ok && r.data) {
-    const confere = r.data.id === STATE.userSub;
-    renderVeredito('vMe', confere ? 'ok' : 'falha', confere ? 'sub confere' : 'divergência entre id e sub');
-  } else {
-    renderVeredito('vMe', 'falha', 'FALHA · /api/me respondeu ' + r.status);
-  }
-}
-
-/** Chama /api/me sem token; esperado 401. */
-async function testarMeSemToken() {
-  const r = await api('GET', '/api/me', null, { auth: false });
-  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
-  $('resMe').textContent = 'HTTP ' + r.status + ' · sem Authorization\n' + (r.texto || '');
-  renderVeredito('vMe', r.status === 401 ? 'ok' : 'falha', r.status === 401 ? 'PASSOU · 401 sem token' : 'FALHA · esperado 401, veio ' + r.status);
-}
-
-/** Usa o refresh token como Bearer; esperado 401. */
-async function testarMeComRefresh() {
-  const r = await api('GET', '/api/me', null, { auth: false, headers: { Authorization: 'Bearer ' + STATE.refreshToken } });
-  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
-  $('resMe').textContent = 'HTTP ' + r.status + ' · refresh token usado como Bearer\n' + (r.texto || '');
-  if (r.status === 401) renderVeredito('vMe', 'ok', 'PASSOU · refresh token não autentica como access');
-  else if (r.status === 200) renderVeredito('vMe', 'falha', 'ALERTA CRÍTICO · falta a checagem de type=access no JwtAuthenticationFilter');
-  else renderVeredito('vMe', 'falha', 'FALHA · esperado 401, veio ' + r.status);
-}
-
-/* ==========================================================
-   ABA 4 · LISTAS
-   ========================================================== */
-
-/** Monta o array de itens iniciais a partir dos campos da aba. */
-function coletarItensIniciais() {
-  const itens = [];
-  [['criarItem1'], ['criarItem2']].forEach(function (g) {
-    const p = g[0];
-    const nome = $(p + 'Nome') ? $(p + 'Nome').value.trim() : '';
-    if (!nome) return;
-    itens.push({
-      name: nome,
-      quantity: Number($(p + 'Qtd').value) || 1,
-      unit: $(p + 'Un').value.trim() || 'un',
-      category: $(p + 'Cat').value.trim() || 'Geral',
-      notes: null,
-      price: Number($(p + 'Preco').value) || null
-    });
+// Renova o access usando o refresh atual (usado no 401 automático)
+async function renovarAccess(motivo) {
+  const r = await request('POST', cfg.paths.refresh, {
+    body: { refreshToken: tokens.refresh }, auth: false, label: motivo
   });
-  return itens;
+  const novo = extrairTokens(r);
+  if (r.status >= 200 && r.status < 300 && novo.access) {
+    tokens.previousRefresh = tokens.refresh;
+    tokens.access = novo.access;
+    if (novo.refresh) tokens.refresh = novo.refresh;
+    atualizarSessao();
+    return true;
+  }
+  return false;
 }
 
-/** Cria uma lista com os itens iniciais informados. */
+// Registra a entrada no log (apenas leitura para a UI)
+function registrarLog(r, label) {
+  logEntries.unshift({
+    hora: new Date().toLocaleTimeString('pt-BR'),
+    method: r.method,
+    path: r.path,
+    status: r.status,
+    ms: r.ms,
+    req: r.req,
+    res: r.res,
+    raw: r.raw,
+    renovou: r.renovou,
+    label: label || ''
+  });
+  renderLog();
+}
+
+/* ==================================================================
+   SEÇÃO 3 — EXTRAÇÃO DE TOKENS E SESSÃO
+   ================================================================== */
+
+// Extrai access e refresh de uma resposta 2xx com caminhos alternativos
+function extrairTokens(r) {
+  const out = { access: '', refresh: '' };
+  const j = r && r.res;
+  if (!j || typeof j !== 'object') return out;
+  const pick = (obj, path) => path.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), obj);
+  const accessCands = ['accessToken', 'access_token', 'token', 'jwt', 'tokens.accessToken', 'data.accessToken'];
+  const refreshCands = ['refreshToken', 'refresh_token', 'tokens.refreshToken', 'data.refreshToken'];
+  for (const c of accessCands) { const v = pick(j, c); if (typeof v === 'string' && v) { out.access = v; break; } }
+  for (const c of refreshCands) { const v = pick(j, c); if (typeof v === 'string' && v) { out.refresh = v; break; } }
+  return out;
+}
+
+// Atualiza campos da aba Sessão e selos do cabeçalho
+function atualizarSessao() {
+  document.getElementById('tokAccess').value = tokens.access;
+  document.getElementById('tokRefresh').value = tokens.refresh;
+  document.getElementById('tokAccessLen').textContent = tam(tokens.access);
+  document.getElementById('tokRefreshLen').textContent = tam(tokens.refresh);
+  const logado = !!tokens.access;
+  const pill = document.getElementById('pillSession');
+  pill.textContent = logado ? 'logado' : 'sem token';
+  pill.className = 'pill ' + (logado ? 'ok' : 'mute');
+  const acc = tokens.access ? decodeJwt(tokens.access) : null;
+  const box = document.getElementById('accessClaims');
+  if (acc) {
+    const min = acc.exp ? Math.max(0, Math.round((acc.exp * 1000 - Date.now()) / 60000)) : null;
+    box.textContent = 'sub: ' + (acc.sub || '—') + ' · email: ' + (acc.email || '—') +
+      ' · type: ' + (acc.type || '—') + ' · exp: ' + dataBR(acc.exp) +
+      (min !== null ? ' · expira em ' + min + ' min' : '');
+  } else {
+    box.textContent = tokens.access ? 'Access não é JWT decodificável.' : '';
+  }
+}
+
+// Selo de saúde do cabeçalho
+function setSaude(ok, texto) {
+  const p = document.getElementById('pillHealth');
+  p.textContent = 'saúde: ' + texto;
+  p.className = 'pill ' + (ok === true ? 'ok' : ok === false ? 'err' : 'mute');
+}
+
+// Aplica as configurações lidas dos campos
+function lerCamposConfig() {
+  cfg.base = document.getElementById('inBase').value.trim() || 'http://localhost:8080';
+  cfg.clientId = document.getElementById('inClientId').value.trim();
+  cfg.paths.login = document.getElementById('pLogin').value.trim() || '/auth/google';
+  cfg.paths.refresh = document.getElementById('pRefresh').value.trim() || '/auth/refresh';
+  cfg.paths.logout = document.getElementById('pLogout').value.trim() || '/auth/logout';
+  cfg.paths.me = document.getElementById('pMe').value.trim() || '/api/me';
+  cfg.prefix = document.getElementById('pPrefix').value.trim();
+  cfg.listId = document.getElementById('iListId').value.trim();
+  cfg.pantryId = document.getElementById('pantryId').value.trim();
+  salvarConfig();
+  document.getElementById('pillBase').textContent = 'base: ' + cfg.base;
+}
+
+// Preenche os campos com a configuração salva
+function preencherCamposConfig() {
+  document.getElementById('inBase').value = cfg.base;
+  document.getElementById('inClientId').value = cfg.clientId;
+  document.getElementById('pLogin').value = cfg.paths.login;
+  document.getElementById('pRefresh').value = cfg.paths.refresh;
+  document.getElementById('pLogout').value = cfg.paths.logout;
+  document.getElementById('pMe').value = cfg.paths.me;
+  document.getElementById('pPrefix').value = cfg.prefix;
+  document.getElementById('iListId').value = cfg.listId;
+  document.getElementById('lId').value = cfg.listId;
+  document.getElementById('pantryId').value = cfg.pantryId;
+  document.getElementById('pillBase').textContent = 'base: ' + cfg.base;
+}
+
+/* ==================================================================
+   SEÇÃO 4 — NAVEGAÇÃO ENTRE ABAS
+   ================================================================== */
+
+function selecionarAba(nome) {
+  document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'tab-' + nome; });
+  document.querySelectorAll('[role="tab"]').forEach(b => {
+    b.setAttribute('aria-selected', b.dataset.tab === nome ? 'true' : 'false');
+  });
+}
+
+/* ==================================================================
+   SEÇÃO 5 — LOG VISUAL
+   ================================================================== */
+
+function renderLog() {
+  const list = document.getElementById('logList');
+  list.replaceChildren();
+  logEntries.forEach(e => {
+    const det = document.createElement('details');
+    det.className = 'log-entry';
+    const sum = document.createElement('summary');
+    const selo = e.status === 0 ? ' · possível CORS' : '';
+    sum.textContent = `${e.hora}  ${e.method}  ${e.path}  [${e.status}${selo}]  ${e.ms} ms${e.renovou ? '  (renovado)' : ''}${e.label ? '  — ' + e.label : ''}`;
+    sum.className = classeStatus(e.status);
+    det.appendChild(sum);
+    const corpo = h('div', 'body');
+    if (e.req !== undefined) {
+      corpo.appendChild(h('div', 'help', 'Corpo da requisição:'));
+      corpo.appendChild(h('pre', 'box', JSON.stringify(e.req, null, 2)));
+    }
+    corpo.appendChild(h('div', 'help', 'Corpo da resposta:'));
+    corpo.appendChild(h('pre', 'box', e.res !== null && e.res !== undefined ? JSON.stringify(e.res, null, 2) : (e.raw || '(vazio)')));
+    det.appendChild(corpo);
+    list.appendChild(det);
+  });
+  document.getElementById('logSummary').textContent = logEntries.length + ' requisições · ' +
+    logEntries.filter(e => e.status >= 200 && e.status < 300).length + ' 2xx · ' +
+    logEntries.filter(e => e.status >= 400).length + ' erros';
+}
+
+function imprimirRelatorio() {
+  const dados = { data: new Date().toISOString(), base: cfg.base, entradas: logEntries };
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hartura-console-relatorio.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ==================================================================
+   SEÇÃO 6 — RESULTADO VISUAL REUTILIZÁVEL
+   ================================================================== */
+
+// Renderiza um painel de resultado com selo, caminho, ms e corpo
+function painelResultado(container, r, titulo) {
+  container.replaceChildren();
+  const linha = h('div', 'row');
+  const pill = h('span', 'pill ' + (r.status >= 200 && r.status < 300 ? 'ok' : r.status === 0 || r.status >= 500 ? 'err' : r.status >= 400 ? 'warn' : 'info'),
+    `${r.status === 0 ? 'Falha de rede / CORS (0)' : 'Status ' + r.status}`);
+  linha.appendChild(pill);
+  linha.appendChild(h('span', 'help', `${r.method} ${r.path} · ${r.ms} ms`));
+  container.appendChild(linha);
+  if (titulo) container.appendChild(h('div', 'help', titulo));
+  const pre = h('pre', 'box', jsonPretty(r.res, r.raw) || '(sem corpo)');
+  container.appendChild(pre);
+}
+
+// Mensagem de falha com status e corpo do erro
+function falhaMsg(r) {
+  return `Falha com status ${r.status}: ${r.raw || '(sem corpo)'}`;
+}
+
+/* ==================================================================
+   SEÇÃO 7 — CABEÇALHO: SAÚDE, SAIR
+   ================================================================== */
+
+async function testarHealth() {
+  const r = await request('GET', '/actuator/health', { auth: false, label: 'saúde' });
+  const st = document.getElementById('healthStatus');
+  const ok = r.status >= 200 && r.status < 300;
+  st.textContent = 'status: ' + (r.res && r.res.status ? r.res.status : r.status);
+  st.className = 'pill ' + (ok ? 'ok' : 'err');
+  document.getElementById('healthBody').textContent = jsonPretty(r.res, r.raw);
+  setSaude(ok, ok ? 'UP' : 'falhou ' + r.status);
+  return r;
+}
+
+function sair() {
+  tokens.access = ''; tokens.refresh = ''; tokens.previousRefresh = ''; tokens.other = '';
+  atualizarSessao();
+  document.getElementById('useAccessState').textContent = 'inativo';
+  document.getElementById('useAccessState').className = 'pill mute';
+  toast('Tokens limpos');
+}
+
+/* ==================================================================
+   SEÇÃO 8 — ABA CONEXÃO: DIAGNÓSTICO
+   ================================================================== */
+
+// Linha de resultado do diagnóstico
+function linhaDiag(texto, ok, detalhe) {
+  const d = h('div', '', (ok ? '✓ ' : '✗ ') + texto + '  →  ' + detalhe);
+  d.style.color = ok ? 'var(--ok)' : 'var(--err)';
+  d.style.marginBottom = '6px';
+  return d;
+}
+
+async function testarTudo() {
+  lerCamposConfig();
+  const lista = document.getElementById('diagList');
+  lista.replaceChildren(h('div', 'help', 'Executando…'));
+  const resultados = [];
+
+  // 1. Health
+  const h1 = await request('GET', '/actuator/health', { auth: false, label: 'diag: health' });
+  const ok1 = h1.status >= 200 && h1.status < 300;
+  resultados.push(linhaDiag('GET /actuator/health', ok1, 'status ' + h1.status));
+
+  // 2. Preflight de lists
+  const pf = await request('OPTIONS', api('/lists'), {
+    auth: false,
+    headers: {
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type,idempotency-key'
+    },
+    label: 'diag: preflight lists'
+  });
+  const ok2 = pf.status >= 200 && pf.status < 300;
+  resultados.push(linhaDiag('OPTIONS ' + api('/lists') + ' (preflight)', ok2,
+    'status ' + pf.status + (pf.status === 0 ? ' — allowedHeaders ou OPTIONS não liberado no CORS' : '')));
+
+  // 3. Lists sem token -> 401 esperado
+  const sem = await request('GET', api('/lists'), { auth: false, label: 'diag: lists sem token' });
+  const ok3 = sem.status === 401;
+  resultados.push(linhaDiag('GET ' + api('/lists') + ' sem token (esperado 401)', ok3, 'status ' + sem.status));
+
+  // 4. Caminho de login não pode ser 404
+  const lg = await request('OPTIONS', cfg.paths.login, {
+    auth: false,
+    headers: { 'Access-Control-Request-Method': 'POST' },
+    label: 'diag: caminho de login'
+  });
+  const ok4 = lg.status !== 404 && lg.status !== 0;
+  resultados.push(linhaDiag('Caminho de login ' + cfg.paths.login + ' existe (≠404)', ok4, 'status ' + lg.status));
+
+  lista.replaceChildren(...resultados);
+  setSaude(ok1, ok1 ? 'UP' : 'falhou ' + h1.status);
+}
+
+/* ==================================================================
+   SEÇÃO 9 — ABA LOGIN: GOOGLE GSI E TROCA
+   ================================================================== */
+
+let gsiCarregado = false;
+
+function carregarScriptGoogle() {
+  if (gsiCarregado) { toast('Script já carregado'); return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = () => {
+    gsiCarregado = true;
+    const p = document.getElementById('gsiState');
+    p.textContent = 'script: carregado';
+    p.className = 'pill ok';
+  };
+  s.onerror = () => {
+    const p = document.getElementById('gsiState');
+    p.textContent = 'script: falha ao carregar';
+    p.className = 'pill err';
+  };
+  document.head.appendChild(s);
+}
+
+function renderizarBotaoGoogle() {
+  lerCamposConfig();
+  if (!gsiCarregado || !window.google || !google.accounts) {
+    toast('Carregue o script do Google primeiro', 'err');
+    return;
+  }
+  if (!cfg.clientId) { toast('Informe o Google Client ID', 'err'); return; }
+  google.accounts.id.initialize({
+    client_id: cfg.clientId,
+    callback: onGoogleCredential
+  });
+  const c = document.getElementById('gsiContainer');
+  c.replaceChildren();
+  google.accounts.id.renderButton(c, {
+    theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular'
+  });
+}
+
+// Callback do Google: preenche o idToken ANTES de chamar o backend
+function onGoogleCredential(resposta) {
+  const idToken = resposta && resposta.credential ? resposta.credential : '';
+  preencherIdToken(idToken);
+  trocarIdToken(idToken, true);
+}
+
+function preencherIdToken(idToken) {
+  const box = document.getElementById('idTokenBox');
+  const badge = document.getElementById('idTokenBadge');
+  box.textContent = idToken || '—';
+  document.getElementById('idTokenCount').textContent = tam(idToken);
+  badge.textContent = idToken ? 'recebido' : 'aguardando login no Google';
+  badge.className = 'pill ' + (idToken ? 'ok' : 'mute');
+  preencherClaims(idToken);
+}
+
+// Decodifica e lista as claims do idToken
+function preencherClaims(idToken) {
+  const c = idToken ? decodeJwt(idToken) : null;
+  const set = (id, v) => { document.getElementById(id).textContent = v == null || v === '' ? '—' : v; };
+  set('cSub', c && c.sub);
+  set('cEmail', c && c.email);
+  set('cName', c && c.name);
+  set('cAud', c && c.aud);
+  set('cIat', c ? dataBR(c.iat) : null);
+  set('cExp', c ? dataBR(c.exp) : null);
+  const warn = document.getElementById('claimsWarn');
+  warn.replaceChildren();
+  if (c && cfg.clientId && String(c.aud) !== cfg.clientId && !String(c.aud).endsWith(cfg.clientId)) {
+    warn.appendChild(h('div', 'warnbox', 'aud do idToken difere do Client ID informado'));
+  }
+}
+
+// Troca o idToken pela API; auto indica troca automática
+async function trocarIdToken(idToken, automatico) {
+  lerCamposConfig();
+  const alvo = document.getElementById('exchangeResult');
+  if (!idToken) { alvo.replaceChildren(h('div', 'errbox', 'Nenhum idToken disponível.')); return; }
+  alvo.replaceChildren(h('div', 'help', 'Trocando…'));
+  const r = await request('POST', cfg.paths.login, {
+    auth: false,
+    body: { idToken },
+    label: automatico ? 'troca automática' : 'troca manual'
+  });
+  const ok = r.status >= 200 && r.status < 300;
+  painelResultado(alvo, r);
+  if (!ok) {
+    alvo.appendChild(h('div', 'errbox', falhaMsg(r)));
+    return;
+  }
+  const ex = extrairTokens(r);
+  if (!ex.access) {
+    const chaves = r.res && typeof r.res === 'object' ? Object.keys(r.res).join(', ') : '(não é objeto JSON)';
+    alvo.appendChild(h('div', 'warnbox', 'Resposta 2xx sem campo de access token. Chaves: ' + chaves));
+    return;
+  }
+  tokens.access = ex.access;
+  tokens.refresh = ex.refresh || '';
+  atualizarSessao();
+  alvo.appendChild(h('div', 'okbox',
+    `Tokens recebidos — access: ${ex.access.length} caracteres` +
+    (ex.refresh ? `, refresh: ${ex.refresh.length} caracteres` : ', refresh: não enviado')));
+}
+
+// Detecta qual caminho de login responde 2xx
+async function detectarCaminhoLogin() {
+  lerCamposConfig();
+  const alvo = document.getElementById('exchangeResult');
+  const candidatos = ['/auth/google', '/api/auth/google', '/auth/login', '/api/login'];
+  const idToken = document.getElementById('idTokenBox').textContent;
+  if (!idToken || idToken === '—') { toast('Obtenha um idToken primeiro', 'err'); return; }
+  alvo.replaceChildren(h('div', 'help', 'Testando candidatos…'));
+  const linhas = [];
+  let achado = null;
+  for (const c of candidatos) {
+    const r = await request('POST', c, { auth: false, body: { idToken }, label: 'detectar caminho' });
+    const ok = r.status >= 200 && r.status < 300;
+    linhas.push(h('div', ok ? 'okbox' : 'help', `${c} → status ${r.status}${ok ? ' ✓' : ''}`));
+    if (ok && !achado) achado = c;
+  }
+  alvo.replaceChildren(...linhas);
+  if (achado) {
+    cfg.paths.login = achado;
+    document.getElementById('pLogin').value = achado;
+    salvarConfig();
+    alvo.appendChild(h('div', 'infobox', 'Caminho de login atualizado para ' + achado));
+  } else {
+    alvo.appendChild(h('div', 'errbox', 'Nenhum candidato respondeu 2xx.'));
+  }
+}
+
+/* ==================================================================
+   SEÇÃO 10 — ABA SESSÃO: IDENTIDADE E CICLO DE VIDA
+   ================================================================== */
+
+async function chamarMe() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('GET', cfg.paths.me, { label: 'me' });
+  toast(r.status >= 200 && r.status < 300 ? 'Identidade OK' : 'Falha em /me', r.status >= 200 && r.status < 300 ? 'ok' : 'err');
+  return r;
+}
+
+async function rotacionarRefresh() {
+  lerCamposConfig();
+  if (!tokens.refresh) { toast('Sem refresh token', 'err'); return; }
+  const antigo = tokens.refresh;
+  const r = await request('POST', cfg.paths.refresh, { auth: false, body: { refreshToken: antigo }, label: 'rotacionar refresh' });
+  const ok = r.status >= 200 && r.status < 300;
+  if (ok) {
+    const ex = extrairTokens(r);
+    if (ex.access) tokens.access = ex.access;
+    if (ex.refresh) {
+      tokens.previousRefresh = antigo;
+      tokens.refresh = ex.refresh;
+    }
+    atualizarSessao();
+    toast('Rotação OK — refresh antigo foi trocado', 'ok');
+  } else {
+    toast(falhaMsg(r), 'err');
+  }
+  return r;
+}
+
+async function reenviarRefreshAntigo() {
+  lerCamposConfig();
+  if (!tokens.previousRefresh) { toast('Nenhum refresh anterior guardado — rotacione antes', 'err'); return; }
+  const r = await request('POST', cfg.paths.refresh, { auth: false, body: { refreshToken: tokens.previousRefresh }, label: 'refresh antigo' });
+  toast(r.status === 401 ? 'Refresh antigo rejeitado (401), como esperado' : 'Status ' + r.status, r.status === 401 ? 'ok' : 'err');
+  return r;
+}
+
+async function logout() {
+  lerCamposConfig();
+  const r = await request('POST', cfg.paths.logout, { auth: false, body: { refreshToken: tokens.refresh }, label: 'logout' });
+  toast('Logout enviado — status ' + r.status);
+  return r;
+}
+
+async function renovarAposLogout() {
+  lerCamposConfig();
+  const r = await request('POST', cfg.paths.refresh, { auth: false, body: { refreshToken: tokens.refresh }, label: 'renovar após logout' });
+  toast(r.status === 401 ? 'Renovação negada (401), como esperado' : 'Status ' + r.status, r.status === 401 ? 'ok' : 'err');
+  return r;
+}
+
+/* ==================================================================
+   SEÇÃO 11 — ABA LISTAS
+   ================================================================== */
+
+// Renderiza uma tabela simples a partir de um array de objetos
+function tabelaSimples(colunas, linhas, onClick) {
+  const t = document.createElement('table');
+  t.className = 'tb';
+  const thead = document.createElement('thead');
+  const trh = document.createElement('tr');
+  colunas.forEach(c => trh.appendChild(h('th', '', c.label)));
+  thead.appendChild(trh);
+  t.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  linhas.forEach(row => {
+    const tr = document.createElement('tr');
+    if (onClick) { tr.className = 'clk'; tr.tabIndex = 0; tr.addEventListener('click', () => onClick(row)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') onClick(row); }); }
+    colunas.forEach(c => {
+      const td = document.createElement('td');
+      const v = c.get(row);
+      if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '—' : String(v);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  t.appendChild(tbody);
+  return t;
+}
+
+// Extrai a lista de um corpo que pode ser array ou paginado
+function extrairArray(j) {
+  if (Array.isArray(j)) return j;
+  if (j && Array.isArray(j.content)) return j.content;
+  if (j && Array.isArray(j.items)) return j.items;
+  if (j && Array.isArray(j.data)) return j.data;
+  return [];
+}
+
+function renderListas(r) {
+  const alvo = document.getElementById('listsTable');
+  const arr = extrairArray(r.res);
+  document.getElementById('listCount').textContent = arr.length + ' listas';
+  if (!arr.length) { alvo.replaceChildren(h('div', 'help', 'Nenhuma lista retornada.')); return; }
+  alvo.replaceChildren(tabelaSimples(
+    [
+      { label: 'id', get: x => x.id },
+      { label: 'nome', get: x => x.name || x.nome },
+      { label: 'tipo', get: x => x.type || x.tipo },
+      { label: 'status', get: x => x.status }
+    ],
+    arr,
+    row => {
+      cfg.listId = String(row.id);
+      document.getElementById('lId').value = cfg.listId;
+      document.getElementById('iListId').value = cfg.listId;
+      salvarConfig();
+      toast('Lista ativa: ' + cfg.listId);
+    }
+  ));
+}
+
 async function criarLista() {
-  const body = {
-    name: $('inputNomeLista').value.trim() || 'Compra da semana',
-    type: $('selectTipoLista').value,
-    items: coletarItensIniciais()
-  };
-  const r = await api('POST', '/api/lists', body);
-  if (r.status === 0) { $('resCriarLista').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resCriarLista', r);
-  if (r.status === 201 && r.data && r.data.id) {
-    STATE.listId = r.data.id;
-    setTexto('valorListaAtiva', 'lista ativa: ' + STATE.listId);
-    $('destaqueListaAtiva').style.display = '';
-    renderVeredito('vCriarLista', 'ok', 'PASSOU · lista criada com HTTP 201');
-    preencherListaEmUso(STATE.listId);
-    if (window.skipUI) skipUI.toast('Lista criada e definida como ativa.', { type: 'success' });
-    atualizarPermissoes();
+  lerCamposConfig();
+  const body = { name: document.getElementById('lNome').value, type: document.getElementById('lTipo').value };
+  const r = await requestComRenovacao('POST', api('/lists'), { body, label: 'criar lista' });
+  if (r.status >= 200 && r.status < 300 && r.res && r.res.id) {
+    cfg.listId = String(r.res.id);
+    document.getElementById('iListId').value = cfg.listId;
+    document.getElementById('lId').value = cfg.listId;
+    salvarConfig();
+    toast('Lista criada, id ' + cfg.listId, 'ok');
   } else {
-    renderVeredito('vCriarLista', 'falha', 'FALHA · esperado 201, veio ' + r.status);
+    toast(falhaMsg(r), 'err');
   }
 }
 
-/** Lista listas com status opcional e mostra cartões paginados. */
-async function listarListas(status) {
-  const query = status ? '&status=' + encodeURIComponent(status) : '';
-  const r = await api('GET', '/api/lists?page=0&size=20' + query);
-  if (r.status === 0) { $('resListas').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resListas', r);
-  const conteudo = r.data && Array.isArray(r.data.content) ? r.data.content : [];
-  const cartoes = conteudo.map(function (l) {
-    const itens = Array.isArray(l.items) ? l.items : [];
-    const marcados = itens.filter(function (i) { return i.checked; }).length;
-    return '<div class="cartao-item">' +
-      '<div><strong>' + esc(l.name) + '</strong> <span class="pill p-cinza">' + esc(l.type) + '</span> <span class="pill p-ok">' + esc(l.status) + '</span></div>' +
-      '<div class="ajuda">' + itens.length + ' itens · ' + marcados + ' marcados</div>' +
-      '<div class="ajuda">id: ' + esc(l.id) + '</div>' +
-      '<button class="btn-x sec" type="button" data-usar-lista="' + esc(l.id) + '">usar este id</button></div>';
-  }).join('');
-  const resumo = r.data ? '<div class="kpi-grade">' +
-    '<div class="kpi"><div class="n">' + esc(r.data.totalElements) + '</div><div class="l">totalElements</div></div>' +
-    '<div class="kpi"><div class="n">' + esc(r.data.totalPages) + '</div><div class="l">totalPages</div></div></div>' : '';
-  setHtml('resultadoListas', resumo + cartoes);
-  document.querySelectorAll('[data-usar-lista]').forEach(function (b) {
-    b.addEventListener('click', function () { usarListaComId(b.getAttribute('data-usar-lista')); });
-  });
+async function listar(status) {
+  lerCamposConfig();
+  const q = status ? '?status=' + encodeURIComponent(status) : '';
+  const r = await requestComRenovacao('GET', api('/lists') + q, { label: 'listar ' + (status || 'todas') });
+  renderListas(r);
+  return r;
 }
 
-/** Busca uma lista pelo id informado. */
 async function buscarListaPorId() {
-  const id = $('inputBuscaId').value.trim();
-  if (!id) return;
-  const r = await api('GET', '/api/lists/' + encodeURIComponent(id));
-  if (r.status === 0) { $('resListas').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resListas', r);
-  setHtml('resultadoListas', '');
-  if (r.ok && r.data) usarListaComId(r.data.id);
+  lerCamposConfig();
+  const id = document.getElementById('lId').value.trim();
+  if (!id) { toast('Informe o id', 'err'); return; }
+  const r = await requestComRenovacao('GET', api('/lists/' + encodeURIComponent(id)), { label: 'buscar lista' });
+  renderListas({ res: r.res && r.res.id ? [r.res] : [] });
+  return r;
 }
 
-/** Define o listId ativo e sincroniza a aba Itens. */
-function usarListaComId(id) {
-  STATE.listId = id;
-  setTexto('valorListaAtiva', 'lista ativa: ' + id);
-  $('destaqueListaAtiva').style.display = '';
-  preencherListaEmUso(id);
-  if (window.skipUI) skipUI.toast('Lista ativa definida.', { type: 'success' });
-  atualizarPermissoes();
+async function renomearLista() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId), { body: { name: document.getElementById('lRename').value }, label: 'renomear' });
+  toast(r.status >= 200 && r.status < 300 ? 'Lista renomeada' : falhaMsg(r), r.status >= 200 && r.status < 300 ? 'ok' : 'err');
 }
 
-/** Preenche campos de lista nas abas que dependem do listId. */
-function preencherListaEmUso(id) {
-  if ($('inputListaItens')) $('inputListaItens').value = id;
-  if ($('inputListaCompra')) $('inputListaCompra').value = id;
-  if ($('inputBuscaId') && !$('inputBuscaId').value) $('inputBuscaId').value = id;
+async function alterarStatusLista() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId), { body: { status: document.getElementById('lStatus').value }, label: 'status lista' });
+  toast('PATCH status → ' + r.status, r.status >= 200 && r.status < 300 ? 'ok' : 'err');
 }
 
-/** Altera nome, status ou tipo da lista via PATCH. */
-async function patchLista(corpo, idVeredito, idRes) {
-  if (!STATE.listId) return;
-  const r = await api('PATCH', '/api/lists/' + STATE.listId, corpo);
-  if (r.status === 0) { $(idRes).textContent = mensagemStatusZero(); return; }
-  mostrarResultado(idRes, r);
-  renderVeredito(idVeredito, r.status === 200 ? 'ok' : 'falha', r.status === 200 ? 'PASSOU · HTTP 200' : 'FALHA · esperado 200, veio ' + r.status);
+async function alterarTipoLista() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId), { body: { type: document.getElementById('lTipo2').value }, label: 'tipo lista' });
+  toast('PATCH tipo → ' + r.status, r.status >= 200 && r.status < 300 ? 'ok' : 'err');
 }
 
-/** Exclui a lista ativa; sucesso esperado 204 e limpa o listId. */
-async function deletarLista() {
-  if (!STATE.listId) return;
-  const id = STATE.listId;
-  const r = await api('DELETE', '/api/lists/' + id);
-  if (r.status === 0) { $('resDeletarLista').textContent = mensagemStatusZero(); return; }
-  $('resDeletarLista').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms';
-  if (r.status === 204) {
-    STATE.listId = null;
-    STATE.listaCarregada = null;
-    setTexto('valorListaAtiva', '—');
-    $('destaqueListaAtiva').style.display = 'none';
-    renderVeredito('vDeletarLista', 'ok', 'PASSOU · lista excluída (204) e id ativo limpo');
-    renderTabelaItens(null);
-    if (window.skipUI) skipUI.toast('Lista excluída.', { type: 'success' });
-  } else {
-    renderVeredito('vDeletarLista', 'falha', 'FALHA · esperado 204, veio ' + r.status);
-  }
-  atualizarPermissoes();
+async function excluirLista() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('DELETE', api('/lists/' + cfg.listId), { label: 'excluir lista' });
+  toast(r.status === 204 ? 'Lista excluída (204)' : 'Status ' + r.status, r.status === 204 ? 'ok' : 'err');
 }
 
-/** Busca a lista do primeiro usuário com o token do segundo. */
-async function testarIsolamento() {
-  const token = $('textTokenSegundo').value.trim();
-  if (!STATE.listId || !token) {
-    renderVeredito('vIsolamento', 'aviso', 'Informe o token do segundo usuário e tenha uma lista ativa.');
-    return;
-  }
-  const r = await api('GET', '/api/lists/' + STATE.listId, null, { auth: false, headers: { Authorization: 'Bearer ' + token } });
-  if (r.status === 0) { $('resIsolamento').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resIsolamento', r);
-  if (r.status === 404) renderVeredito('vIsolamento', 'ok', 'isolamento OK · 404');
-  else if (r.status === 200) renderVeredito('vIsolamento', 'falha', 'FALHA DE SEGURANÇA · o segundo usuário leu a lista');
-  else if (r.status === 403) renderVeredito('vIsolamento', 'aviso', '403 confirma que a lista existe — o correto é 404');
-  else renderVeredito('vIsolamento', 'aviso', 'Resposta inesperada: ' + r.status);
+async function testeIsolamento() {
+  lerCamposConfig();
+  tokens.other = document.getElementById('tokOther').value.trim();
+  if (!tokens.other) { toast('Informe o access token do segundo usuário', 'err'); return; }
+  const r = await request('GET', api('/lists/' + cfg.listId), { tokenOverride: tokens.other, label: 'ownership' });
+  toast('Ownership: status ' + r.status + (r.status === 404 ? ' (esperado)' : ''), r.status === 404 ? 'ok' : 'err');
 }
 
-/** Chama rota inexistente com autenticação; esperado 404. */
-async function testarRotaInexistente() {
-  const r = await api('GET', '/api/naoexiste');
-  if (r.status === 0) { $('resNaoExiste').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resNaoExiste', r);
-  if (r.status === 404) renderVeredito('vNaoExiste', 'ok', 'PASSOU · 404 para rota sem handler');
-  else if (r.status === 401) renderVeredito('vNaoExiste', 'falha', '401 · o filtro não está autenticando corretamente');
-  else renderVeredito('vNaoExiste', 'aviso', 'Resposta: ' + r.status);
+async function testeRotaInexistente() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('GET', api('/naoexiste'), { label: 'rota inexistente' });
+  toast('Rota inexistente: status ' + r.status, r.status === 404 ? 'ok' : 'err');
 }
 
-/* ==========================================================
-   ABA 5 · ITENS
-   ========================================================== */
+/* ==================================================================
+   SEÇÃO 12 — ABA ITENS
+   ================================================================== */
 
-/** Recarrega a lista ativa e renderiza a tabela de itens. */
-async function recarregarItens() {
-  const id = $('inputListaItens').value.trim() || STATE.listId;
-  if (!id) return;
-  STATE.listId = id;
-  const r = await api('GET', '/api/lists/' + encodeURIComponent(id));
-  if (r.status === 0) { $('resumoItens').textContent = mensagemStatusZero(); return; }
-  if (r.ok && r.data) {
-    STATE.listaCarregada = r.data;
-    renderTabelaItens(r.data);
-    $('resumoItens').textContent = 'Lista "' + r.data.name + '" carregada · HTTP ' + r.status;
-  } else {
-    STATE.listaCarregada = null;
-    renderTabelaItens(null);
-    $('resumoItens').textContent = 'HTTP ' + r.status + ' · lista não encontrada';
-  }
-  atualizarPermissoes();
+function renderItens(r) {
+  const alvo = document.getElementById('itemsTable');
+  const arr = extrairArray(r.res);
+  document.getElementById('itemCount').textContent = arr.length + ' itens';
+  if (!arr.length) { alvo.replaceChildren(h('div', 'help', 'Nenhum item nesta lista.')); return; }
+  const btn = (txt, fn, cls) => { const b = h('button', 'small ' + (cls || ''), txt); b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+  alvo.replaceChildren(tabelaSimples(
+    [
+      { label: 'nome', get: x => x.name || x.nome },
+      { label: 'quantidade', get: x => x.quantity || x.quantidade },
+      { label: 'unidade', get: x => x.unit || x.unidade },
+      { label: 'categoria', get: x => x.category || x.categoria },
+      { label: 'preço', get: x => x.price || x.preco },
+      { label: 'marcado', get: x => {
+          const b = h('span', 'pill ' + (x.checked ? 'ok' : 'mute'), x.checked ? 'sim' : 'não'); return b; } },
+      { label: 'ações', get: x => {
+          const wrap = h('div', 'row');
+          const id = x.id;
+          wrap.appendChild(btn(x.checked ? 'Desmarcar' : 'Marcar', () => marcarItem(id, !x.checked)));
+          wrap.appendChild(btn('Qtd', () => alterarQtdItem(id)));
+          wrap.appendChild(btn('Renomear', () => renomearItem(id)));
+          wrap.appendChild(btn('Excluir', () => excluirItem(id), 'danger'));
+          return wrap;
+        } }
+    ],
+    arr
+  ));
 }
 
-/** Renderiza a tabela de itens com botões de ação por linha. */
-function renderTabelaItens(lista) {
-  const wrap = $('tabelaItensWrap');
-  if (!wrap) return;
-  if (!lista || !Array.isArray(lista.items) || lista.items.length === 0) {
-    wrap.innerHTML = '<p class="muted-txt">Nenhum item carregado.</p>';
-    return;
-  }
-  const linhas = lista.items.map(function (it) {
-    return '<tr>' +
-      '<td>' + esc(it.name) + '</td>' +
-      '<td class="norm">' + esc(it.normalizedName) + '</td>' +
-      '<td>' + esc(it.quantity) + '</td>' +
-      '<td>' + esc(it.unit) + '</td>' +
-      '<td>' + (it.price != null ? formatarMoeda(it.price) : '—') + '</td>' +
-      '<td>' + (it.checked ? 'sim' : 'não') + '</td>' +
-      '<td class="linha" style="margin:0;">' +
-        '<button class="btn-x sec" type="button" data-acao="marcar" data-item="' + esc(it.id) + '">marcar</button> ' +
-        '<button class="btn-x sec" type="button" data-acao="desmarcar" data-item="' + esc(it.id) + '">desmarcar</button> ' +
-        '<button class="btn-x sec" type="button" data-acao="qtd5" data-item="' + esc(it.id) + '">qtd 5</button> ' +
-        '<button class="btn-x perigo" type="button" data-acao="remover" data-item="' + esc(it.id) + '">remover</button>' +
-      '</td></tr>';
-  }).join('');
-  wrap.innerHTML = '<table class="tb"><thead><tr><th>nome</th><th>normalizedName</th><th>qtd</th><th>un</th><th>preço</th><th>checked</th><th>ações</th></tr></thead><tbody>' + linhas + '</tbody></table>';
-  wrap.querySelectorAll('[data-acao]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      executarAcaoItem(b.getAttribute('data-acao'), b.getAttribute('data-item'));
-    });
-  });
+async function recarregarLista() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('GET', api('/lists/' + cfg.listId), { label: 'recarregar lista' });
+  renderItens(r);
+  return r;
 }
 
-/** Executa uma ação sobre um item da lista ativa. */
-async function executarAcaoItem(acao, itemId) {
-  const listId = STATE.listId;
-  if (!listId) return;
-  let r;
-  if (acao === 'remover') {
-    r = await api('DELETE', '/api/lists/' + listId + '/items/' + itemId);
-  } else {
-    const corpo = acao === 'marcar' ? { checked: true }
-      : acao === 'desmarcar' ? { checked: false }
-      : { quantity: 5 };
-    r = await api('PATCH', '/api/lists/' + listId + '/items/' + itemId, corpo);
-  }
-  if (r.status === 0) { $('resAcaoItem').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resAcaoItem', r);
-  if (r.ok && r.data && r.data.items) {
-    STATE.listaCarregada = r.data;
-    renderTabelaItens(r.data);
-  } else if (r.ok && acao === 'remover') {
-    recarregarItens();
-  }
-}
-
-/** Adiciona item à lista ativa e guarda o id do último item. */
 async function adicionarItem() {
-  const listId = STATE.listId || $('inputListaItens').value.trim();
-  if (!listId) return;
-  const corpo = {
-    name: $('addNome').value.trim(),
-    quantity: Number($('addQtd').value) || 1,
-    unit: $('addUn').value.trim() || 'un',
-    category: $('addCat').value.trim() || 'Geral',
-    notes: $('addNotas').value.trim() || null
+  lerCamposConfig();
+  const body = {
+    name: document.getElementById('iNome').value,
+    quantity: Number(document.getElementById('iQtd').value),
+    unit: document.getElementById('iUn').value,
+    category: document.getElementById('iCat').value
   };
-  if ($('addPreco').value) corpo.price = Number($('addPreco').value);
-  const r = await api('POST', '/api/lists/' + listId + '/items', corpo);
-  if (r.status === 0) { $('resAddItem').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resAddItem', r);
-  if (r.ok && r.data) {
-    STATE.listaCarregada = r.data;
-    renderTabelaItens(r.data);
-    const ultimo = Array.isArray(r.data.items) && r.data.items.length ? r.data.items[r.data.items.length - 1] : null;
-    if (ultimo) STATE.lastItemId = ultimo.id;
-    if (window.skipUI) skipUI.toast('Item adicionado.', { type: 'success' });
-  }
+  const preco = document.getElementById('iPreco').value;
+  if (preco) body.price = Number(preco);
+  const obs = document.getElementById('iObs').value;
+  if (obs) body.note = obs;
+  const r = await requestComRenovacao('POST', api('/lists/' + cfg.listId + '/items'), { body, label: 'adicionar item' });
+  toast(r.status >= 200 && r.status < 300 ? 'Item adicionado' : falhaMsg(r), r.status >= 200 && r.status < 300 ? 'ok' : 'err');
+  await recarregarLista();
 }
 
-/** Adiciona "CAFÉ " e compara o normalizedName retornado. */
-async function testarNormalizacao() {
-  const listId = STATE.listId;
-  if (!listId) return;
-  const r = await api('POST', '/api/lists/' + listId + '/items', { name: 'CAFÉ ', quantity: 1, unit: 'un', category: 'Teste', notes: null });
-  if (r.status === 0) { $('resNorm').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resNorm', r);
-  const ultimo = r.data && Array.isArray(r.data.items) ? r.data.items[r.data.items.length - 1] : null;
-  if (!ultimo) { renderVeredito('vNorm', 'falha', 'FALHA · resposta sem item'); return; }
-  const nn = ultimo.normalizedName;
-  if (nn === 'cafe') renderVeredito('vNorm', 'ok', 'PASSOU · normalizedName = "cafe"');
-  else if (nn == null) renderVeredito('vNorm', 'falha', 'FALHA · normalizedName veio nulo');
-  else if (nn === 'CAFÉ ' || nn.indexOf('É') >= 0) renderVeredito('vNorm', 'falha', 'FALHA · acento ou caixa mantidos');
-  else renderVeredito('vNorm', 'falha', 'FALHA · normalizedName = "' + nn + '"');
-  STATE.listaCarregada = r.data;
-  renderTabelaItens(r.data);
+async function marcarItem(itemId, checked) {
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId + '/items/' + itemId), { body: { checked }, label: 'marcar item' });
+  toast('Item ' + (checked ? 'marcado' : 'desmarcado') + ' — ' + r.status);
+  await recarregarLista();
 }
 
-/** Operações diretas em item informado manualmente. */
-async function operacaoDireta(tipo) {
-  const lid = $('directListId').value.trim();
-  const iid = $('directItemId').value.trim();
-  if (!lid || !iid) return;
-  const base = '/api/lists/' + lid + '/items/' + iid;
-  let r;
-  if (tipo === 'nome') r = await api('PATCH', base, { name: 'Item renomeado' });
-  else if (tipo === 'qtd') r = await api('PATCH', base, { quantity: 5 });
-  else if (tipo === 'checked') r = await api('PATCH', base, { checked: true });
-  else r = await api('DELETE', base);
-  if (r.status === 0) { $('resDirecto').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resDirecto', r);
+async function alterarQtdItem(itemId) {
+  const v = prompt('Nova quantidade:');
+  if (v === null) return;
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId + '/items/' + itemId), { body: { quantity: Number(v) }, label: 'quantidade item' });
+  toast('Quantidade → status ' + r.status);
+  await recarregarLista();
 }
 
-/* ==========================================================
-   ABA 6 · COMPRA
-   ========================================================== */
-
-/** Gera uma nova chave de idempotência e exibe no campo. */
-function gerarChaveIdempotencia() {
-  STATE.idempotencyKey = gerarGuidV4();
-  $('inputIdemKey').value = STATE.idempotencyKey;
-  atualizarPermissoes();
+async function renomearItem(itemId) {
+  const v = prompt('Novo nome:');
+  if (!v) return;
+  const r = await requestComRenovacao('PATCH', api('/lists/' + cfg.listId + '/items/' + itemId), { body: { name: v }, label: 'renomear item' });
+  toast('Renomear → status ' + r.status);
+  await recarregarLista();
 }
 
-/** Renderiza o cartão com o resultado da compra. */
-function renderCompra(d) {
-  const html = '<div class="hero" style="margin-top:10px;">' +
-    '<div class="rotulo">compra concluída</div>' +
-    '<div class="valor">' + formatarMoeda(d.totalSpent) + '</div>' +
-    '<div class="ajuda">total gasto nesta finalização</div>' +
-    '<div class="kpi-grade">' +
-      '<div class="kpi"><div class="n">' + esc(d.itemsToPantry) + '</div><div class="l">itens para despensa</div></div>' +
-      '<div class="kpi"><div class="n">' + esc(d.itemsRemaining) + '</div><div class="l">itens restantes</div></div>' +
-    '</div>' +
-    '<div class="ajuda">completedAt: ' + esc(formatarData(d.completedAt)) + '</div>' +
-    '<div class="ajuda">purchaseId: ' + esc(d.purchaseId) + '</div>' +
-    '<div class="ajuda">nextListId: ' + esc(d.nextListId) + '</div></div>';
-  setHtml('cartaoCompra', html);
+async function excluirItem(itemId) {
+  const r = await requestComRenovacao('DELETE', api('/lists/' + cfg.listId + '/items/' + itemId), { label: 'excluir item' });
+  toast('Excluir item → status ' + r.status);
+  await recarregarLista();
 }
 
-/** Finaliza a lista ativa com a Idempotency-Key atual. */
-async function finalizarCompra() {
-  const listId = $('inputListaCompra').value.trim() || STATE.listId;
-  if (!listId) return;
-  const key = $('inputIdemKey').value.trim() || STATE.idempotencyKey;
-  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': key } });
-  if (r.status === 0) { $('resFinalizar').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resFinalizar', r);
-  if (r.ok && r.data) {
-    STATE.ultimaCompra = r.data;
-    STATE.ultimaCompraChave = key;
-    renderCompra(r.data);
-    if (window.skipUI) skipUI.toast('Compra finalizada.', { type: 'success' });
-  }
-  atualizarPermissoes();
-}
-
-/** Repete a finalização com a mesma chave e compara com a anterior. */
-async function repetirMesmaChave() {
-  if (!STATE.ultimaCompra) return;
-  const listId = $('inputListaCompra').value.trim() || STATE.listId;
-  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': STATE.ultimaCompraChave } });
-  if (r.status === 0) { renderVeredito('vMesma', 'falha', mensagemStatusZero()); return; }
-  if (r.ok && r.data) {
-    const iguais = r.data.itemsToPantry === STATE.ultimaCompra.itemsToPantry && r.data.totalSpent === STATE.ultimaCompra.totalSpent;
-    renderVeredito('vMesma', iguais ? 'ok' : 'falha', iguais ? 'PASSOU · resposta idêntica à anterior' : 'FALHA · resposta diferente da primeira');
-  } else {
-    renderVeredito('vMesma', 'aviso', 'HTTP ' + r.status + ' · ' + (r.texto || ''));
-  }
-}
-
-/** Finaliza com chave diferente; esperado 409. */
-async function finalizarChaveDiferente() {
-  const listId = $('inputListaCompra').value.trim() || STATE.listId;
-  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': gerarGuidV4() } });
-  if (r.status === 0) { renderVeredito('vDiferente', 'falha', mensagemStatusZero()); return; }
-  if (r.status === 409) renderVeredito('vDiferente', 'ok', 'PASSOU · 409 para chave diferente');
-  else renderVeredito('vDiferente', 'aviso', 'Resposta ' + r.status + ' (esperado 409)');
-}
-
-/** Finaliza lista sem itens marcados; esperado 400. */
-async function finalizarSemMarcados() {
-  const listId = STATE.listId;
-  if (!listId) return;
-  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': gerarGuidV4() } });
-  if (r.status === 0) { $('resVazia').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resVazia', r);
-  if (r.status === 400) renderVeredito('vVazia', 'ok', 'Regra de negócio: ' + (r.data && r.data.message ? r.data.message : 'nenhum item marcado'));
-}
-
-/* ==========================================================
-   ABA 7 · DESPENSA
-   ========================================================== */
-
-/** Renderiza pill de status com a cor correspondente. */
-function pillStatus(status) {
-  const mapa = { OK: 'p-ok', LOW: 'p-low', CRITICAL: 'p-crit' };
-  return '<span class="pill ' + (mapa[status] || 'p-cinza') + '">' + esc(status) + '</span>';
-}
-
-/** Lista a despensa com os filtros selecionados. */
-async function listarDespensa() {
-  const status = $('filtroStatusPantry').value;
-  const loc = $('filtroLocPantry').value;
-  let path = '/api/pantry?page=0&size=20';
-  if (status) path += '&status=' + status;
-  if (loc) path += '&location=' + loc;
-  const r = await api('GET', path);
-  if (r.status === 0) { $('resPantry').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resPantry', r);
-  const conteudo = r.data && Array.isArray(r.data.content) ? r.data.content : (Array.isArray(r.data) ? r.data : []);
-  if (!conteudo.length) { setHtml('tabelaPantryWrap', '<p class="muted-txt">Nenhum item na despensa para este filtro.</p>'); return; }
-  const linhas = conteudo.map(function (p) {
-    return '<tr><td>' + esc(p.name) + '</td><td class="norm">' + esc(p.normalizedName) + '</td>' +
-      '<td>' + esc(p.quantity) + '</td><td>' + esc(p.unit) + '</td><td>' + esc(p.category) + '</td>' +
-      '<td>' + esc(p.location) + '</td><td>' + esc(p.minQuantity) + '</td><td>' + pillStatus(p.status) + '</td>' +
-      '<td>' + esc(p.purchaseCount) + '</td><td>' + esc(formatarData(p.lastPurchasedAt)) + '</td>' +
-      '<td><button class="btn-x sec" type="button" data-selecionar-pantry="' + esc(p.id) + '">selecionar</button></td></tr>';
-  }).join('');
-  setHtml('tabelaPantryWrap', '<table class="tb"><thead><tr><th>nome</th><th>normalizedName</th><th>qtd</th><th>un</th><th>categoria</th><th>location</th><th>min</th><th>status</th><th>compras</th><th>última compra</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table>');
-  document.querySelectorAll('[data-selecionar-pantry]').forEach(function (b) {
-    b.addEventListener('click', function () { selecionarPantry(b.getAttribute('data-selecionar-pantry')); });
+async function testeNormalizacao() {
+  lerCamposConfig();
+  const alvo = document.getElementById('normResult');
+  const nome = document.getElementById('iNorm').value;
+  const r = await requestComRenovacao('POST', api('/lists/' + cfg.listId + '/items'), {
+    body: { name: nome, quantity: 1, unit: 'un', category: 'Mercearia' }, label: 'normalização'
   });
+  const norm = r.res && (r.res.normalizedName || r.res.nomeNormalizado);
+  const ok = norm === 'cafe';
+  alvo.replaceChildren(h('div', ok ? 'okbox' : 'errbox',
+    (ok ? '✓' : '✗') + ` nomeNormalizado = "${norm || '—'}" (esperado "cafe")`));
+  await recarregarLista();
 }
 
-/** Define o pantryId ativo e preenche o campo de busca. */
-function selecionarPantry(id) {
-  STATE.lastPantryId = id;
-  $('inputPantryId').value = id;
-  setDica('dicaPantryId', '');
-  if (window.skipUI) skipUI.toast('Item selecionado.', { type: 'success' });
-  atualizarPermissoes();
+/* ==================================================================
+   SEÇÃO 13 — ABA COMPRA
+   ================================================================== */
+
+let chaveAtual = uuidv4();
+
+function chaveNova() {
+  chaveAtual = uuidv4();
+  document.getElementById('idemKey').value = chaveAtual;
 }
 
-/** Consulta o resumo da despensa e exibe os totais. */
-async function resumoDespensa() {
-  const r = await api('GET', '/api/pantry/summary');
-  if (r.status === 0) { $('resPantry').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resPantry', r);
-  if (!r.ok || !r.data) return;
-  const mapaHtml = function (m) {
-    return Object.keys(m || {}).map(function (k) {
-      return '<div class="kpi"><div class="n">' + esc(m[k]) + '</div><div class="l">' + esc(k) + '</div></div>';
-    }).join('');
+async function finalizar(chave, label, corpo) {
+  lerCamposConfig();
+  const r = await requestComRenovacao('POST', api('/lists/' + cfg.listId + '/complete'), {
+    headers: { 'Idempotency-Key': chave },
+    body: corpo,
+    label
+  });
+  const alvo = document.getElementById('completeResult');
+  painelResultado(alvo, r);
+  return r;
+}
+
+/* ==================================================================
+   SEÇÃO 14 — ABA DESPENSA
+   ================================================================== */
+
+function montarQueryPantry() {
+  const campos = {
+    q: document.getElementById('pq').value.trim(),
+    status: document.getElementById('pStatus').value.trim(),
+    location: document.getElementById('pLoc').value.trim(),
+    page: document.getElementById('pPage').value.trim(),
+    size: document.getElementById('pSize').value.trim()
   };
-  setHtml('resumoPantryCartoes',
-    '<div class="hero" style="margin-top:10px;"><div class="rotulo">itens na despensa</div><div class="valor">' + esc(r.data.total) + '</div><div class="ajuda">total de itens cadastrados</div></div>' +
-    '<div class="kpi-grade">' + mapaHtml(r.data.porStatus) + '</div>' +
-    '<div class="kpi-grade">' + mapaHtml(r.data.porLocation) + '</div>' +
-    '<div class="kpi-grade">' + mapaHtml(r.data.porCategory) + '</div>');
+  const partes = Object.keys(campos).filter(k => campos[k] !== '')
+    .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(campos[k]));
+  return partes.length ? '?' + partes.join('&') : '';
 }
 
-/** Cria item na despensa; esperado 201. */
+function renderPantry(r) {
+  const alvo = document.getElementById('pantryTable');
+  const arr = extrairArray(r.res);
+  document.getElementById('pantryCount').textContent = arr.length + ' itens';
+  if (!arr.length) { alvo.replaceChildren(h('div', 'help', 'Nenhum item encontrado.')); return; }
+  alvo.replaceChildren(tabelaSimples(
+    [
+      { label: 'nome', get: x => x.name || x.nome },
+      { label: 'categoria', get: x => x.category || x.categoria },
+      { label: 'location', get: x => x.location },
+      { label: 'quantidade', get: x => x.quantity || x.quantidade },
+      { label: 'minQuantity', get: x => x.minQuantity },
+      { label: 'status', get: x => x.status },
+      { label: 'id', get: x => x.id }
+    ],
+    arr,
+    row => {
+      cfg.pantryId = String(row.id);
+      document.getElementById('pantryId').value = cfg.pantryId;
+      salvarConfig();
+      toast('pantryId preenchido: ' + cfg.pantryId);
+    }
+  ));
+}
+
+async function consultarPantry() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('GET', api('/pantry') + montarQueryPantry(), { label: 'despensa' });
+  renderPantry(r);
+  return r;
+}
+
 async function criarPantry() {
-  const corpo = {
-    name: $('pNome').value.trim(),
-    quantity: Number($('pQtd').value) || 0,
-    unit: $('pUn').value.trim() || 'un',
-    category: $('pCat').value.trim() || 'Geral',
-    location: $('pLoc').value,
-    minQuantity: Number($('pMin').value) || 0
+  lerCamposConfig();
+  const body = {
+    name: document.getElementById('dNome').value,
+    quantity: Number(document.getElementById('dQtd').value),
+    unit: document.getElementById('dUn').value,
+    category: document.getElementById('dCat').value,
+    location: document.getElementById('dLoc').value,
+    minQuantity: Number(document.getElementById('dMin').value)
   };
-  const r = await api('POST', '/api/pantry', corpo);
-  if (r.status === 0) { $('resCriarPantry').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resCriarPantry', r);
-  if (r.status === 201 && r.data && r.data.id) selecionarPantry(r.data.id);
+  const r = await requestComRenovacao('POST', api('/pantry'), { body, label: 'criar pantry' });
+  toast(r.status === 201 ? 'Item criado (201)' : 'Status ' + r.status, r.status === 201 ? 'ok' : 'err');
+  return r;
 }
 
-/** Busca item da despensa por id; 200 ou 404. */
-async function buscarPantryPorId() {
-  const id = $('inputPantryId').value.trim();
-  if (!id) return;
-  const r = await api('GET', '/api/pantry/' + encodeURIComponent(id));
-  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resPantryAcao', r);
-  if (r.status === 200) selecionarPantry(id);
+function pantryIdAtual() {
+  return document.getElementById('pantryId').value.trim();
 }
 
-/** PATCH nos campos preenchidos; vazios não são enviados. */
-async function editarPantry() {
-  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
-  if (!id) return;
-  const corpo = {};
-  if ($('pEditNome').value.trim()) corpo.name = $('pEditNome').value.trim();
-  if ($('pEditQtd').value !== '') corpo.quantity = Number($('pEditQtd').value);
-  if ($('pEditUn').value.trim()) corpo.unit = $('pEditUn').value.trim();
-  if ($('pEditCat').value.trim()) corpo.category = $('pEditCat').value.trim();
-  if ($('pEditLoc').value) corpo.location = $('pEditLoc').value;
-  if ($('pEditMin').value !== '') corpo.minQuantity = Number($('pEditMin').value);
-  const r = await api('PATCH', '/api/pantry/' + id, corpo);
-  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resPantryAcao', r);
+async function pantryItem(metodo, sufixo, corpo, label) {
+  lerCamposConfig();
+  const id = pantryIdAtual();
+  if (!id) { toast('Informe o pantryId', 'err'); return null; }
+  const r = await requestComRenovacao(metodo, api('/pantry/' + id + sufixo), { body: corpo, label });
+  painelResultado(document.getElementById('quickResult'), r);
+  return r;
 }
 
-/** Ajusta somente a quantidade. */
-async function ajustarQuantidade() {
-  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
-  if (!id) return;
-  const r = await api('PATCH', '/api/pantry/' + id + '/quantity', { quantity: Number($('pAjusteQtd').value) });
-  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resPantryAcao', r);
-}
-
-/** Exclui o item da despensa; esperado 204. */
-async function excluirPantry() {
-  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
-  if (!id) return;
-  const r = await api('DELETE', '/api/pantry/' + id);
-  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
-  $('resPantryAcao').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms';
-  if (r.status === 204) {
-    STATE.lastPantryId = null;
-    $('inputPantryId').value = '';
-    if (window.skipUI) skipUI.toast('Item excluído da despensa.', { type: 'success' });
-  }
-  atualizarPermissoes();
-}
-
-/** Repõe o item na lista ativa e explica itemAdded. */
-async function reporItem() {
-  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
-  if (!id) return;
-  const r = await api('POST', '/api/pantry/' + id + '/repurchase');
-  if (r.status === 0) { renderVeredito('vRepor', 'falha', mensagemStatusZero()); return; }
-  if (r.ok && r.data) {
-    const txt = 'lista: ' + r.data.listId + '\nitem: ' + r.data.itemName +
-      '\nlista criada: ' + r.data.listCreated + '\nitem adicionado: ' + r.data.itemAdded;
-    $('resPantryAcao').textContent = 'HTTP ' + r.status + ' · reposição\n' + txt;
-    STATE.listId = r.data.listId;
-    preencherListaEmUso(r.data.listId);
-    renderVeredito('vRepor', 'cinza', r.data.itemAdded
-      ? 'itemAdded true: o item entrou na lista ativa.'
-      : 'itemAdded false: o item já estava na lista ativa.');
-    atualizarPermissoes();
-  } else {
-    renderVeredito('vRepor', 'falha', 'FALHA · HTTP ' + r.status);
-  }
-}
-
-/** Teste de status: qty 2 min 4 -> CRITICAL; 5 -> LOW; 7 -> OK. */
 async function testeStatus() {
-  setHtml('vTesteStatus', '');
-  const criar = await api('POST', '/api/pantry', { name: 'Teste de status', quantity: 2, unit: 'un', category: 'Teste', location: 'PANTRY', minQuantity: 4 });
-  if (criar.status === 0) { $('resTesteStatus').textContent = mensagemStatusZero(); return; }
-  if (criar.status !== 201 || !criar.data) { renderVeredito('vTesteStatus', 'falha', 'FALHA · criar item, HTTP ' + criar.status); return; }
-  const id = criar.data.id;
+  lerCamposConfig();
+  const alvo = document.getElementById('statusTestResult');
+  alvo.replaceChildren(h('div', 'help', 'Executando…'));
+  const criar = await requestComRenovacao('POST', api('/pantry'), {
+    body: { name: 'Teste de status', quantity: 2, unit: 'un', category: 'Teste', location: 'PANTRY', minQuantity: 4 },
+    label: 'teste status: criar'
+  });
+  const id = criar.res && criar.res.id;
+  const linhas = [];
+  if (!id) { alvo.replaceChildren(h('div', 'errbox', falhaMsg(criar))); return; }
   const passos = [
-    { qtd: null, esperado: 'CRITICAL' },
+    { qtd: 2, esperado: 'CRITICAL' },
     { qtd: 5, esperado: 'LOW' },
     { qtd: 7, esperado: 'OK' }
   ];
-  let linhas = '';
-  for (let i = 0; i < passos.length; i++) {
-    const p = passos[i];
-    let obtido;
-    if (p.qtd == null) {
-      obtido = criar.data.status;
-    } else {
-      const rq = await api('PATCH', '/api/pantry/' + id + '/quantity', { quantity: p.qtd });
-      if (rq.status === 0) { $('resTesteStatus').textContent = mensagemStatusZero(); return; }
-      obtido = rq.data ? rq.data.status : 'sem status';
-    }
-    const passou = obtido === p.esperado;
-    linhas += '<div class="veredito ' + (passou ? 'v-ok' : 'v-falha') + '">' +
-      (p.qtd == null ? 'quantidade 2' : 'quantidade ' + p.qtd) +
-      ' · esperado ' + p.esperado + ' · obtido ' + esc(obtido) + ' → ' + (passou ? 'PASSOU' : 'FALHA') + '</div>';
-  }
-  setHtml('vTesteStatus', linhas);
-  $('resTesteStatus').textContent = 'item de teste criado com id ' + id;
-  await api('DELETE', '/api/pantry/' + id);
-}
-
-/* ==========================================================
-   ABA 8 · HISTÓRICO
-   ========================================================== */
-
-/** Renderiza a lista de compras do histórico. */
-function renderHistorico(data) {
-  const itens = data && Array.isArray(data.items) ? data.items : [];
-  const linhas = itens.map(function (h) {
-    return '<div class="cartao-item"><strong>' + esc(h.listName) + '</strong>' +
-      '<div class="ajuda">concluída em ' + esc(formatarData(h.completedAt)) + '</div>' +
-      '<div><span class="pill p-cinza">' + esc(h.itemCount) + ' itens</span> <span class="pill p-ok">' + formatarMoeda(h.total) + '</span></div></div>';
-  }).join('');
-  const rodape = '<div class="kpi-grade">' +
-    '<div class="kpi"><div class="n">' + esc(itens.length) + '</div><div class="l">itens nesta página</div></div>' +
-    '<div class="kpi"><div class="n">' + (data && data.hasMore ? 'sim' : 'não') + '</div><div class="l">hasMore</div></div>' +
-    '<div class="kpi"><div class="n">' + esc(data && data.nextCursor ? 'presente' : 'nenhum') + '</div><div class="l">nextCursor</div></div></div>';
-  setHtml('listaHistorico', linhas + rodape);
-}
-
-/** Consulta o histórico com size informado. */
-async function consultarHistorico(size, usarCursor) {
-  let path = '/api/history?size=' + size;
-  if (usarCursor && STATE.historyCursor) path += '&cursor=' + encodeURIComponent(STATE.historyCursor);
-  const r = await api('GET', path);
-  if (r.status === 0) { $('resHistorico').textContent = mensagemStatusZero(); return; }
-  mostrarResultado('resHistorico', r);
-  if (r.ok && r.data) {
-    STATE.historyCursor = r.data.nextCursor || null;
-    renderHistorico(r.data);
-  }
-  atualizarPermissoes();
-}
-
-/** Consulta gasto mensal e destaca meses zerados. */
-async function consultarMensal() {
-  const r = await api('GET', '/api/history/monthly-spend');
-  if (r.status === 0) { $('resTotalPeriodo').textContent = mensagemStatusZero(); return; }
-  if (!r.ok || !Array.isArray(r.data)) { setHtml('listaMensal', ''); $('resTotalPeriodo').textContent = 'HTTP ' + r.status; return; }
-  STATE.ultimoMensal = r.data;
-  const linhas = r.data.map(function (m) {
-    const zero = Number(m.total) === 0;
-    return '<div class="cartao-item" style="' + (zero ? 'background:#fbf0d9;border-color:#D98E04;' : '') + '">' +
-      '<strong>' + esc(m.month) + '</strong> · ' + formatarMoeda(m.total) + ' · ' + esc(m.purchases) + ' compras' +
-      (zero ? '<div class="ajuda" style="color:#7a5200;">total zero: o backend preenche a lacuna de propósito</div>' : '') + '</div>';
-  }).join('');
-  setHtml('listaMensal', linhas);
-  $('resTotalPeriodo').textContent = 'HTTP ' + r.status + ' · ' + r.data.length + ' meses';
-}
-
-/** Soma os totais devolvidos para conferência manual no Atlas. */
-function calcularTotalPeriodo() {
-  const dados = STATE.ultimoMensal || [];
-  const soma = dados.reduce(function (acc, m) { return acc + Number(m.total || 0); }, 0);
-  const compras = dados.reduce(function (acc, m) { return acc + Number(m.purchases || 0); }, 0);
-  $('resTotalPeriodo').textContent = 'soma dos totais: ' + formatarMoeda(soma) + ' · compras: ' + compras + ' · meses: ' + dados.length;
-  if (window.skipUI) skipUI.toast('Total calculado para conferência.', { type: 'success' });
-}
-
-/* ==========================================================
-   ABA 9 · LOG
-   ========================================================== */
-
-/** Retorna a classe CSS de cor para o status. */
-function classeStatus(status) {
-  if (status === 0) return 'st-0';
-  if (status >= 500) return 'st-5';
-  if (status >= 400) return 'st-4';
-  if (status >= 300) return 'st-3';
-  return 'st-2';
-}
-
-/** Renderiza o log cronológico com linhas expansíveis. */
-function renderLog() {
-  const wrap = $('listaLog');
-  if (!wrap) return;
-  if (!STATE.log.length) { wrap.innerHTML = '<p class="muted-txt">Nenhuma chamada ainda.</p>'; return; }
-  wrap.innerHTML = STATE.log.map(function (e, i) {
-    const corpo = typeof e.corpo === 'string' ? e.corpo : JSON.stringify(e.corpo, null, 2);
-    return '<div class="log-linha" data-log-idx="' + i + '">' +
-      '<div class="cab-log"><span>' + esc(e.hora) + '</span><strong>' + esc(e.metodo) + '</strong><span>' + esc(e.caminho) + '</span>' +
-      '<span class="' + classeStatus(e.status) + '">' + esc(e.status) + '</span><span class="muted-txt">' + esc(e.tempoMs) + ' ms</span></div>' +
-      '<div class="log-corpo" id="logCorpo' + i + '"><pre>' + esc(corpo || '(sem corpo)') + '</pre>' +
-      '<button class="btn-x sec" type="button" data-copiar-json="' + i + '">Copiar JSON</button></div></div>';
-  }).join('');
-  wrap.querySelectorAll('[data-log-idx]').forEach(function (linha) {
-    linha.addEventListener('click', function (ev) {
-      if (ev.target.hasAttribute('data-copiar-json')) return;
-      const corpoEl = $('logCorpo' + linha.getAttribute('data-log-idx'));
-      if (corpoEl) corpoEl.classList.toggle('aberto');
+  for (const p of passos) {
+    const r = await requestComRenovacao('PATCH', api('/pantry/' + id + '/quantity'), {
+      body: { quantity: p.qtd }, label: 'teste status: qtd ' + p.qtd
     });
-  });
-  wrap.querySelectorAll('[data-copiar-json]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      const e = STATE.log[Number(b.getAttribute('data-copiar-json'))];
-      copiarTexto(typeof e.corpo === 'string' ? e.corpo : JSON.stringify(e.corpo, null, 2), 'JSON copiado.');
-    });
-  });
+    const st = r.res && r.res.status;
+    const ok = st === p.esperado;
+    linhas.push(h('div', ok ? 'okbox' : 'errbox',
+      `${ok ? '✓' : '✗'} quantidade ${p.qtd}: esperado ${p.esperado}, retornado ${st || r.status}`));
+  }
+  alvo.replaceChildren(...linhas);
 }
 
-/** Limpa o log da sessão. */
-function limparLog() {
-  STATE.log = [];
-  renderLog();
-  setTexto('resumoUltima', 'Nenhuma chamada ainda.');
-  if (window.skipUI) skipUI.toast('Log limpo.');
+/* ==================================================================
+   SEÇÃO 15 — ABA HISTÓRICO
+   ================================================================== */
+
+let proximoCursor = null;
+
+function renderHistorico(r) {
+  const alvo = document.getElementById('historyResult');
+  const arr = extrairArray(r.res);
+  proximoCursor = r.res && r.res.nextCursor ? r.res.nextCursor : null;
+  document.getElementById('cursorPill').textContent = proximoCursor ? 'cursor: ' + proximoCursor : 'sem cursor';
+  if (!arr.length) { alvo.replaceChildren(h('div', 'help', 'Sem registros.')); return; }
+  alvo.replaceChildren(tabelaSimples(
+    [
+      { label: 'id', get: x => x.id },
+      { label: 'data', get: x => x.completedAt || x.data },
+      { label: 'itens', get: x => x.itemsCount != null ? x.itemsCount : (x.items ? x.items.length : '—') },
+      { label: 'total', get: x => x.total != null ? window.skipShell.fmt.brl(Number(x.total)) : '—' }
+    ],
+    arr
+  ));
 }
 
-/* ==========================================================
-   SAIR / ENCERRAR SESSÃO LOCAL
-   ========================================================== */
-
-/** Limpa tokens e estado de sessão em memória. */
-function sair() {
-  STATE.accessToken = null;
-  STATE.refreshToken = null;
-  STATE.refreshAnterior = null;
-  STATE.userEmail = null;
-  STATE.userSub = null;
-  STATE.userType = null;
-  STATE.userExp = null;
-  STATE.listId = null;
-  STATE.listaCarregada = null;
-  STATE.lastPantryId = null;
-  STATE.historyCursor = null;
-  STATE.ultimaCompra = null;
-  STATE.ultimoLogoutEfetuado = false;
-  $('textIdToken').value = '';
-  atualizarContador();
-  setTexto('resPayload', 'Nenhum token decodificado.');
-  setTexto('resLogin', 'Aguardando login.');
-  setTexto('valorListaAtiva', '—');
-  $('destaqueListaAtiva').style.display = 'none';
-  renderTabelaItens(null);
-  atualizarSelo();
-  atualizarCamposSessao();
-  atualizarPermissoes();
-  if (window.skipUI) skipUI.toast('Sessão local encerrada.');
+async function buscarHistorico(comCursor, size) {
+  lerCamposConfig();
+  const params = [];
+  params.push('size=' + encodeURIComponent(size));
+  if (comCursor && proximoCursor) params.push('cursor=' + encodeURIComponent(proximoCursor));
+  const r = await requestComRenovacao('GET', api('/history') + '?' + params.join('&'), { label: 'histórico' });
+  renderHistorico(r);
+  return r;
 }
 
-/* ==========================================================
-   PERSISTÊNCIA DE CONFIGURAÇÃO (baseUrl e googleClientId)
-   ========================================================== */
-
-/** Carrega baseUrl e googleClientId do localStorage. */
-function carregarConfig() {
-  try {
-    const b = localStorage.getItem(LS_BASE);
-    const g = localStorage.getItem(LS_GOOGLE);
-    if (b) STATE.baseUrl = b;
-    if (g) STATE.googleClientId = g;
-  } catch (e) { /* localStorage indisponível: usa padrões */ }
-  $('inputBaseUrl').value = STATE.baseUrl;
-  $('inputGoogleClientId').value = STATE.googleClientId;
+async function gastoMensal() {
+  lerCamposConfig();
+  const r = await requestComRenovacao('GET', api('/history/monthly-spend'), { label: 'gasto mensal' });
+  const arr = extrairArray(r.res);
+  const total = arr.reduce((s, m) => s + Number(m.total || m.amount || m.valor || 0), 0);
+  document.getElementById('monthlyTotal').textContent = window.skipShell.fmt.brl(total);
+  if (arr.length) {
+    document.getElementById('monthlyTable').replaceChildren(tabelaSimples(
+      [
+        { label: 'mês', get: x => x.month || x.mes },
+        { label: 'total', get: x => window.skipShell.fmt.brl(Number(x.total || x.amount || x.valor || 0)) }
+      ],
+      arr
+    ));
+  } else {
+    document.getElementById('monthlyTable').replaceChildren(h('div', 'help', 'Nenhum mês retornado.'));
+  }
+  return r;
 }
 
-/** Salva baseUrl e googleClientId no localStorage. */
-function salvarConfig() {
-  try {
-    localStorage.setItem(LS_BASE, STATE.baseUrl);
-    localStorage.setItem(LS_GOOGLE, STATE.googleClientId);
-  } catch (e) { /* ignora */ }
-}
+/* ==================================================================
+   SEÇÃO 16 — LIGAÇÃO DOS CONTROLES (EVENTOS)
+   ================================================================== */
 
-/* ==========================================================
-   LIGAÇÃO DOS EVENTOS (addEventListener)
-   ========================================================== */
-
-/** Liga todos os controles da página usando addEventListener. */
 function ligarEventos() {
-  document.querySelectorAll('.aba').forEach(function (b) {
-    b.addEventListener('click', function () { mostrarAba(b.getAttribute('data-aba')); });
+  // Abas
+  document.querySelectorAll('[role="tab"]').forEach(b => b.addEventListener('click', () => selecionarAba(b.dataset.tab)));
+
+  // Cabeçalho
+  document.getElementById('btnSair').addEventListener('click', sair);
+  ['inBase', 'inClientId'].forEach(id => document.getElementById(id).addEventListener('change', () => { lerCamposConfig(); }));
+
+  // Conexão
+  ['pLogin', 'pRefresh', 'pLogout', 'pMe', 'pPrefix'].forEach(id => document.getElementById(id).addEventListener('change', lerCamposConfig));
+  document.getElementById('btnHealth').addEventListener('click', () => { lerCamposConfig(); testarHealth(); });
+  document.getElementById('btnInfo').addEventListener('click', async () => {
+    lerCamposConfig();
+    const r = await request('GET', '/actuator/info', { auth: false, label: 'info' });
+    document.getElementById('healthBody').textContent = jsonPretty(r.res, r.raw);
+    document.getElementById('healthStatus').textContent = 'info: ' + r.status;
+    document.getElementById('healthStatus').className = 'pill ' + (r.status >= 200 && r.status < 300 ? 'ok' : 'err');
   });
-  $('inputBaseUrl').addEventListener('change', function () {
-    STATE.baseUrl = $('inputBaseUrl').value.trim() || 'http://localhost:8080';
-    salvarConfig();
-    renderDiagnostico();
+  document.getElementById('btnTestAll').addEventListener('click', testarTudo);
+
+  // Login
+  document.getElementById('btnLoadGsi').addEventListener('click', carregarScriptGoogle);
+  document.getElementById('btnRenderGsi').addEventListener('click', renderizarBotaoGoogle);
+  document.getElementById('btnCopyId').addEventListener('click', () => copiar(document.getElementById('idTokenBox').textContent));
+  document.getElementById('btnExchange').addEventListener('click', () => trocarIdToken(document.getElementById('idTokenBox').textContent, false));
+  document.getElementById('btnDetect').addEventListener('click', detectarCaminhoLogin);
+  document.getElementById('btnManual').addEventListener('click', () => {
+    const v = document.getElementById('manualId').value.trim();
+    if (!v) { toast('Cole um idToken', 'err'); return; }
+    preencherIdToken(v);
+    trocarIdToken(v, false);
   });
-  $('inputGoogleClientId').addEventListener('change', function () {
-    STATE.googleClientId = $('inputGoogleClientId').value.trim();
-    salvarConfig();
-    renderizarBotaoGoogle();
+
+  // Sessão
+  document.getElementById('btnCopyAccess').addEventListener('click', () => copiar(tokens.access));
+  document.getElementById('btnCopyRefresh').addEventListener('click', () => copiar(tokens.refresh));
+  document.getElementById('btnUseAccess').addEventListener('click', () => {
+    const p = document.getElementById('useAccessState');
+    p.textContent = tokens.access ? 'ativo' : 'sem access';
+    p.className = 'pill ' + (tokens.access ? 'ok' : 'err');
+    toast(tokens.access ? 'Access ativo em todas as chamadas' : 'Nenhum access', tokens.access ? 'ok' : 'err');
   });
-  $('btnConectarGoogle').addEventListener('click', carregarGoogleClick);
-  $('btnCarregarGoogle').addEventListener('click', carregarGoogleClick);
-  $('btnSair').addEventListener('click', sair);
-  $('btnHealth').addEventListener('click', testarHealth);
-  $('btnInfo').addEventListener('click', testarInfo);
-
-  $('textIdToken').addEventListener('input', function () { atualizarContador(); atualizarPermissoes(); });
-  $('btnLogin').addEventListener('click', fazerLogin);
-  $('btnIrSessao').addEventListener('click', function () { mostrarAba('sessao'); });
-
-  $('btnCopiarAcc').addEventListener('click', function () { copiarTexto(STATE.accessToken, 'Access token copiado.'); });
-  $('btnCopiarRef').addEventListener('click', function () { copiarTexto(STATE.refreshToken, 'Refresh token copiado.'); });
-  $('btnCopiarChave').addEventListener('click', function () {
-    copiarTexto('hartura:refresh:' + STATE.userSub + ':' + (refreshJti() || '{jti}'), 'Chave copiada.');
+  document.getElementById('btnMe').addEventListener('click', chamarMe);
+  document.getElementById('btnMeNoToken').addEventListener('click', async () => {
+    lerCamposConfig();
+    const r = await request('GET', cfg.paths.me, { auth: false, label: 'me sem token' });
+    toast('Sem token: status ' + r.status, r.status === 401 ? 'ok' : 'err');
   });
-  $('btnRotacionar').addEventListener('click', rotacionarToken);
-  $('btnReenviarAntigo').addEventListener('click', reenviarAntigo);
-  $('btnLogout').addEventListener('click', fazerLogout);
-  $('btnRenovarPosLogout').addEventListener('click', renovarPosLogout);
-  $('btnMe').addEventListener('click', testarMe);
-  $('btnMeSemToken').addEventListener('click', testarMeSemToken);
-  $('btnMeRefresh').addEventListener('click', testarMeComRefresh);
-
-  $('btnCriarLista').addEventListener('click', criarLista);
-  $('btnCopiarListaAtiva').addEventListener('click', function () { copiarTexto(STATE.listId, 'Id copiado.'); });
-  $('btnListarActive').addEventListener('click', function () { listarListas('ACTIVE'); });
-  $('btnListarArchived').addEventListener('click', function () { listarListas('ARCHIVED'); });
-  $('btnListarTodas').addEventListener('click', function () { listarListas(''); });
-  $('inputBuscaId').addEventListener('input', atualizarPermissoes);
-  $('btnBuscarId').addEventListener('click', buscarListaPorId);
-  $('btnPatchNome').addEventListener('click', function () { patchLista({ name: $('inputNovoNome').value.trim() }, 'vAlterar', 'resAlterar'); });
-  $('btnPatchStatus').addEventListener('click', function () { patchLista({ status: $('selectStatusLista').value }, 'vAlterar', 'resAlterar'); });
-  $('btnPatchTipo').addEventListener('click', function () { patchLista({ type: $('selectTipoPatch').value }, 'vAlterar', 'resAlterar'); });
-  $('btnDeletarLista').addEventListener('click', deletarLista);
-  $('btnIsolamento').addEventListener('click', testarIsolamento);
-  $('btnNaoExiste').addEventListener('click', testarRotaInexistente);
-
-  $('btnRecarregarItens').addEventListener('click', recarregarItens);
-  $('btnAdicionarItem').addEventListener('click', adicionarItem);
-  $('btnTesteNorm').addEventListener('click', testarNormalizacao);
-  ['directListId', 'directItemId'].forEach(function (id) {
-    $(id).addEventListener('input', atualizarPermissoes);
+  document.getElementById('btnMeRefreshBearer').addEventListener('click', async () => {
+    lerCamposConfig();
+    const r = await request('GET', cfg.paths.me, { tokenOverride: tokens.refresh, label: 'me com refresh' });
+    toast('Refresh como Bearer: status ' + r.status, r.status === 401 ? 'ok' : 'err');
   });
-  $('btnDirNome').addEventListener('click', function () { operacaoDireta('nome'); });
-  $('btnDirQtd').addEventListener('click', function () { operacaoDireta('qtd'); });
-  $('btnDirChecked').addEventListener('click', function () { operacaoDireta('checked'); });
-  $('btnDirRemover').addEventListener('click', function () { operacaoDireta('remover'); });
+  document.getElementById('btnRotate').addEventListener('click', rotacionarRefresh);
+  document.getElementById('btnReuseOld').addEventListener('click', reenviarRefreshAntigo);
+  document.getElementById('btnLogout').addEventListener('click', logout);
+  document.getElementById('btnRenewAfter').addEventListener('click', renovarAposLogout);
 
-  $('btnGerarKey').addEventListener('click', gerarChaveIdempotencia);
-  $('btnCopiarKey').addEventListener('click', function () { copiarTexto($('inputIdemKey').value, 'Chave copiada.'); });
-  $('btnFinalizar').addEventListener('click', finalizarCompra);
-  $('btnUsarNovaLista').addEventListener('click', function () {
-    if (STATE.ultimaCompra && STATE.ultimaCompra.nextListId) usarListaComId(STATE.ultimaCompra.nextListId);
+  // Listas
+  document.getElementById('btnCreateList').addEventListener('click', criarLista);
+  document.getElementById('btnListActive').addEventListener('click', () => listar('ACTIVE'));
+  document.getElementById('btnListArchived').addEventListener('click', () => listar('ARCHIVED'));
+  document.getElementById('btnListAll').addEventListener('click', () => listar(null));
+  document.getElementById('btnGetList').addEventListener('click', buscarListaPorId);
+  document.getElementById('btnRenameList').addEventListener('click', renomearLista);
+  document.getElementById('btnStatusList').addEventListener('click', alterarStatusLista);
+  document.getElementById('btnTypeList').addEventListener('click', alterarTipoLista);
+  document.getElementById('btnDeleteList').addEventListener('click', excluirLista);
+  document.getElementById('btnOwnership').addEventListener('click', testeIsolamento);
+  document.getElementById('btnNotFound').addEventListener('click', testeRotaInexistente);
+
+  // Itens
+  document.getElementById('btnReloadList').addEventListener('click', () => { lerCamposConfig(); recarregarLista(); });
+  document.getElementById('btnAddItem').addEventListener('click', adicionarItem);
+  document.getElementById('btnNormTest').addEventListener('click', testeNormalizacao);
+
+  // Compra
+  document.getElementById('btnNewKey').addEventListener('click', () => { chaveNova(); toast('Nova chave gerada'); });
+  document.getElementById('btnCopyKey').addEventListener('click', () => copiar(chaveAtual));
+  document.getElementById('btnComplete').addEventListener('click', () => finalizar(chaveAtual, 'finalizar', {}));
+  document.getElementById('btnRepeatSame').addEventListener('click', () => finalizar(chaveAtual, 'repetir mesma chave', {}));
+  document.getElementById('btnCompleteDiff').addEventListener('click', () => {
+    const nova = uuidv4();
+    finalizar(nova, 'chave diferente (esperado 400 ou 409)', {});
   });
-  $('btnRepetirMesma').addEventListener('click', repetirMesmaChave);
-  $('btnChaveDiferente').addEventListener('click', finalizarChaveDiferente);
-  $('btnFinalizarVazia').addEventListener('click', finalizarSemMarcados);
-
-  $('btnListarPantry').addEventListener('click', listarDespensa);
-  $('btnResumoPantry').addEventListener('click', resumoDespensa);
-  $('btnCriarPantry').addEventListener('click', criarPantry);
-  $('inputPantryId').addEventListener('input', atualizarPermissoes);
-  $('btnBuscarPantry').addEventListener('click', buscarPantryPorId);
-  $('btnEditarPantry').addEventListener('click', editarPantry);
-  $('btnAjustarQtd').addEventListener('click', ajustarQuantidade);
-  $('btnExcluirPantry').addEventListener('click', excluirPantry);
-  $('btnRepor').addEventListener('click', reporItem);
-  $('btnTesteStatus').addEventListener('click', testeStatus);
-
-  $('btnHistorico2').addEventListener('click', function () { STATE.historyCursor = null; consultarHistorico(2, false); });
-  $('btnHistoricoProxima').addEventListener('click', function () { consultarHistorico(2, true); });
-  $('btnHistorico20').addEventListener('click', function () { consultarHistorico(20, false); });
-  $('btnMensal').addEventListener('click', consultarMensal);
-  $('btnTotalPeriodo').addEventListener('click', calcularTotalPeriodo);
-
-  $('btnLimparLog').addEventListener('click', limparLog);
-  $('btnImprimirLog').addEventListener('click', function () {
-    mostrarAba('log');
-    window.print();
+  document.getElementById('btnCompleteEmpty').addEventListener('click', () => {
+    finalizar(uuidv4(), 'sem itens marcados (esperado 400)', {});
   });
-  $('btnAbrirLog').addEventListener('click', function () { mostrarAba('log'); });
+
+  // Despensa
+  document.getElementById('btnPantryQuery').addEventListener('click', consultarPantry);
+  document.getElementById('btnPantrySummary').addEventListener('click', async () => {
+    lerCamposConfig();
+    const r = await requestComRenovacao('GET', api('/pantry/summary'), { label: 'resumo despensa' });
+    painelResultado(document.getElementById('quickResult'), r);
+  });
+  document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', async () => {
+    lerCamposConfig();
+    const termo = b.dataset.q;
+    const r = await requestComRenovacao('GET', api('/pantry?q=' + encodeURIComponent(termo)), { label: 'busca q=' + termo });
+    const arr = extrairArray(r.res);
+    const temConteudo = arr.length > 0;
+    document.getElementById('quickResult').textContent =
+      `q=${termo} → status ${r.status} · ${temConteudo ? 'veio conteúdo (' + arr.length + ' itens)' : 'sem conteúdo'}`;
+    renderPantry(r);
+  }));
+  document.getElementById('btnPantryCreate').addEventListener('click', criarPantry);
+  document.getElementById('btnPGet').addEventListener('click', () => pantryItem('GET', '', undefined, 'pantry get'));
+  document.getElementById('btnPPatch').addEventListener('click', () => pantryItem('PATCH', '', { location: document.getElementById('dLoc').value }, 'pantry patch'));
+  document.getElementById('btnPQty').addEventListener('click', () => pantryItem('PATCH', '/quantity', { quantity: Number(document.getElementById('pNewQty').value) }, 'pantry quantidade'));
+  document.getElementById('btnPDel').addEventListener('click', () => pantryItem('DELETE', '', undefined, 'pantry delete'));
+  document.getElementById('btnPRebuy').addEventListener('click', () => pantryItem('POST', '/repurchase', {}, 'pantry repurchase'));
+  document.getElementById('btnStatusTest').addEventListener('click', testeStatus);
+
+  // Histórico
+  document.getElementById('btnHistory').addEventListener('click', () => { proximoCursor = null; buscarHistorico(false, document.getElementById('hSize').value); });
+  document.getElementById('btnHistoryNext').addEventListener('click', () => {
+    if (!proximoCursor) { toast('Sem nextCursor — consulte o histórico primeiro', 'err'); return; }
+    buscarHistorico(true, document.getElementById('hSize').value);
+  });
+  document.getElementById('btnHistory20').addEventListener('click', () => { proximoCursor = null; buscarHistorico(false, 20); });
+  document.getElementById('btnMonthly').addEventListener('click', gastoMensal);
+
+  // Log
+  document.getElementById('btnClearLog').addEventListener('click', () => { logEntries.length = 0; renderLog(); });
+  document.getElementById('btnPrintLog').addEventListener('click', imprimirRelatorio);
 }
 
-/* ==========================================================
-   INICIALIZAÇÃO
-   ========================================================== */
+// Copia texto para a área de transferência com confirmação
+function copiar(texto) {
+  if (!texto) { toast('Nada para copiar', 'err'); return; }
+  navigator.clipboard.writeText(texto).then(() => toast('Copiado'), () => toast('Não foi possível copiar', 'err'));
+}
 
-/** Ponto de entrada: carrega config, liga eventos e renderiza estado inicial. */
-function iniciar() {
+/* ==================================================================
+   SEÇÃO 17 — INICIALIZAÇÃO
+   ================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
   carregarConfig();
+  preencherCamposConfig();
+  atualizarSessao();
+  document.getElementById('idemKey').value = chaveAtual;
   ligarEventos();
-  gerarChaveIdempotencia();
-  renderDiagnostico();
   renderLog();
-  atualizarSelo();
-  atualizarCamposSessao();
-  atualizarPermissoes();
-  setInterval(atualizarExpiracao, 1000);
-}
-
-document.addEventListener('DOMContentLoaded', iniciar);
+  selecionarAba('conexao');
+});
 </script>
-
 </body>
 </html>

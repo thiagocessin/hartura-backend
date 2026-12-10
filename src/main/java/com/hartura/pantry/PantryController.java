@@ -36,8 +36,11 @@ public class PantryController {
     public Page<PantryItem> listar(@AuthenticationPrincipal User user,
             @RequestParam(required = false) PantryStatus status,
             @RequestParam(required = false) PantryLocation location,
+            @RequestParam(required = false) String q,
             @PageableDefault(size = 50) Pageable pageable) {
-        return pantryService.listar(user, status, location, pageable);
+
+        return pantryService.listar(user, status, location, q, pageable);
+
     }
 
     @GetMapping("/summary")

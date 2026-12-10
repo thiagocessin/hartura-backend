@@ -1,328 +1,650 @@
 {
   "info": {
-    "name": "Hartura API",
-    "description": "Configure googleIdToken com um ID token válido do Google. Login e renovação salvam os tokens; criar lista, adicionar item e criar item na despensa salvam seus IDs na collection.",
+    "name": "Hartura API - Testes completos",
+    "description": "Fluxo de sucesso para todas as rotas REST do backend. Antes de executar, preencha googleIdToken com um ID token real e recente do Google. Rode a collection em ordem; IDs e tokens s?o salvos automaticamente. O fluxo remove os itens/lista auxiliares, mas mant?m a compra no hist?rico para validar os endpoints de hist?rico.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Resposta HTTP de sucesso (2xx)', function () {",
+          "    pm.expect(pm.response.code).to.be.within(200, 299);",
+          "});"
+        ]
+      }
+    }
+  ],
   "item": [
     {
-      "name": "Login com Google",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "if (pm.response.code === 200) {",
-              "    const tokens = pm.response.json();",
-              "    pm.test('Resposta contém accessToken e refreshToken', function () {",
-              "        pm.expect(tokens.accessToken).to.be.a('string').and.not.empty;",
-              "        pm.expect(tokens.refreshToken).to.be.a('string').and.not.empty;",
-              "        pm.collectionVariables.set('accessToken', tokens.accessToken);",
-              "        pm.collectionVariables.set('refreshToken', tokens.refreshToken);",
-              "    });",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}"
-        },
-        "url": "{{baseUrl}}/auth/google"
-      }
-    },
-    {
-      "name": "Renovar tokens",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "if (pm.response.code === 200) {",
-              "    const tokens = pm.response.json();",
-              "    pm.test('Resposta contém accessToken e refreshToken', function () {",
-              "        pm.expect(tokens.accessToken).to.be.a('string').and.not.empty;",
-              "        pm.expect(tokens.refreshToken).to.be.a('string').and.not.empty;",
-              "        pm.collectionVariables.set('accessToken', tokens.accessToken);",
-              "        pm.collectionVariables.set('refreshToken', tokens.refreshToken);",
-              "    });",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-        },
-        "url": "{{baseUrl}}/auth/refresh"
-      }
-    },
-    {
-      "name": "Logout",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "if (pm.response.code === 204) {",
-              "    pm.collectionVariables.unset('accessToken');",
-              "    pm.collectionVariables.unset('refreshToken');",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
-        },
-        "url": "{{baseUrl}}/auth/logout"
-      }
-    },
-    {
-      "name": "Usuário autenticado",
-      "request": {
-        "method": "GET",
-        "auth": {
-          "type": "bearer",
-          "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
-        },
-        "url": "{{baseUrl}}/api/me"
-      }
-    },
-    {
-      "name": "Listas",
-      "auth": {
-        "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
-      },
+      "name": "00 - Diagn?stico",
       "item": [
         {
-          "name": "Criar lista",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "    const lista = pm.response.json();",
-                  "    pm.test('Lista criada contém id', function () {",
-                  "        pm.expect(lista.id).to.be.a('string').and.not.empty;",
-                  "        pm.collectionVariables.set('listId', lista.id);",
-                  "        pm.collectionVariables.set('itemId', '');",
-                  "    });",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Compras da semana\",\n  \"type\": \"WEEKLY\",\n  \"items\": []\n}"
-            },
-            "url": "{{baseUrl}}/api/lists"
-          }
-        },
-        {
-          "name": "Listar listas",
+          "name": "Health check",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/lists?page=0&size=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "lists"],
-              "query": [
-                { "key": "page", "value": "0" },
-                { "key": "size", "value": "20" },
-                { "key": "status", "value": "ACTIVE", "disabled": true },
-                { "key": "sort", "value": "createdAt,desc", "disabled": true }
-              ]
-            }
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
           }
         },
         {
-          "name": "Buscar lista",
+          "name": "Informa??es da aplica??o",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/lists/{{listId}}"
+            "header": [],
+            "url": "{{baseUrl}}/actuator/info"
           }
         },
         {
-          "name": "Atualizar lista",
+          "name": "Especifica??o OpenAPI JSON",
           "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Compras atualizadas\",\n  \"type\": \"WEEKLY\",\n  \"status\": \"ACTIVE\"\n}"
-            },
-            "url": "{{baseUrl}}/api/lists/{{listId}}"
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs"
           }
         },
         {
-          "name": "Adicionar item",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    const lista = pm.response.json();",
-                  "    pm.test('Lista contém o item adicionado', function () {",
-                  "        pm.expect(lista.items).to.be.an('array').that.is.not.empty;",
-                  "        const item = lista.items[lista.items.length - 1];",
-                  "        pm.expect(item.id).to.be.a('string').and.not.empty;",
-                  "        pm.collectionVariables.set('itemId', item.id);",
-                  "    });",
-                  "}"
-                ]
-              }
-            }
-          ],
+          "name": "Configura??o Swagger UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs/swagger-config"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Autentica??o",
+      "item": [
+        {
+          "name": "Login com Google",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Arroz\",\n  \"quantity\": 1,\n  \"unit\": \"kg\",\n  \"category\": \"Mercearia\",\n  \"notes\": \"Integral\"\n}"
+              "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/api/lists/{{listId}}/items"
-          }
-        },
-        {
-          "name": "Atualizar item",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantity\": 2,\n  \"checked\": true,\n  \"price\": 10.50\n}"
-            },
-            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemId}}"
-          }
-        },
-        {
-          "name": "Concluir lista",
+            "url": "{{baseUrl}}/auth/google",
+            "description": "Cole um ID token real e recente do Google na vari?vel googleIdToken. N?o use um token fict?cio."
+          },
           "event": [
             {
               "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('idempotencyKey')) {",
-                  "    pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
-                  "}"
+                  "pm.collectionVariables.set('accessToken', '');",
+                  "pm.collectionVariables.set('refreshToken', '');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login retorna os dois tokens', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.refreshToken).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "});"
                 ]
               }
             }
-          ],
-          "request": {
-            "description": "Marque ao menos um item como comprado antes de concluir. A chave é mantida para repetição segura: limpe idempotencyKey antes de concluir outra lista ou iniciar outra operação.",
-            "method": "POST",
-            "header": [{ "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }],
-            "url": "{{baseUrl}}/api/lists/{{listId}}/complete"
-          }
+          ]
         },
         {
-          "name": "Remover item",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemId}}"
-          }
-        },
-        {
-          "name": "Remover lista",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/lists/{{listId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Despensa",
-      "auth": {
-        "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
-      },
-      "item": [
-        {
-          "name": "Listar itens da despensa",
+          "name": "Consultar usu?rio autenticado",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/pantry?page=0&size=50",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "pantry"],
-              "query": [
-                { "key": "page", "value": "0" },
-                { "key": "size", "value": "50" },
-                { "key": "status", "value": "LOW", "disabled": true },
-                { "key": "location", "value": "PANTRY", "disabled": true },
-                { "key": "sort", "value": "name,asc", "disabled": true }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
               ]
-            }
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/me"
           }
         },
         {
-          "name": "Resumo da despensa",
+          "name": "Renovar tokens",
           "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/pantry/summary"
-          }
-        },
-        {
-          "name": "Criar item da despensa",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Rotaciona o refresh token. O script salva o novo par para as pr?ximas requisi??es."
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 201) {",
-                  "    const item = pm.response.json();",
-                  "    pm.test('Item criado contém id', function () {",
-                  "        pm.expect(item.id).to.be.a('string').and.not.empty;",
-                  "        pm.collectionVariables.set('pantryItemId', item.id);",
-                  "    });",
-                  "}"
+                  "pm.test('Renova??o substitui o par de tokens', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.refreshToken).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "});"
                 ]
               }
             }
-          ],
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Listas",
+      "item": [
+        {
+          "name": "Criar lista principal",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Feijão\",\n  \"quantity\": 1,\n  \"unit\": \"kg\",\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}"
+              "raw": "{\n  \"name\": \"Teste Postman {{runId}}\",\n  \"type\": \"WEEKLY\",\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = pm.variables.replaceIn('{{$guid}}');",
+                  "pm.collectionVariables.set('runId', runId);",
+                  "pm.collectionVariables.set('productName', 'ArrozTeste' + runId);",
+                  "pm.collectionVariables.set('listId', '');",
+                  "pm.collectionVariables.set('cleanupListId', '');",
+                  "pm.collectionVariables.set('itemId', '');",
+                  "pm.collectionVariables.set('itemToDeleteId', '');",
+                  "pm.collectionVariables.set('purchasedPantryItemId', '');",
+                  "pm.collectionVariables.set('idempotencyKey', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista principal criada e ID salvo', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('listId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar lista auxiliar para exclus?o",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ListaAuxiliar{{runId}}\",\n  \"type\": \"ONE_OFF\",\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista auxiliar criada e ID salvo', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('cleanupListId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar listas ativas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/lists?status=ACTIVE&page=0&size=20&sort=createdAt,desc"
+          }
+        },
+        {
+          "name": "Buscar lista principal",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        },
+        {
+          "name": "Atualizar lista principal",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ListaPostman{{runId}}\",\n  \"type\": \"WEEKLY\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}"
+          }
+        },
+        {
+          "name": "Adicionar item tempor?rio",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ItemTemporario{{runId}}\",\n  \"quantity\": 1,\n  \"unit\": \"un\",\n  \"category\": \"Teste\",\n  \"notes\": \"Ser? removido antes da conclus?o\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const item = body.items.find((entry) => entry.name === 'ItemTemporario' + pm.collectionVariables.get('runId'));",
+                  "pm.test('Item tempor?rio foi criado', function () { pm.expect(item).to.exist; });",
+                  "if (item) pm.collectionVariables.set('itemToDeleteId', item.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adicionar item que ser? comprado",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"quantity\": 2,\n  \"unit\": \"kg\",\n  \"category\": \"Mercearia\",\n  \"notes\": \"Item de teste da collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const item = body.items.find((entry) => entry.name === pm.collectionVariables.get('productName'));",
+                  "pm.test('Item de compra foi criado e ID salvo', function () { pm.expect(item).to.exist; });",
+                  "if (item) pm.collectionVariables.set('itemId', item.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar item como comprado e informar pre?o",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"checked\": true,\n  \"price\": 6.5,\n  \"notes\": \"Comprado no teste\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemId}}"
+          }
+        },
+        {
+          "name": "Remover item tempor?rio",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/lists/{{listId}}/items/{{itemToDeleteId}}"
+          }
+        },
+        {
+          "name": "Concluir lista",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lists/{{listId}}/complete",
+            "description": "O item principal j? foi marcado como checked=true. A mesma chave ? mantida para permitir repetir a opera??o com seguran?a."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Lista conclu?da e compra registrada', function () {",
+                  "    pm.expect(body.listId).to.eql(pm.collectionVariables.get('listId'));",
+                  "    pm.expect(body.purchaseId).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Execute em ordem. A conclus?o cria um registro de compra no hist?rico e adiciona o produto ? despensa."
+    },
+    {
+      "name": "03 - Despensa",
+      "item": [
+        {
+          "name": "Criar item da despensa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{pantryName}}\",\n  \"quantity\": 2.5,\n  \"unit\": \"un\",\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/pantry"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('pantryName', 'FeijaoTeste' + pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('pantryItemId', '');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Item da despensa criado e ID salvo', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('pantryItemId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar itens LOW da despensa",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry?status=LOW&location=PANTRY&q={{pantryName}}&page=0&size=50&sort=name,asc"
+          }
+        },
+        {
+          "name": "Resumo da despensa",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry/summary"
           }
         },
         {
           "name": "Buscar item da despensa",
           "request": {
             "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
             "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
           }
         },
@@ -330,99 +652,353 @@
           "name": "Atualizar item da despensa",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}"
+              "raw": "{\n  \"name\": \"{{pantryName}}\",\n  \"quantity\": 2.25,\n  \"unit\": \"un\",\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
           }
         },
         {
-          "name": "Ajustar quantidade",
+          "name": "Ajustar quantidade da despensa",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantity\": 1\n}"
+              "raw": "{\n  \"quantity\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}/quantity"
           }
         },
         {
-          "name": "Repor item",
+          "name": "Repor item na lista ativa",
           "request": {
-            "description": "Adiciona o item à lista ativa mais recente ou cria uma lista se necessário. A resposta informa listId, listCreated e itemAdded.",
             "method": "POST",
-            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}/repurchase"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}/repurchase",
+            "description": "Usa a lista auxiliar ainda ativa. Ela ser? removida no final do fluxo."
           }
         },
         {
-          "name": "Remover item da despensa",
+          "name": "Buscar produto adicionado pela conclus?o da compra",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry?q={{productName}}&page=0&size=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const item = (body.content || []).find((entry) => entry.name === pm.collectionVariables.get('productName'));",
+                  "pm.test('Produto comprado foi adicionado ? despensa', function () { pm.expect(item).to.exist; });",
+                  "if (item) pm.collectionVariables.set('purchasedPantryItemId', item.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover item de teste da despensa",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Histórico",
-      "auth": {
-        "type": "bearer",
-        "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
-      },
-      "item": [
-        {
-          "name": "Listar histórico",
-          "request": {
-            "description": "Para consultar a próxima página, copie nextCursor da resposta para historyCursor e habilite o parâmetro cursor.",
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/history?size=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "history"],
-              "query": [
-                { "key": "size", "value": "20" },
-                { "key": "cursor", "value": "{{historyCursor}}", "disabled": true }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
               ]
-            }
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry/{{pantryItemId}}"
           }
         },
         {
-          "name": "Gastos mensais",
+          "name": "Remover produto criado pela compra de teste",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/pantry/{{purchasedPantryItemId}}",
+            "description": "Limpa o produto gerado automaticamente ao concluir a lista; mant?m o registro de compra no hist?rico."
+          }
+        }
+      ],
+      "description": "Os filtros usam valores v?lidos: quantity=2.5 e minQuantity=2 geram status LOW; depois a quantidade ? reduzida para 1.5."
+    },
+    {
+      "name": "04 - Hist?rico",
+      "item": [
+        {
+          "name": "Listar hist?rico",
           "request": {
             "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/history?size=20",
+            "description": "Para pr?xima p?gina, copie nextCursor da resposta para o par?metro cursor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.nextCursor) pm.collectionVariables.set('historyCursor', body.nextCursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar gastos mensais",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
             "url": "{{baseUrl}}/api/history/monthly-spend"
           }
         }
       ]
     },
     {
-      "name": "Saúde",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/actuator/health"
-      }
+      "name": "98 - Limpeza",
+      "description": "Remove a lista auxiliar usada pelo teste de reposi??o; execute depois da pasta Despensa.",
+      "item": [
+        {
+          "name": "Remover lista auxiliar",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/lists/{{cleanupListId}}",
+            "description": "A lista auxiliar permaneceu ativa para receber o item da requisi??o Repor item na lista ativa."
+          }
+        }
+      ]
     },
     {
-      "name": "Informações",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/actuator/info"
-      }
+      "name": "99 - Encerrar sess?o",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Execute no final: revoga a sess?o e limpa os tokens da collection."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('accessToken');",
+                  "pm.collectionVariables.unset('refreshToken');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "googleIdToken", "value": "" },
-    { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" },
-    { "key": "listId", "value": "" },
-    { "key": "itemId", "value": "" },
-    { "key": "pantryItemId", "value": "" },
-    { "key": "historyCursor", "value": "" },
-    { "key": "idempotencyKey", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "googleIdToken",
+      "value": "",
+      "type": "string",
+      "description": "Preencha com um ID token v?lido obtido no login Google; n?o exporte a collection com este valor."
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "runId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "listId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cleanupListId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemToDeleteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pantryName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pantryItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "purchasedPantryItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "historyCursor",
+      "value": "",
+      "type": "string"
+    }
   ]
 }

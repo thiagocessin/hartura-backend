@@ -6,9 +6,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.bson.Document;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -42,24 +44,38 @@ public class PantryService {
 
     /** Lista os itens da residência, com filtros opcionais e paginação. */
     public Page<PantryItem> listar(User user,
-                                   PantryStatus status,
-                                   PantryLocation location,
-                                   Pageable pageable) {
-        String household = householdDe(user);
+            PantryStatus status,
+            PantryLocation location,
+            String q,
+            Pageable pageable) {
 
-        if (status != null && location != null) {
-            return repository.findByHouseholdIdAndStatusAndLocation(household, status, location, pageable);
-        }
+        Criteria criteria = Criteria.where("householdId").is(householdDe(user));
+
         if (status != null) {
-            return repository.findByHouseholdIdAndStatus(household, status, pageable);
+            criteria = criteria.and("status").is(status);
         }
         if (location != null) {
-            return repository.findByHouseholdIdAndLocation(household, location, pageable);
+            criteria = criteria.and("location").is(location);
         }
-        return repository.findByHouseholdId(household, pageable);
+        if (q != null && !q.isBlank()) {
+            String normalizado = TextNormalizer.normalize(q);
+            if (normalizado != null && !normalizado.isBlank()) {
+                // Prefixo (^) aproveita o índice; conteúdo varreria a coleção toda.
+                criteria = criteria.and("normalizedName")
+                        .regex("^" + Pattern.quote(normalizado), "i");
+            }
+        }
+
+        Query query = Query.query(criteria).with(pageable);
+        List<PantryItem> itens = mongoTemplate.find(query, PantryItem.class);
+        long total = mongoTemplate.count(Query.query(criteria), PantryItem.class);
+
+        return new PageImpl<>(itens, pageable, total);
     }
 
-    /** Busca pelo ID dentro da residência ou informa que o item não foi encontrado. */
+    /**
+     * Busca pelo ID dentro da residência ou informa que o item não foi encontrado.
+     */
     public PantryItem buscar(User user, String id) {
         return repository.findByIdAndHouseholdId(id, householdDe(user))
                 .orElseThrow(() -> new PantryItemNaoEncontradoException());
@@ -88,7 +104,8 @@ public class PantryService {
     }
 
     /**
-     * Atualiza os campos informados de um item da residência e recalcula seu status.
+     * Atualiza os campos informados de um item da residência e recalcula seu
+     * status.
      * Um nome nulo ou em branco não altera o nome existente.
      */
     public PantryItem atualizar(User user, String id, PatchPantryRequest request) {
@@ -98,11 +115,16 @@ public class PantryService {
             item.setName(request.name().trim());
             item.setNormalizedName(TextNormalizer.normalize(request.name()));
         }
-        if (request.quantity() != null) item.setQuantity(request.quantity());
-        if (request.unit() != null) item.setUnit(request.unit());
-        if (request.category() != null) item.setCategory(request.category());
-        if (request.location() != null) item.setLocation(request.location());
-        if (request.minQuantity() != null) item.setMinQuantity(request.minQuantity());
+        if (request.quantity() != null)
+            item.setQuantity(request.quantity());
+        if (request.unit() != null)
+            item.setUnit(request.unit());
+        if (request.category() != null)
+            item.setCategory(request.category());
+        if (request.location() != null)
+            item.setLocation(request.location());
+        if (request.minQuantity() != null)
+            item.setMinQuantity(request.minQuantity());
 
         item.setStatus(PantryStatusCalculator.of(item.getQuantity(), item.getMinQuantity()));
         return repository.save(item);
@@ -147,7 +169,8 @@ public class PantryService {
             Query query = Query.query(Criteria.where("householdId").is(householdId)
                     .and("normalizedName").is(normalizado));
 
-            // Acrescenta quantidade e contagem; campos iniciais só são definidos na criação.
+            // Acrescenta quantidade e contagem; campos iniciais só são definidos na
+            // criação.
             Update update = new Update()
                     .inc("quantity", quantidade)
                     .inc("purchaseCount", 1)
@@ -160,8 +183,10 @@ public class PantryService {
                     .setOnInsert("location", PantryLocation.PANTRY.name())
                     .setOnInsert("firstPurchasedAt", agora);
 
-            if (item.getUnit() != null) update.set("unit", item.getUnit());
-            if (item.getCategory() != null) update.set("category", item.getCategory());
+            if (item.getUnit() != null)
+                update.set("unit", item.getUnit());
+            if (item.getCategory() != null)
+                update.set("category", item.getCategory());
 
             PantryItem alterado = mongoTemplate.findAndModify(
                     query, update,
@@ -176,7 +201,9 @@ public class PantryService {
         return itensAplicados;
     }
 
-    /** Conta os itens da residência por status, local e categoria usando agregação. */
+    /**
+     * Conta os itens da residência por status, local e categoria usando agregação.
+     */
     public PantrySummary resumo(User user) {
         String household = householdDe(user);
 
@@ -215,7 +242,9 @@ public class PantryService {
                 contar(resultado, "porCategoria"));
     }
 
-    /** Converte os grupos da agregação em um mapa, usando OUTROS para valores nulos. */
+    /**
+     * Converte os grupos da agregação em um mapa, usando OUTROS para valores nulos.
+     */
     private Map<String, Long> contar(Document resultado, String campo) {
         Map<String, Long> mapa = new LinkedHashMap<>();
         List<Document> linhas = resultado.getList(campo, Document.class);

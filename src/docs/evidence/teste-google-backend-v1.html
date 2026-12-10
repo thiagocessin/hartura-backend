@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hartura · Console completo de testes</title>
+<style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+<script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+<style>
+:root {
+  --accent: #16624B;
+  --accent-text: #16624B;
+  --accent-contrast: #ffffff;
+  --areia: #F7F4EC;
+  --ambar: #D98E04;
+  --vermelho: #C0392B;
+  --cinza: #6B6B6B;
+}
+body { background: var(--areia); color: #1c1c1c; font-family: system-ui, sans-serif; margin: 0; padding-bottom: 56px; }
+.cab { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid #e4e0d4; padding: 12px 16px; }
+.cab-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.cab-linha .campo { display: flex; flex-direction: column; gap: 2px; }
+.cab-linha label { font-size: 12px; color: var(--cinza); }
+.cab-linha input { min-height: 44px; min-width: 200px; padding: 0 10px; border: 1px solid #cfc9b8; border-radius: 6px; }
+.btn-x { min-height: 44px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; font-size: 14px; }
+.btn-x.sec { background: #fff; color: var(--accent); }
+.btn-x:disabled { opacity: .45; cursor: not-allowed; }
+.btn-x.perigo { background: var(--vermelho); border-color: var(--vermelho); }
+.selo { padding: 6px 12px; border-radius: 999px; background: #e7f1ec; color: var(--accent); font-size: 13px; font-weight: 600; }
+.abas { display: flex; overflow-x: auto; gap: 4px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #e4e0d4; }
+.aba { min-height: 44px; padding: 0 14px; border: none; background: transparent; cursor: pointer; white-space: nowrap; color: var(--cinza); border-bottom: 3px solid transparent; font-size: 14px; }
+.aba.ativa { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+.aba-painel { display: none; }
+.aba-painel.ativa { display: block; }
+.grade { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 900px) { .grade { grid-template-columns: 1fr 1fr; } }
+.cartao { background: #fff; border: 1px solid #e4e0d4; border-radius: 10px; padding: 16px; }
+.cartao h2 { margin: 0 0 4px; font-size: 17px; color: var(--accent); }
+.sub { margin: 0 0 12px; color: var(--cinza); font-size: 13px; }
+.linha { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
+.campo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 140px; }
+.campo label { font-size: 12px; color: var(--cinza); }
+.campo input, .campo select, .campo textarea { min-height: 44px; padding: 6px 10px; border: 1px solid #cfc9b8; border-radius: 6px; font: inherit; }
+.campo textarea { min-height: 80px; }
+.ajuda { font-size: 12px; color: var(--cinza); }
+.dica { font-size: 12px; color: var(--ambar); }
+.resultado { margin-top: 10px; padding: 10px; background: #faf9f5; border-radius: 6px; font-size: 13px; white-space: pre-wrap; word-break: break-word; border: 1px solid #ece8da; }
+.veredito { padding: 8px 10px; border-radius: 6px; font-weight: 600; margin-top: 8px; font-size: 14px; }
+.v-ok { background: #e4f3ec; color: var(--accent); }
+.v-aviso { background: #fbf0d9; color: #7a5200; }
+.v-falha { background: #f7dcd8; color: var(--vermelho); }
+.v-cinza { background: #eee; color: var(--cinza); }
+.aviso-fixo { background: #fbf0d9; color: #7a5200; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
+.hero { background: linear-gradient(135deg, #e7f1ec, #fff); border-radius: 10px; padding: 16px; border: 1px solid #cfe3d9; }
+.hero .rotulo { text-transform: uppercase; font-size: 12px; color: var(--cinza); letter-spacing: .05em; }
+.hero .valor { font-size: 30px; font-weight: 800; color: var(--accent); }
+.kpi-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.kpi { background: #faf9f5; border: 1px solid #ece8da; border-radius: 8px; padding: 10px; }
+.kpi .n { font-size: 22px; font-weight: 700; }
+.kpi .l { font-size: 12px; color: var(--cinza); }
+table.tb { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.tb th, table.tb td { padding: 6px 8px; border-bottom: 1px solid #ece8da; text-align: left; vertical-align: top; }
+table.tb th { color: var(--cinza); font-weight: 600; }
+.norm { background: #fbf0d9; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.p-ok { background: #e4f3ec; color: var(--accent); }
+.p-low { background: #fbf0d9; color: #7a5200; }
+.p-crit { background: #f7dcd8; color: var(--vermelho); }
+.p-cinza { background: #eee; color: var(--cinza); }
+.cartao-item { border: 1px solid #ece8da; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #faf9f5; }
+.rodape { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e0d4; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; z-index: 30; }
+.log-linha { border-bottom: 1px solid #ece8da; padding: 6px 4px; cursor: pointer; font-size: 13px; }
+.log-linha .cab-log { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.log-corpo { display: none; margin-top: 6px; }
+.log-corpo.aberto { display: block; }
+.log-corpo pre { background: #faf9f5; padding: 8px; border-radius: 6px; overflow: auto; font-size: 12px; }
+.st-2 { color: var(--accent); font-weight: 700; }
+.st-3 { color: var(--ambar); font-weight: 700; }
+.st-4 { color: var(--ambar); font-weight: 700; }
+.st-5 { color: var(--vermelho); font-weight: 700; }
+.st-0 { color: var(--cinza); font-weight: 700; }
+.toast-auto { position: fixed; top: 80px; right: 16px; background: #fbf0d9; color: #7a5200; padding: 8px 12px; border-radius: 6px; font-size: 13px; z-index: 50; display: none; }
+.toast-auto.ativo { display: block; }
+.ok-txt { color: var(--accent); font-weight: 700; }
+.falha-txt { color: var(--vermelho); font-weight: 700; }
+.aviso-txt { color: var(--ambar); font-weight: 700; }
+.muted-txt { color: var(--cinza); }
+#googleBtnHolder { min-height: 44px; margin-top: 8px; }
+@media print {
+  .cab, .abas, .rodape, main > *:not(#aba-log), .toast-auto { display: none !important; }
+  #aba-log { display: block !important; }
+  body { background: #fff; padding: 0; }
+  .log-corpo { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="cab" id="cabecalho">
+  <div class="cab-linha">
+    <div>
+      <div class="pill p-ok">Hartura · API de testes</div>
+      <h1 style="margin:4px 0 0;font-size:20px;">Hartura · Console de testes</h1>
+      <div class="muted-txt" style="font-size:12px;">Testes reais contra o backend. Nada é simulado.</div>
+    </div>
+    <div class="campo">
+      <label for="inputBaseUrl">URL do backend</label>
+      <input id="inputBaseUrl" type="text" value="http://localhost:8080">
+    </div>
+    <div class="campo">
+      <label for="inputGoogleClientId">Google Client ID</label>
+      <input id="inputGoogleClientId" type="text" placeholder="xxxx.apps.googleusercontent.com">
+    </div>
+    <button id="btnConectarGoogle" class="btn-x sec" type="button">Conectar Google</button>
+    <span id="seloSessao" class="selo">sem sessão</span>
+    <button id="btnSair" class="btn-x perigo" type="button">Sair</button>
+  </div>
+</header>
+
+<nav class="abas" id="barraAbas">
+  <button class="aba ativa" data-aba="conexao" type="button">Conexão</button>
+  <button class="aba" data-aba="login" type="button">Login</button>
+  <button class="aba" data-aba="sessao" type="button">Sessão</button>
+  <button class="aba" data-aba="listas" type="button">Listas</button>
+  <button class="aba" data-aba="itens" type="button">Itens</button>
+  <button class="aba" data-aba="compra" type="button">Compra</button>
+  <button class="aba" data-aba="despensa" type="button">Despensa</button>
+  <button class="aba" data-aba="historico" type="button">Histórico</button>
+  <button class="aba" data-aba="log" type="button">Log</button>
+</nav>
+
+<div id="toastAuto" class="toast-auto">token renovado automaticamente</div>
+
+<main>
+
+  <!-- ============ ABA 1 · CONEXÃO ============ -->
+  <section class="aba-painel ativa" id="aba-conexao">
+    <div class="grade">
+      <div class="cartao">
+        <h2>Saúde do backend</h2>
+        <p class="sub">Prova que o servidor responde em /actuator/health sem autenticação.</p>
+        <div class="linha">
+          <button id="btnHealth" class="btn-x" type="button">GET /actuator/health</button>
+        </div>
+        <div id="resHealth" class="resultado">Aguardando teste.</div>
+      </div>
+      <div class="cartao">
+        <h2>Info do serviço</h2>
+        <p class="sub">Verifica se /actuator/info está exposto.</p>
+        <div class="linha">
+          <button id="btnInfo" class="btn-x" type="button">GET /actuator/info</button>
+        </div>
+        <div id="resInfo" class="resultado">Aguardando teste.</div>
+      </div>
+      <div class="cartao">
+        <h2>Script do Google</h2>
+        <p class="sub">Carrega o Google Identity Services apenas sob demanda.</p>
+        <div class="linha">
+          <button id="btnCarregarGoogle" class="btn-x" type="button">Carregar script do Google</button>
+          <span id="statusGoogle" class="pill p-cinza">não carregado</span>
+        </div>
+        <div id="googleBtnHolder"></div>
+        <div class="dica" id="dicaGoogleClient">Preencha o Google Client ID no cabeçalho para renderizar o botão oficial.</div>
+      </div>
+      <div class="cartao">
+        <h2>Diagnóstico</h2>
+        <p class="sub">Três checagens automáticas do ambiente de teste.</p>
+        <div id="diagLista"></div>
+      </div>
+    </div>
+    <div class="aviso-fixo" style="margin-top:16px;">
+      O domínio desta página precisa estar em "Origens JavaScript autorizadas" no Google Cloud Console. Caminho alternativo: colar o idToken manualmente na aba Login.
+    </div>
+  </section>
+
+  <!-- ============ ABA 2 · LOGIN ============ -->
+  <section class="aba-painel" id="aba-login">
+    <div class="grade">
+      <div class="cartao">
+        <h2>Login com Google</h2>
+        <p class="sub">Use o botão oficial ou cole um idToken manualmente.</p>
+        <div id="googleBtnLogin" style="min-height:44px;"></div>
+        <div class="campo" style="margin-top:12px;">
+          <label for="textIdToken">ou cole um idToken manualmente</label>
+          <textarea id="textIdToken" placeholder="eyJhbGciOiJSUzI1NiIs..."></textarea>
+          <div class="ajuda"><span id="contadorIdToken">0</span> caracteres</div>
+        </div>
+        <div class="linha" style="margin-top:8px;">
+          <button id="btnLogin" class="btn-x" type="button" style="min-width:280px;font-size:16px;">Fazer login — POST /auth/google</button>
+          <span id="dicaLogin" class="dica">Cole um idToken para habilitar.</span>
+        </div>
+        <div id="resLogin" class="resultado">Aguardando login.</div>
+        <div class="linha" style="margin-top:8px;">
+          <button id="btnIrSessao" class="btn-x sec" type="button" disabled>Ir para Sessão</button>
+          <span id="dicaIrSessao" class="dica">Faça login primeiro.</span>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Como o token é lido</h2>
+        <p class="sub">O payload do access token é decodificado em base64url no navegador.</p>
+        <div id="resPayload" class="resultado">Nenhum token decodificado.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 3 · SESSÃO ============ -->
+  <section class="aba-painel" id="aba-sessao">
+    <div class="aviso-fixo">Os tokens ficam somente em memória. Recarregar a página encerra a sessão.</div>
+    <div class="grade">
+      <div class="cartao">
+        <h2>Access token</h2>
+        <p class="sub">Valor truncado, claims decodificadas e tempo restante.</p>
+        <div class="linha">
+          <code id="accTruncado" class="resultado" style="flex:1;margin:0;">—</code>
+          <button id="btnCopiarAcc" class="btn-x sec" type="button" disabled>Copiar</button>
+        </div>
+        <table class="tb" id="tabelaClaims">
+          <tbody>
+            <tr><th>sub</th><td id="cSub">—</td></tr>
+            <tr><th>email</th><td id="cEmail">—</td></tr>
+            <tr><th>type</th><td id="cType">—</td></tr>
+            <tr><th>exp</th><td id="cExp">—</td></tr>
+          </tbody>
+        </table>
+        <div class="linha" style="margin-top:8px;">
+          <span id="expiraEm" class="pill p-cinza">expira em —</span>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Refresh token</h2>
+        <p class="sub">Se for JWT, mostra o jti decodificado.</p>
+        <div class="linha">
+          <code id="refTruncado" class="resultado" style="flex:1;margin:0;">—</code>
+          <button id="btnCopiarRef" class="btn-x sec" type="button" disabled>Copiar</button>
+        </div>
+        <div id="refInfo" class="resultado">Sem refresh token.</div>
+        <div class="linha" style="margin-top:8px;">
+          <code id="chaveRedis" class="resultado" style="flex:1;margin:0;">hartura:refresh:{sub}:{jti}</code>
+          <button id="btnCopiarChave" class="btn-x sec" type="button" disabled>Copiar</button>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Ciclo de vida</h2>
+        <p class="sub">Cada ação tem veredito automático.</p>
+        <div class="linha">
+          <button id="btnRotacionar" class="btn-x" type="button" disabled>Rotacionar — POST /auth/refresh</button>
+          <span class="dica" id="dicaRotacionar">Faça login primeiro.</span>
+        </div>
+        <div id="vRotacionar"></div>
+        <div class="linha">
+          <button id="btnReenviarAntigo" class="btn-x" type="button" disabled>Reenviar refresh ANTIGO</button>
+          <span class="dica" id="dicaAntigo">Rotacione primeiro.</span>
+        </div>
+        <div id="vAntigo"></div>
+        <div class="linha">
+          <button id="btnLogout" class="btn-x" type="button" disabled>Logout — POST /auth/logout</button>
+          <span class="dica" id="dicaLogout">Faça login primeiro.</span>
+        </div>
+        <div id="vLogout"></div>
+        <div class="linha">
+          <button id="btnRenovarPosLogout" class="btn-x" type="button" disabled>Renovar após logout</button>
+          <span class="dica" id="dicaPosLogout">Faça logout primeiro.</span>
+        </div>
+        <div id="vPosLogout"></div>
+      </div>
+      <div class="cartao">
+        <h2>Identidade (/api/me)</h2>
+        <p class="sub">Confere se o id retornado corresponde ao sub do token.</p>
+        <div class="linha">
+          <button id="btnMe" class="btn-x" type="button" disabled>GET /api/me</button>
+          <button id="btnMeSemToken" class="btn-x sec" type="button">GET /api/me sem token</button>
+          <button id="btnMeRefresh" class="btn-x sec" type="button" disabled>GET /api/me usando o refresh token como Bearer</button>
+        </div>
+        <div id="resMe" class="resultado">Aguardando teste.</div>
+        <div id="vMe"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 4 · LISTAS ============ -->
+  <section class="aba-painel" id="aba-listas">
+    <div class="grade">
+      <div class="cartao">
+        <h2>Criar lista</h2>
+        <p class="sub">POST /api/lists com itens iniciais opcionais.</p>
+        <div class="linha">
+          <div class="campo"><label for="inputNomeLista">Nome</label><input id="inputNomeLista" value="Compra da semana"></div>
+          <div class="campo"><label for="selectTipoLista">Tipo</label>
+            <select id="selectTipoLista"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="criarItem1Nome">Item 1 nome</label><input id="criarItem1Nome" value="Café"></div>
+          <div class="campo"><label for="criarItem1Qtd">Qtd</label><input id="criarItem1Qtd" type="number" value="2"></div>
+          <div class="campo"><label for="criarItem1Un">Unidade</label><input id="criarItem1Un" value="un"></div>
+          <div class="campo"><label for="criarItem1Cat">Categoria</label><input id="criarItem1Cat" value="Mercearia"></div>
+          <div class="campo"><label for="criarItem1Preco">Preço</label><input id="criarItem1Preco" type="number" step="0.01" value="18.90"></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="criarItem2Nome">Item 2 nome</label><input id="criarItem2Nome" value="Arroz"></div>
+          <div class="campo"><label for="criarItem2Qtd">Qtd</label><input id="criarItem2Qtd" type="number" value="1"></div>
+          <div class="campo"><label for="criarItem2Un">Unidade</label><input id="criarItem2Un" value="kg"></div>
+          <div class="campo"><label for="criarItem2Cat">Categoria</label><input id="criarItem2Cat" value="Grãos"></div>
+          <div class="campo"><label for="criarItem2Preco">Preço</label><input id="criarItem2Preco" type="number" step="0.01" value="24.50"></div>
+        </div>
+        <div class="linha">
+          <button id="btnCriarLista" class="btn-x" type="button" disabled>Criar — POST /api/lists</button>
+          <span class="dica" id="dicaCriarLista">Faça login primeiro.</span>
+        </div>
+        <div id="destaqueListaAtiva" class="hero" style="display:none;margin-top:8px;">
+          <div class="rotulo">lista ativa</div>
+          <div class="valor" id="valorListaAtiva" style="font-size:18px;word-break:break-all;">—</div>
+          <button id="btnCopiarListaAtiva" class="btn-x sec" type="button" style="margin-top:6px;">Copiar</button>
+        </div>
+        <div id="resCriarLista" class="resultado">Aguardando criação.</div>
+        <div id="vCriarLista"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Consultar listas</h2>
+        <p class="sub">Listagens paginadas com contagem de itens marcados.</p>
+        <div class="linha">
+          <button id="btnListarActive" class="btn-x sec" type="button" disabled>Listar ACTIVE</button>
+          <button id="btnListarArchived" class="btn-x sec" type="button" disabled>Listar ARCHIVED</button>
+          <button id="btnListarTodas" class="btn-x sec" type="button" disabled>Listar todas</button>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="inputBuscaId">id da lista</label><input id="inputBuscaId"></div>
+          <button id="btnBuscarId" class="btn-x sec" type="button" disabled>Buscar por id</button>
+        </div>
+        <div class="dica" id="dicaConsultar">Faça login primeiro.</div>
+        <div id="resultadoListas"></div>
+        <div id="resListas" class="resultado">Nenhuma consulta feita.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Alterar lista</h2>
+        <p class="sub">PATCH aceita apenas os campos enviados; ausente significa não alterar.</p>
+        <div class="linha">
+          <div class="campo"><label for="inputNovoNome">Novo nome</label><input id="inputNovoNome" value="Compra do mês"></div>
+          <button id="btnPatchNome" class="btn-x" type="button" disabled>PATCH nome</button>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="selectStatusLista">Status</label>
+            <select id="selectStatusLista"><option>DRAFT</option><option selected>ACTIVE</option><option>COMPLETED</option><option>ARCHIVED</option></select></div>
+          <button id="btnPatchStatus" class="btn-x" type="button" disabled>PATCH status</button>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="selectTipoPatch">Tipo</label>
+            <select id="selectTipoPatch"><option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option></select></div>
+          <button id="btnPatchTipo" class="btn-x" type="button" disabled>PATCH tipo</button>
+        </div>
+        <div id="resAlterar" class="resultado">Aguardando alteração.</div>
+        <div id="vAlterar"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Excluir lista</h2>
+        <p class="sub">DELETE esperando 204. Após sucesso o id ativo é limpo.</p>
+        <button id="btnDeletarLista" class="btn-x perigo" type="button" disabled>DELETE /api/lists/{id}</button>
+        <span class="dica" id="dicaDeletarLista">Crie ou selecione uma lista.</span>
+        <div id="resDeletarLista" class="resultado">Aguardando.</div>
+        <div id="vDeletarLista"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Isolamento entre usuários</h2>
+        <p class="sub">Busca a lista do primeiro usuário com o token do segundo. O correto é 404.</p>
+        <div class="campo"><label for="textTokenSegundo">access token do segundo usuário</label>
+          <textarea id="textTokenSegundo" placeholder="cole aqui o access token de outro usuário"></textarea></div>
+        <div class="linha" style="margin-top:8px;">
+          <button id="btnIsolamento" class="btn-x" type="button" disabled>Buscar a lista do primeiro com o token do segundo</button>
+          <span class="dica" id="dicaIsolamento">Crie uma lista primeiro.</span>
+        </div>
+        <div id="resIsolamento" class="resultado">Aguardando.</div>
+        <div id="vIsolamento"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Rota inexistente</h2>
+        <p class="sub">Com autenticação, a rota inexistente deve dar 404.</p>
+        <button id="btnNaoExiste" class="btn-x" type="button" disabled>GET /api/naoexiste</button>
+        <span class="dica" id="dicaNaoExiste">Faça login primeiro.</span>
+        <div id="resNaoExiste" class="resultado">Aguardando.</div>
+        <div id="vNaoExiste"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 5 · ITENS ============ -->
+  <section class="aba-painel" id="aba-itens">
+    <div class="grade">
+      <div class="cartao">
+        <h2>Lista em uso</h2>
+        <p class="sub">Id da lista usado nas operações desta aba.</p>
+        <div class="linha">
+          <div class="campo"><label for="inputListaItens">listId</label><input id="inputListaItens"></div>
+          <button id="btnRecarregarItens" class="btn-x" type="button" disabled>Recarregar — GET /api/lists/{id}</button>
+        </div>
+        <span class="dica" id="dicaItens">Crie ou selecione uma lista.</span>
+        <div id="resumoItens" class="resultado">Nenhuma lista carregada.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Adicionar item</h2>
+        <p class="sub">POST /api/lists/{id}/items. Preço e observações são opcionais.</p>
+        <div class="linha">
+          <div class="campo"><label for="addNome">Nome</label><input id="addNome" value="Leite"></div>
+          <div class="campo"><label for="addQtd">Quantidade</label><input id="addQtd" type="number" value="3"></div>
+          <div class="campo"><label for="addUn">Unidade</label><input id="addUn" value="L"></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="addCat">Categoria</label><input id="addCat" value="Laticínios"></div>
+          <div class="campo"><label for="addPreco">Preço (opcional)</label><input id="addPreco" type="number" step="0.01" placeholder="0,00"></div>
+          <div class="campo"><label for="addNotas">Observação (opcional)</label><input id="addNotas" placeholder="ex.: integral"></div>
+        </div>
+        <div class="linha">
+          <button id="btnAdicionarItem" class="btn-x" type="button" disabled>Adicionar — POST /api/lists/{id}/items</button>
+          <span class="dica" id="dicaAdd">Crie ou selecione uma lista.</span>
+        </div>
+        <div id="resAddItem" class="resultado">Aguardando.</div>
+      </div>
+
+      <div class="cartao" style="grid-column: 1 / -1;">
+        <h2>Itens da lista</h2>
+        <p class="sub">Cada ação atualiza a tabela com a resposta da API.</p>
+        <div id="tabelaItensWrap"><p class="muted-txt">Nenhum item carregado.</p></div>
+        <div id="resAcaoItem" class="resultado">Aguardando ação.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Normalização</h2>
+        <p class="sub">Confere se "CAFÉ " vira "cafe" no servidor.</p>
+        <button id="btnTesteNorm" class="btn-x" type="button" disabled>Testar com 'CAFÉ '</button>
+        <span class="dica" id="dicaNorm">Crie ou selecione uma lista.</span>
+        <div id="resNorm" class="resultado">Aguardando.</div>
+        <div id="vNorm"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Acesso direto</h2>
+        <p class="sub">Operações em um item específico informado manualmente.</p>
+        <div class="linha">
+          <div class="campo"><label for="directListId">listId</label><input id="directListId"></div>
+          <div class="campo"><label for="directItemId">itemId</label><input id="directItemId"></div>
+        </div>
+        <div class="linha">
+          <button id="btnDirNome" class="btn-x sec" type="button" disabled>PATCH nome</button>
+          <button id="btnDirQtd" class="btn-x sec" type="button" disabled>PATCH quantidade 5</button>
+          <button id="btnDirChecked" class="btn-x sec" type="button" disabled>PATCH checked</button>
+          <button id="btnDirRemover" class="btn-x perigo" type="button" disabled>DELETE item</button>
+        </div>
+        <div id="resDirecto" class="resultado">Aguardando.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 6 · COMPRA ============ -->
+  <section class="aba-painel" id="aba-compra">
+    <div class="aviso-fixo">Itens marcados entram na despensa; os não marcados viram uma nova lista; o preço pago vai ao histórico. O header Idempotency-Key exige preflight: precisa estar em allowedHeaders no CorsConfig e OPTIONS liberado no SecurityConfig, ou o navegador responde status 0.</div>
+    <div class="grade">
+      <div class="cartao">
+        <h2>Chave de idempotência</h2>
+        <p class="sub">Um GUID v4 é gerado automaticamente ao abrir a aba.</p>
+        <div class="linha">
+          <div class="campo"><label for="inputIdemKey">Idempotency-Key</label><input id="inputIdemKey"></div>
+          <button id="btnGerarKey" class="btn-x sec" type="button">gerar</button>
+          <button id="btnCopiarKey" class="btn-x sec" type="button">copiar</button>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="inputListaCompra">listId para finalizar</label><input id="inputListaCompra"></div>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2>Finalizar compra</h2>
+        <p class="sub">POST /api/lists/{id}/complete com o header Idempotency-Key.</p>
+        <div class="linha">
+          <button id="btnFinalizar" class="btn-x" type="button" disabled>Finalizar — POST /api/lists/{id}/complete</button>
+          <span class="dica" id="dicaFinalizar">Carregue uma lista com itens marcados.</span>
+        </div>
+        <div id="resFinalizar" class="resultado">Aguardando.</div>
+        <div id="cartaoCompra"></div>
+        <button id="btnUsarNovaLista" class="btn-x sec" type="button" disabled>usar como lista atual</button>
+      </div>
+
+      <div class="cartao">
+        <h2>Verificação de idempotência</h2>
+        <p class="sub">Repete com a mesma chave e com outra chave para validar as respostas.</p>
+        <div class="linha">
+          <button id="btnRepetirMesma" class="btn-x" type="button" disabled>Repetir com a MESMA chave</button>
+        </div>
+        <div id="vMesma"></div>
+        <div class="linha">
+          <button id="btnChaveDiferente" class="btn-x" type="button" disabled>Finalizar com chave DIFERENTE</button>
+        </div>
+        <div id="vDiferente"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Regra de negócio</h2>
+        <p class="sub">Lista sem itens marcados deve retornar 400 com a mensagem da regra.</p>
+        <button id="btnFinalizarVazia" class="btn-x" type="button" disabled>Finalizar lista sem itens marcados</button>
+        <span class="dica" id="dicaVazia">Crie ou selecione uma lista.</span>
+        <div id="resVazia" class="resultado">Aguardando.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 7 · DESPENSA ============ -->
+  <section class="aba-painel" id="aba-despensa">
+    <div class="grade">
+      <div class="cartao" style="grid-column: 1 / -1;">
+        <h2>Consultar despensa</h2>
+        <p class="sub">Filtros opcionais por status e local de armazenagem.</p>
+        <div class="linha">
+          <div class="campo"><label for="filtroStatusPantry">Status</label>
+            <select id="filtroStatusPantry"><option value="">todos</option><option>OK</option><option>LOW</option><option>CRITICAL</option></select></div>
+          <div class="campo"><label for="filtroLocPantry">Location</label>
+            <select id="filtroLocPantry"><option value="">todos</option><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
+          <button id="btnListarPantry" class="btn-x" type="button" disabled>GET /api/pantry</button>
+          <button id="btnResumoPantry" class="btn-x sec" type="button" disabled>GET /api/pantry/summary</button>
+          <span class="dica" id="dicaPantry">Faça login primeiro.</span>
+        </div>
+        <div id="tabelaPantryWrap"><p class="muted-txt">Nenhuma consulta feita.</p></div>
+        <div id="resPantry" class="resultado">Aguardando.</div>
+        <div id="resumoPantryCartoes"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Criar item na despensa</h2>
+        <p class="sub">POST /api/pantry esperando 201.</p>
+        <div class="linha">
+          <div class="campo"><label for="pNome">Nome</label><input id="pNome" value="Açúcar"></div>
+          <div class="campo"><label for="pQtd">Quantidade</label><input id="pQtd" type="number" value="2"></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="pUn">Unidade</label><input id="pUn" value="kg"></div>
+          <div class="campo"><label for="pCat">Categoria</label><input id="pCat" value="Mercearia"></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="pLoc">Location</label>
+            <select id="pLoc"><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
+          <div class="campo"><label for="pMin">minQuantity</label><input id="pMin" type="number" value="4"></div>
+        </div>
+        <button id="btnCriarPantry" class="btn-x" type="button" disabled>POST /api/pantry</button>
+        <span class="dica" id="dicaCriarPantry">Faça login primeiro.</span>
+        <div id="resCriarPantry" class="resultado">Aguardando.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Buscar, editar e excluir</h2>
+        <p class="sub">Use o pantryId selecionado na tabela ou informe manualmente.</p>
+        <div class="linha">
+          <div class="campo"><label for="inputPantryId">pantryId</label><input id="inputPantryId"></div>
+          <button id="btnBuscarPantry" class="btn-x sec" type="button" disabled>GET /api/pantry/{id}</button>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="pEditNome">Nome (vazio = não altera)</label><input id="pEditNome"></div>
+          <div class="campo"><label for="pEditQtd">Quantidade</label><input id="pEditQtd" type="number"></div>
+          <div class="campo"><label for="pEditUn">Unidade</label><input id="pEditUn"></div>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="pEditCat">Categoria</label><input id="pEditCat"></div>
+          <div class="campo"><label for="pEditLoc">Location</label>
+            <select id="pEditLoc"><option value="">não alterar</option><option>PANTRY</option><option>FRIDGE</option><option>FREEZER</option><option>CLEANING</option></select></div>
+          <div class="campo"><label for="pEditMin">minQuantity</label><input id="pEditMin" type="number"></div>
+        </div>
+        <div class="linha">
+          <button id="btnEditarPantry" class="btn-x sec" type="button" disabled>PATCH /api/pantry/{id}</button>
+          <div class="campo" style="max-width:140px;"><label for="pAjusteQtd">nova quantidade</label><input id="pAjusteQtd" type="number" value="5"></div>
+          <button id="btnAjustarQtd" class="btn-x sec" type="button" disabled>PATCH /api/pantry/{id}/quantity</button>
+        </div>
+        <div class="linha">
+          <button id="btnExcluirPantry" class="btn-x perigo" type="button" disabled>DELETE /api/pantry/{id}</button>
+          <button id="btnRepor" class="btn-x" type="button" disabled>POST /api/pantry/{id}/repurchase</button>
+        </div>
+        <span class="dica" id="dicaPantryId">Selecione um item da despensa.</span>
+        <div id="resPantryAcao" class="resultado">Aguardando.</div>
+        <div id="vRepor"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Teste de status</h2>
+        <p class="sub">Cria item com quantidade 2 e mínimo 4, depois ajusta para 5 e 7 conferindo o status.</p>
+        <button id="btnTesteStatus" class="btn-x" type="button" disabled>Executar teste de status</button>
+        <span class="dica" id="dicaTesteStatus">Faça login primeiro.</span>
+        <div id="resTesteStatus" class="resultado">Aguardando.</div>
+        <div id="vTesteStatus"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 8 · HISTÓRICO ============ -->
+  <section class="aba-painel" id="aba-historico">
+    <div class="grade">
+      <div class="cartao">
+        <h2>Compras finalizadas</h2>
+        <p class="sub">GET /api/history com paginação por cursor.</p>
+        <div class="linha">
+          <button id="btnHistorico2" class="btn-x" type="button" disabled>GET /api/history?size=2</button>
+          <button id="btnHistoricoProxima" class="btn-x sec" type="button" disabled>Carregar próxima página</button>
+          <button id="btnHistorico20" class="btn-x sec" type="button" disabled>GET /api/history?size=20</button>
+        </div>
+        <span class="dica" id="dicaHistorico">Faça login primeiro.</span>
+        <div id="listaHistorico"></div>
+        <div id="resHistorico" class="resultado">Aguardando.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Gasto mensal</h2>
+        <p class="sub">Meses sem compras aparecem com total zero de propósito.</p>
+        <div class="linha">
+          <button id="btnMensal" class="btn-x" type="button" disabled>GET /api/history/monthly-spend</button>
+          <button id="btnTotalPeriodo" class="btn-x sec" type="button" disabled>Total do período</button>
+        </div>
+        <span class="dica" id="dicaMensal">Faça login primeiro.</span>
+        <div id="listaMensal"></div>
+        <div id="resTotalPeriodo" class="resultado">Aguardando.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA 9 · LOG ============ -->
+  <section class="aba-painel" id="aba-log">
+    <div class="cartao">
+      <h2>Log da sessão</h2>
+      <p class="sub">Cada chamada à API, com horário, status e tempo. Clique para ver o corpo.</p>
+      <div class="linha">
+        <button id="btnLimparLog" class="btn-x sec" type="button">Limpar log</button>
+        <button id="btnImprimirLog" class="btn-x sec" type="button">Imprimir relatório</button>
+      </div>
+      <div id="listaLog"><p class="muted-txt">Nenhuma chamada ainda.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape" id="rodapeResumo">
+  <span id="resumoUltima">Nenhuma chamada ainda.</span>
+  <button id="btnAbrirLog" class="btn-x sec" type="button">Abrir log</button>
+</footer>
+
+<script>
+/* ==========================================================
+   ESTADO GLOBAL
+   Tokens ficam somente em memória. Apenas baseUrl e
+   googleClientId são persistidos em localStorage.
+   ========================================================== */
+const STATE = {
+  baseUrl: 'http://localhost:8080',
+  googleClientId: '',
+  accessToken: null,
+  refreshToken: null,
+  refreshAnterior: null,
+  userEmail: null,
+  userSub: null,
+  userType: null,
+  userExp: null,
+  listId: null,
+  lastItemId: null,
+  lastPantryId: null,
+  idempotencyKey: '',
+  historyCursor: null,
+  segundoToken: null,
+  log: [],
+  ultimaCompra: null,
+  ultimaCompraChave: null,
+  ultimoAntigoRefresh: null,
+  listaCarregada: null,
+  ultimaResposta: null,
+  listaAtivaTabela: []
+};
+
+const LS_BASE = 'hartura_console_baseUrl';
+const LS_GOOGLE = 'hartura_console_googleClientId';
+
+/* ==========================================================
+   UTILITÁRIOS
+   ========================================================== */
+
+/** Escapa texto antes de inserir como HTML. */
+function esc(valor) {
+  return String(valor == null ? '' : valor)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/** Retorna o elemento pelo id ou null, sem lançar erro. */
+function $(id) { return document.getElementById(id); }
+
+/** Define o texto de um elemento se ele existir. */
+function setTexto(id, texto) {
+  const el = $(id);
+  if (el) el.textContent = texto;
+}
+
+/** Define o HTML de um elemento se ele existir. */
+function setHtml(id, html) {
+  const el = $(id);
+  if (el) el.innerHTML = html;
+}
+
+/** Habilita ou desabilita um botão pelo id. */
+function habilitar(id, ativo) {
+  const el = $(id);
+  if (el) el.disabled = !ativo;
+}
+
+/** Mostra ou esconde a dica ao lado de um controle. */
+function setDica(id, texto) {
+  const el = $(id);
+  if (el) { el.textContent = texto || ''; el.style.display = texto ? '' : 'none'; }
+}
+
+/** Formata data ISO em texto legível pt-BR. */
+function formatarData(valor) {
+  if (valor == null || valor === '') return '—';
+  if (typeof valor === 'number') {
+    // exp em segundos (JWT) ou ms
+    const ms = valor < 1e12 ? valor * 1000 : valor;
+    return new Date(ms).toLocaleString('pt-BR');
+  }
+  const d = new Date(valor);
+  return isNaN(d.getTime()) ? String(valor) : d.toLocaleString('pt-BR');
+}
+
+/** Formata número em moeda brasileira. */
+function formatarMoeda(valor) {
+  const n = Number(valor);
+  if (isNaN(n)) return '—';
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+/** Trunca token: 25 primeiros + 10 últimos caracteres. */
+function truncar(token) {
+  if (!token) return '—';
+  if (token.length <= 40) return token;
+  return token.slice(0, 25) + '…' + token.slice(-10);
+}
+
+/** Gera um GUID v4 usando crypto quando disponível. */
+function gerarGuidV4() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  (window.crypto || window.msCrypto).getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
+
+/** Decodifica o payload de um JWT (base64url). Retorna null se não for JWT. */
+function decodificarJwt(token) {
+  try {
+    if (!token || token.split('.').length !== 3) return null;
+    const partes = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = partes + '='.repeat((4 - partes.length % 4) % 4);
+    const json = decodeURIComponent(atob(pad).split('').map(c =>
+      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Mostra o aviso discreto de renovação automática por 3 segundos. */
+function avisarRenovacao() {
+  const t = $('toastAuto');
+  if (!t) return;
+  t.classList.add('ativo');
+  setTimeout(() => t.classList.remove('ativo'), 3000);
+}
+
+/** Cria um veredito visual (ok, aviso, falha, cinza) em um elemento. */
+function renderVeredito(id, tipo, texto) {
+  const classes = { ok: 'v-ok', aviso: 'v-aviso', falha: 'v-falha', cinza: 'v-cinza' };
+  setHtml(id, '<div class="veredito ' + (classes[tipo] || 'v-cinza') + '">' + esc(texto) + '</div>');
+}
+
+/** Atualiza o rodapé com o resumo da última chamada. */
+function atualizarRodape(entrada) {
+  if (!entrada) return;
+  setTexto('resumoUltima', entrada.metodo + ' ' + entrada.caminho + ' · status ' + entrada.status + ' · ' + entrada.tempoMs + ' ms');
+}
+
+/** Renderiza o resultado de uma chamada num elemento de texto. */
+function mostrarResultado(id, r) {
+  const el = $(id);
+  if (!el) return;
+  if (r.status === 0) {
+    el.textContent = mensagemStatusZero();
+    return;
+  }
+  const corpo = r.data !== null && r.data !== undefined ? JSON.stringify(r.data, null, 2) : (r.texto || '(sem corpo)');
+  el.textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + corpo;
+}
+
+/** Texto explicativo do status 0 (falha de rede / CORS). */
+function mensagemStatusZero() {
+  return 'Requisição não saiu do navegador (status 0 · Failed to fetch). Causas prováveis, em ordem:\n' +
+    '(a) header customizado como Idempotency-Key exige preflight OPTIONS: o backend precisa liberar o header em allowedHeaders e permitir OPTIONS no Spring Security;\n' +
+    '(b) a origem desta página não está em CORS_ORIGINS do backend;\n' +
+    '(c) backend fora do ar ou URL errada.';
+}
+
+/* ==========================================================
+   FUNÇÃO CENTRAL DE API
+   Única função que faz chamadas HTTP. Trata token,
+   refresh automático, log e erros de rede.
+   ========================================================== */
+async function api(method, path, body, opts) {
+  opts = opts || {};
+  const base = (STATE.baseUrl || '').replace(/\/+$/, '');
+  const caminho = path.startsWith('/') ? path : '/' + path;
+  const url = base + caminho;
+
+  const headers = {};
+  if (opts.auth !== false && STATE.accessToken) headers['Authorization'] = 'Bearer ' + STATE.accessToken;
+  if (body !== undefined && body !== null) headers['Content-Type'] = 'application/json';
+  if (opts.headers) Object.assign(headers, opts.headers);
+
+  const init = { method: method, headers: headers };
+  if (body !== undefined && body !== null) init.body = JSON.stringify(body);
+
+  const inicio = performance.now();
+  let resposta;
+  let texto = '';
+  let status = 0;
+  let ok = false;
+  let data = null;
+
+  try {
+    resposta = await fetch(url, init);
+    status = resposta.status;
+    ok = resposta.ok;
+    texto = await resposta.text();
+    try { data = texto ? JSON.parse(texto) : null; } catch (e) { data = null; }
+  } catch (erroRede) {
+    status = 0;
+    ok = false;
+    texto = 'Failed to fetch';
+    data = null;
+  }
+
+  const tempoMs = Math.round(performance.now() - inicio);
+
+  // Renovação automática: 401, não é rota /auth/, não é auth:false, há refresh token
+  if (status === 401 && opts.auth !== false && caminho.indexOf('/auth/') !== 0 && STATE.refreshToken && !opts._repetiu) {
+    const antes = STATE.refreshToken;
+    const rr = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshToken }, { auth: false, _interno: true });
+    if (rr.ok && rr.data && rr.data.accessToken) {
+      STATE.refreshAnterior = antes;
+      STATE.accessToken = rr.data.accessToken;
+      STATE.refreshToken = rr.data.refreshToken;
+      aplicarDadosToken(STATE.accessToken);
+      avisarRenovacao();
+      return api(method, path, body, Object.assign({}, opts, { _repetiu: true }));
+    }
+  }
+
+  const entrada = {
+    hora: new Date().toLocaleTimeString('pt-BR'),
+    metodo: method,
+    caminho: caminho,
+    status: status,
+    tempoMs: tempoMs,
+    corpo: data !== null ? data : texto
+  };
+  if (!opts._interno) {
+    STATE.log.push(entrada);
+    atualizarRodape(entrada);
+    renderLog();
+  }
+
+  return { status: status, ok: ok, data: data, texto: texto, tempoMs: tempoMs };
+}
+
+/* ==========================================================
+   SESSÃO: aplica claims do access token na UI
+   ========================================================== */
+
+/** Decodifica o access token e atualiza STATE e painéis. */
+function aplicarDadosToken(token) {
+  const payload = decodificarJwt(token) || {};
+  STATE.userSub = payload.sub || null;
+  STATE.userEmail = payload.email || null;
+  STATE.userType = payload.type || null;
+  STATE.userExp = payload.exp || null;
+  atualizarSelo();
+  atualizarCamposSessao();
+  atualizarPermissoes();
+}
+
+/** Atualiza o selo "logado: email" no cabeçalho. */
+function atualizarSelo() {
+  const selo = $('seloSessao');
+  if (!selo) return;
+  if (STATE.accessToken) {
+    selo.textContent = 'logado: ' + (STATE.userEmail || STATE.userSub || 'usuário');
+    selo.style.background = '#e4f3ec';
+  } else {
+    selo.textContent = 'sem sessão';
+    selo.style.background = '#eee';
+  }
+}
+
+/** Atualiza tabela de claims, truncamento e contagem regressiva. */
+function atualizarCamposSessao() {
+  setTexto('accTruncado', truncar(STATE.accessToken));
+  setTexto('refTruncado', truncar(STATE.refreshToken));
+  setTexto('cSub', STATE.userSub || '—');
+  setTexto('cEmail', STATE.userEmail || '—');
+  setTexto('cType', STATE.userType || '—');
+  setTexto('cExp', STATE.userExp ? formatarData(STATE.userExp) : '—');
+  habilitar('btnCopiarAcc', !!STATE.accessToken);
+  habilitar('btnCopiarRef', !!STATE.refreshToken);
+  habilitar('btnCopiarChave', !!STATE.userSub);
+  const chave = STATE.userSub ? 'hartura:refresh:' + STATE.userSub + ':' + (refreshJti() || '{jti}') : 'hartura:refresh:{sub}:{jti}';
+  setTexto('chaveRedis', chave);
+  const refJwt = decodificarJwt(STATE.refreshToken);
+  setTexto('refInfo', STATE.refreshToken
+    ? (refJwt && refJwt.jti ? 'jti decodificado: ' + refJwt.jti : 'token opaco, sem payload decodificável')
+    : 'Sem refresh token.');
+}
+
+/** Extrai jti do refresh token quando for JWT. */
+function refreshJti() {
+  const p = decodificarJwt(STATE.refreshToken);
+  return p && p.jti ? p.jti : null;
+}
+
+/** Atualiza a contagem regressiva do access token. */
+function atualizarExpiracao() {
+  const el = $('expiraEm');
+  if (!el) return;
+  if (!STATE.userExp) { el.textContent = 'expira em —'; el.className = 'pill p-cinza'; return; }
+  const segs = STATE.userExp - Math.floor(Date.now() / 1000);
+  if (segs <= 0) {
+    el.textContent = 'expirado';
+    el.style.color = 'var(--vermelho)';
+    return;
+  }
+  const min = (segs / 60).toFixed(1);
+  el.textContent = 'expira em ' + min + ' min';
+  el.style.color = segs < 120 ? 'var(--vermelho)' : 'var(--accent)';
+}
+
+/** Habilita botões que dependem do token ou da lista. */
+function atualizarPermissoes() {
+  const logado = !!STATE.accessToken;
+  const comLista = !!STATE.listId;
+  const comItemLista = !!STATE.listaCarregada;
+
+  habilitar('btnLogin', !!( $('textIdToken') && $('textIdToken').value.trim()));
+  habilitar('btnIrSessao', logado);
+  setDica('dicaIrSessao', logado ? '' : 'Faça login primeiro.');
+  setDica('dicaLogin', logado ? 'Logado.' : 'Cole um idToken para habilitar.');
+
+  habilitar('btnRotacionar', logado && !!STATE.refreshToken);
+  habilitar('btnReenviarAntigo', !!STATE.refreshAnterior);
+  setDica('dicaAntigo', STATE.refreshAnterior ? '' : 'Rotacione primeiro.');
+  habilitar('btnLogout', logado && !!STATE.refreshToken);
+  habilitar('btnRenovarPosLogout', !!STATE.ultimoLogoutEfetuado);
+  setDica('dicaPosLogout', STATE.ultimoLogoutEfetuado ? '' : 'Faça logout primeiro.');
+  setDica('dicaRotacionar', logado ? '' : 'Faça login primeiro.');
+  setDica('dicaLogout', logado ? '' : 'Faça login primeiro.');
+  habilitar('btnMe', logado);
+  habilitar('btnMeRefresh', !!STATE.refreshToken);
+  habilitar('btnMeSemToken', true);
+
+  habilitar('btnCriarLista', logado);
+  setDica('dicaCriarLista', logado ? '' : 'Faça login primeiro.');
+  habilitar('btnListarActive', logado);
+  habilitar('btnListarArchived', logado);
+  habilitar('btnListarTodas', logado);
+  habilitar('btnBuscarId', logado && !!$('inputBuscaId').value.trim());
+  setDica('dicaConsultar', logado ? '' : 'Faça login primeiro.');
+
+  habilitar('btnPatchNome', comLista);
+  habilitar('btnPatchStatus', comLista);
+  habilitar('btnPatchTipo', comLista);
+  habilitar('btnDeletarLista', comLista);
+  setDica('dicaDeletarLista', comLista ? '' : 'Crie ou selecione uma lista.');
+  habilitar('btnIsolamento', comLista && logado);
+  setDica('dicaIsolamento', comLista ? '' : 'Crie uma lista primeiro.');
+  habilitar('btnNaoExiste', logado);
+  setDica('dicaNaoExiste', logado ? '' : 'Faça login primeiro.');
+
+  habilitar('btnRecarregarItens', comLista && logado);
+  habilitar('btnAdicionarItem', comLista && logado);
+  setDica('dicaAdd', comLista ? '' : 'Crie ou selecione uma lista.');
+  setDica('dicaItens', comLista ? '' : 'Crie ou selecione uma lista.');
+  habilitar('btnTesteNorm', comLista && logado);
+  setDica('dicaNorm', comLista ? '' : 'Crie ou selecione uma lista.');
+  habilitar('btnDirNome', logado && !!$('directListId').value && !!$('directItemId').value);
+  habilitar('btnDirQtd', logado && !!$('directListId').value && !!$('directItemId').value);
+  habilitar('btnDirChecked', logado && !!$('directListId').value && !!$('directItemId').value);
+  habilitar('btnDirRemover', logado && !!$('directListId').value && !!$('directItemId').value);
+
+  habilitar('btnFinalizar', comLista && logado && comItemLista);
+  setDica('dicaFinalizar', comItemLista ? '' : 'Carregue uma lista com itens marcados.');
+  habilitar('btnRepetirMesma', !!STATE.ultimaCompra);
+  habilitar('btnChaveDiferente', !!STATE.ultimaCompra);
+  habilitar('btnFinalizarVazia', comLista && logado);
+  setDica('dicaVazia', comLista ? '' : 'Crie ou selecione uma lista.');
+  habilitar('btnUsarNovaLista', !!(STATE.ultimaCompra && STATE.ultimaCompra.nextListId));
+
+  habilitar('btnListarPantry', logado);
+  habilitar('btnResumoPantry', logado);
+  habilitar('btnCriarPantry', logado);
+  setDica('dicaPantry', logado ? '' : 'Faça login primeiro.');
+  setDica('dicaCriarPantry', logado ? '' : 'Faça login primeiro.');
+  const temPantry = !!STATE.lastPantryId || !!$('inputPantryId').value.trim();
+  habilitar('btnBuscarPantry', logado && temPantry);
+  habilitar('btnEditarPantry', logado && temPantry);
+  habilitar('btnAjustarQtd', logado && temPantry);
+  habilitar('btnExcluirPantry', logado && temPantry);
+  habilitar('btnRepor', logado && temPantry);
+  setDica('dicaPantryId', temPantry ? '' : 'Selecione um item da despensa.');
+  habilitar('btnTesteStatus', logado);
+  setDica('dicaTesteStatus', logado ? '' : 'Faça login primeiro.');
+
+  habilitar('btnHistorico2', logado);
+  habilitar('btnHistorico20', logado);
+  habilitar('btnHistoricoProxima', logado && !!STATE.historyCursor);
+  habilitar('btnMensal', logado);
+  habilitar('btnTotalPeriodo', logado);
+  setDica('dicaHistorico', logado ? '' : 'Faça login primeiro.');
+  setDica('dicaMensal', logado ? '' : 'Faça login primeiro.');
+
+  habilitar('btnCopiarListaAtiva', comLista);
+  habilitar('btnBuscarId', logado && !!$('inputBuscaId').value.trim());
+  habilitar('btnCopiarKey', !!STATE.idempotencyKey);
+  atualizarExpiracao();
+}
+
+/* ==========================================================
+   ABAS: mostrarAba(nome)
+   ========================================================== */
+
+/** Mostra apenas a aba indicada e marca o botão ativo. */
+function mostrarAba(nome) {
+  document.querySelectorAll('.aba-painel').forEach(p => p.classList.remove('ativa'));
+  document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
+  const painel = $('aba-' + nome);
+  if (painel) painel.classList.add('ativa');
+  const botao = document.querySelector('.aba[data-aba="' + nome + '"]');
+  if (botao) botao.classList.add('ativa');
+  if (nome === 'compra' && !STATE.idempotencyKey) gerarChaveIdempotencia();
+  if (nome === 'log') renderLog();
+}
+
+/* ==========================================================
+   ABA 1 · CONEXÃO
+   ========================================================== */
+
+/** Consulta /actuator/health e mostra mongo e redis se houver components. */
+async function testarHealth() {
+  const r = await api('GET', '/actuator/health', null, { auth: false });
+  if (r.status === 0) { $('resHealth').textContent = mensagemStatusZero(); renderDiagnostico(); return; }
+  let texto = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n';
+  texto += r.data && r.data.status ? 'status: ' + r.data.status : (r.texto || '(sem corpo)');
+  if (r.data && r.data.components) {
+    const c = r.data.components;
+    texto += '\nmongo: ' + (c.mongo ? c.mongo.status : 'não informado');
+    texto += '\nredis: ' + (c.redis ? c.redis.status : 'não informado');
+  }
+  $('resHealth').textContent = texto;
+  renderDiagnostico();
+}
+
+/** Consulta /actuator/info; 404 é aceitável. */
+async function testarInfo() {
+  const r = await api('GET', '/actuator/info', null, { auth: false });
+  const el = $('resInfo');
+  if (r.status === 0) { el.textContent = mensagemStatusZero(); return; }
+  if (r.status === 404) {
+    el.innerHTML = '<span class="muted-txt">HTTP 404 · endpoint não exposto — aceitável</span>';
+    return;
+  }
+  el.textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + (r.data ? JSON.stringify(r.data, null, 2) : r.texto);
+}
+
+/** Injeta o script do Google Identity Services uma única vez. */
+function carregarScriptGoogle() {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.accounts && google.accounts.id) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Falha ao carregar o script do Google'));
+    document.head.appendChild(s);
+  });
+}
+
+/** Renderiza o botão oficial do Google nos containers existentes. */
+function renderizarBotaoGoogle() {
+  if (!window.google || !google.accounts || !google.accounts.id) return;
+  if (!STATE.googleClientId) return;
+  google.accounts.id.initialize({
+    client_id: STATE.googleClientId,
+    callback: (resposta) => {
+      if (resposta && resposta.credential) {
+        $('textIdToken').value = resposta.credential;
+        atualizarContador();
+        atualizarPermissoes();
+        fazerLogin();
+      }
+    }
+  });
+  ['googleBtnHolder', 'googleBtnLogin'].forEach(id => {
+    const holder = $(id);
+    if (holder) {
+      holder.innerHTML = '';
+      google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', text: 'signin_with' });
+    }
+  });
+}
+
+/** Carrega o script do Google sob clique e atualiza o indicador. */
+async function carregarGoogleClick() {
+  try {
+    await carregarScriptGoogle();
+    setTexto('statusGoogle', 'carregado');
+    $('statusGoogle').className = 'pill p-ok';
+    renderizarBotaoGoogle();
+    renderDiagnostico();
+    if (!STATE.googleClientId) setTexto('dicaGoogleClient', 'Informe o Google Client ID no cabeçalho para renderizar o botão.');
+    else setTexto('dicaGoogleClient', '');
+    atualizarSelo();
+  } catch (e) {
+    setTexto('statusGoogle', 'falha ao carregar');
+    $('statusGoogle').className = 'pill p-low';
+    if (window.skipUI) skipUI.toast('Não foi possível carregar o script do Google.', { type: 'error' });
+  }
+}
+
+/** Renderiza as três checagens do diagnóstico. */
+function renderDiagnostico() {
+  const checks = [
+    { nome: 'URL do backend configurada', ok: !!STATE.baseUrl },
+    { nome: 'script do Google carregado', ok: !!(window.google && google.accounts && google.accounts.id) },
+    { nome: 'sessão ativa', ok: !!STATE.accessToken }
+  ];
+  const html = checks.map(c =>
+    '<div class="linha"><span class="pill ' + (c.ok ? 'p-ok' : 'p-low') + '">' + (c.ok ? '● OK' : '● Atenção') + '</span> ' + esc(c.nome) + '</div>'
+  ).join('');
+  setHtml('diagLista', html);
+}
+
+/* ==========================================================
+   ABA 2 · LOGIN
+   ========================================================== */
+
+/** Atualiza o contador de caracteres do idToken. */
+function atualizarContador() {
+  const v = $('textIdToken').value;
+  setTexto('contadorIdToken', String(v.length));
+}
+
+/** Faz POST /auth/google com o idToken informado. */
+async function fazerLogin() {
+  const idToken = $('textIdToken').value.trim();
+  if (!idToken) return;
+  const r = await api('POST', '/auth/google', { idToken: idToken }, { auth: false });
+  if (r.status === 0) { $('resLogin').textContent = mensagemStatusZero(); return; }
+  if (r.ok && r.data && r.data.accessToken) {
+    STATE.accessToken = r.data.accessToken;
+    STATE.refreshToken = r.data.refreshToken;
+    STATE.refreshAnterior = null;
+    STATE.ultimoLogoutEfetuado = false;
+    aplicarDadosToken(STATE.accessToken);
+    $('resLogin').textContent = 'HTTP ' + r.status + ' · login efetuado. Tokens guardados só em memória.';
+    if (window.skipUI) skipUI.toast('Login efetuado.', { type: 'success' });
+  } else {
+    const msg = r.data && (r.data.message || r.data.error) ? r.data.message || r.data.error : (r.texto || 'sem corpo');
+    $('resLogin').textContent = 'HTTP ' + r.status + ' · ' + msg;
+    if (window.skipUI) skipUI.toast('Login recusado pelo backend.', { type: 'error' });
+  }
+  renderPayload();
+  atualizarSelo();
+  atualizarCamposSessao();
+  atualizarPermissoes();
+}
+
+/** Mostra o payload decodificado do access token na aba Login. */
+function renderPayload() {
+  const p = decodificarJwt(STATE.accessToken);
+  setTexto('resPayload', p ? JSON.stringify(p, null, 2) : 'Nenhum token decodificado.');
+}
+
+/* ==========================================================
+   ABA 3 · SESSÃO
+   ========================================================== */
+
+/** Copia um texto para a área de transferência e confirma com toast. */
+function copiarTexto(texto, mensagem) {
+  if (!texto) return;
+  const fim = function () { if (window.skipUI) skipUI.toast(mensagem || 'Copiado.', { type: 'success' }); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(fim).catch(function () { fim(); });
+  } else { fim(); }
+}
+
+/** Rotaciona o refresh token e confere se o par é novo. */
+async function rotacionarToken() {
+  const antigo = STATE.refreshToken;
+  const r = await api('POST', '/auth/refresh', { refreshToken: antigo }, { auth: false });
+  if (r.status === 0) { renderVeredito('vRotacionar', 'falha', mensagemStatusZero()); return; }
+  if (r.status === 200 && r.data && r.data.accessToken && r.data.refreshToken) {
+    const diferente = r.data.refreshToken !== antigo;
+    STATE.refreshAnterior = antigo;
+    STATE.accessToken = r.data.accessToken;
+    STATE.refreshToken = r.data.refreshToken;
+    aplicarDadosToken(STATE.accessToken);
+    renderVeredito('vRotacionar', diferente ? 'ok' : 'falha',
+      diferente ? 'PASSOU · HTTP 200 com par novo e diferente' : 'FALHA · refresh token não mudou');
+  } else {
+    renderVeredito('vRotacionar', 'falha', 'FALHA · esperado 200, veio ' + r.status);
+  }
+  atualizarCamposSessao();
+  atualizarPermissoes();
+}
+
+/** Reenvia o refresh token antigo; esperado 401. */
+async function reenviarAntigo() {
+  if (!STATE.refreshAnterior) return;
+  const r = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshAnterior }, { auth: false });
+  if (r.status === 0) { renderVeredito('vAntigo', 'falha', mensagemStatusZero()); return; }
+  if (r.status === 401) renderVeredito('vAntigo', 'ok', 'PASSOU · token antigo rejeitado (401)');
+  else renderVeredito('vAntigo', 'falha', 'FALHA · esperado 401, veio ' + r.status);
+}
+
+/** Faz logout; esperado 204. */
+async function fazerLogout() {
+  const r = await api('POST', '/auth/logout', { refreshToken: STATE.refreshToken }, { auth: false });
+  if (r.status === 0) { renderVeredito('vLogout', 'falha', mensagemStatusZero()); return; }
+  if (r.status === 204) {
+    renderVeredito('vLogout', 'ok', 'PASSOU · HTTP 204 no logout');
+    STATE.ultimoLogoutEfetuado = true;
+  } else {
+    renderVeredito('vLogout', 'falha', 'FALHA · esperado 204, veio ' + r.status);
+  }
+  atualizarPermissoes();
+}
+
+/** Tenta renovar após logout; esperado 401. */
+async function renovarPosLogout() {
+  const r = await api('POST', '/auth/refresh', { refreshToken: STATE.refreshToken }, { auth: false });
+  if (r.status === 0) { renderVeredito('vPosLogout', 'falha', mensagemStatusZero()); return; }
+  if (r.status === 401) renderVeredito('vPosLogout', 'ok', 'PASSOU · refresh revogado (401)');
+  else renderVeredito('vPosLogout', 'falha', 'FALHA · esperado 401, veio ' + r.status);
+}
+
+/** Chama /api/me e confere o id com o sub do token. */
+async function testarMe() {
+  const r = await api('GET', '/api/me');
+  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
+  $('resMe').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms\n' + (r.data ? JSON.stringify(r.data, null, 2) : r.texto);
+  if (r.ok && r.data) {
+    const confere = r.data.id === STATE.userSub;
+    renderVeredito('vMe', confere ? 'ok' : 'falha', confere ? 'sub confere' : 'divergência entre id e sub');
+  } else {
+    renderVeredito('vMe', 'falha', 'FALHA · /api/me respondeu ' + r.status);
+  }
+}
+
+/** Chama /api/me sem token; esperado 401. */
+async function testarMeSemToken() {
+  const r = await api('GET', '/api/me', null, { auth: false });
+  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
+  $('resMe').textContent = 'HTTP ' + r.status + ' · sem Authorization\n' + (r.texto || '');
+  renderVeredito('vMe', r.status === 401 ? 'ok' : 'falha', r.status === 401 ? 'PASSOU · 401 sem token' : 'FALHA · esperado 401, veio ' + r.status);
+}
+
+/** Usa o refresh token como Bearer; esperado 401. */
+async function testarMeComRefresh() {
+  const r = await api('GET', '/api/me', null, { auth: false, headers: { Authorization: 'Bearer ' + STATE.refreshToken } });
+  if (r.status === 0) { $('resMe').textContent = mensagemStatusZero(); return; }
+  $('resMe').textContent = 'HTTP ' + r.status + ' · refresh token usado como Bearer\n' + (r.texto || '');
+  if (r.status === 401) renderVeredito('vMe', 'ok', 'PASSOU · refresh token não autentica como access');
+  else if (r.status === 200) renderVeredito('vMe', 'falha', 'ALERTA CRÍTICO · falta a checagem de type=access no JwtAuthenticationFilter');
+  else renderVeredito('vMe', 'falha', 'FALHA · esperado 401, veio ' + r.status);
+}
+
+/* ==========================================================
+   ABA 4 · LISTAS
+   ========================================================== */
+
+/** Monta o array de itens iniciais a partir dos campos da aba. */
+function coletarItensIniciais() {
+  const itens = [];
+  [['criarItem1'], ['criarItem2']].forEach(function (g) {
+    const p = g[0];
+    const nome = $(p + 'Nome') ? $(p + 'Nome').value.trim() : '';
+    if (!nome) return;
+    itens.push({
+      name: nome,
+      quantity: Number($(p + 'Qtd').value) || 1,
+      unit: $(p + 'Un').value.trim() || 'un',
+      category: $(p + 'Cat').value.trim() || 'Geral',
+      notes: null,
+      price: Number($(p + 'Preco').value) || null
+    });
+  });
+  return itens;
+}
+
+/** Cria uma lista com os itens iniciais informados. */
+async function criarLista() {
+  const body = {
+    name: $('inputNomeLista').value.trim() || 'Compra da semana',
+    type: $('selectTipoLista').value,
+    items: coletarItensIniciais()
+  };
+  const r = await api('POST', '/api/lists', body);
+  if (r.status === 0) { $('resCriarLista').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resCriarLista', r);
+  if (r.status === 201 && r.data && r.data.id) {
+    STATE.listId = r.data.id;
+    setTexto('valorListaAtiva', 'lista ativa: ' + STATE.listId);
+    $('destaqueListaAtiva').style.display = '';
+    renderVeredito('vCriarLista', 'ok', 'PASSOU · lista criada com HTTP 201');
+    preencherListaEmUso(STATE.listId);
+    if (window.skipUI) skipUI.toast('Lista criada e definida como ativa.', { type: 'success' });
+    atualizarPermissoes();
+  } else {
+    renderVeredito('vCriarLista', 'falha', 'FALHA · esperado 201, veio ' + r.status);
+  }
+}
+
+/** Lista listas com status opcional e mostra cartões paginados. */
+async function listarListas(status) {
+  const query = status ? '&status=' + encodeURIComponent(status) : '';
+  const r = await api('GET', '/api/lists?page=0&size=20' + query);
+  if (r.status === 0) { $('resListas').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resListas', r);
+  const conteudo = r.data && Array.isArray(r.data.content) ? r.data.content : [];
+  const cartoes = conteudo.map(function (l) {
+    const itens = Array.isArray(l.items) ? l.items : [];
+    const marcados = itens.filter(function (i) { return i.checked; }).length;
+    return '<div class="cartao-item">' +
+      '<div><strong>' + esc(l.name) + '</strong> <span class="pill p-cinza">' + esc(l.type) + '</span> <span class="pill p-ok">' + esc(l.status) + '</span></div>' +
+      '<div class="ajuda">' + itens.length + ' itens · ' + marcados + ' marcados</div>' +
+      '<div class="ajuda">id: ' + esc(l.id) + '</div>' +
+      '<button class="btn-x sec" type="button" data-usar-lista="' + esc(l.id) + '">usar este id</button></div>';
+  }).join('');
+  const resumo = r.data ? '<div class="kpi-grade">' +
+    '<div class="kpi"><div class="n">' + esc(r.data.totalElements) + '</div><div class="l">totalElements</div></div>' +
+    '<div class="kpi"><div class="n">' + esc(r.data.totalPages) + '</div><div class="l">totalPages</div></div></div>' : '';
+  setHtml('resultadoListas', resumo + cartoes);
+  document.querySelectorAll('[data-usar-lista]').forEach(function (b) {
+    b.addEventListener('click', function () { usarListaComId(b.getAttribute('data-usar-lista')); });
+  });
+}
+
+/** Busca uma lista pelo id informado. */
+async function buscarListaPorId() {
+  const id = $('inputBuscaId').value.trim();
+  if (!id) return;
+  const r = await api('GET', '/api/lists/' + encodeURIComponent(id));
+  if (r.status === 0) { $('resListas').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resListas', r);
+  setHtml('resultadoListas', '');
+  if (r.ok && r.data) usarListaComId(r.data.id);
+}
+
+/** Define o listId ativo e sincroniza a aba Itens. */
+function usarListaComId(id) {
+  STATE.listId = id;
+  setTexto('valorListaAtiva', 'lista ativa: ' + id);
+  $('destaqueListaAtiva').style.display = '';
+  preencherListaEmUso(id);
+  if (window.skipUI) skipUI.toast('Lista ativa definida.', { type: 'success' });
+  atualizarPermissoes();
+}
+
+/** Preenche campos de lista nas abas que dependem do listId. */
+function preencherListaEmUso(id) {
+  if ($('inputListaItens')) $('inputListaItens').value = id;
+  if ($('inputListaCompra')) $('inputListaCompra').value = id;
+  if ($('inputBuscaId') && !$('inputBuscaId').value) $('inputBuscaId').value = id;
+}
+
+/** Altera nome, status ou tipo da lista via PATCH. */
+async function patchLista(corpo, idVeredito, idRes) {
+  if (!STATE.listId) return;
+  const r = await api('PATCH', '/api/lists/' + STATE.listId, corpo);
+  if (r.status === 0) { $(idRes).textContent = mensagemStatusZero(); return; }
+  mostrarResultado(idRes, r);
+  renderVeredito(idVeredito, r.status === 200 ? 'ok' : 'falha', r.status === 200 ? 'PASSOU · HTTP 200' : 'FALHA · esperado 200, veio ' + r.status);
+}
+
+/** Exclui a lista ativa; sucesso esperado 204 e limpa o listId. */
+async function deletarLista() {
+  if (!STATE.listId) return;
+  const id = STATE.listId;
+  const r = await api('DELETE', '/api/lists/' + id);
+  if (r.status === 0) { $('resDeletarLista').textContent = mensagemStatusZero(); return; }
+  $('resDeletarLista').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms';
+  if (r.status === 204) {
+    STATE.listId = null;
+    STATE.listaCarregada = null;
+    setTexto('valorListaAtiva', '—');
+    $('destaqueListaAtiva').style.display = 'none';
+    renderVeredito('vDeletarLista', 'ok', 'PASSOU · lista excluída (204) e id ativo limpo');
+    renderTabelaItens(null);
+    if (window.skipUI) skipUI.toast('Lista excluída.', { type: 'success' });
+  } else {
+    renderVeredito('vDeletarLista', 'falha', 'FALHA · esperado 204, veio ' + r.status);
+  }
+  atualizarPermissoes();
+}
+
+/** Busca a lista do primeiro usuário com o token do segundo. */
+async function testarIsolamento() {
+  const token = $('textTokenSegundo').value.trim();
+  if (!STATE.listId || !token) {
+    renderVeredito('vIsolamento', 'aviso', 'Informe o token do segundo usuário e tenha uma lista ativa.');
+    return;
+  }
+  const r = await api('GET', '/api/lists/' + STATE.listId, null, { auth: false, headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 0) { $('resIsolamento').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resIsolamento', r);
+  if (r.status === 404) renderVeredito('vIsolamento', 'ok', 'isolamento OK · 404');
+  else if (r.status === 200) renderVeredito('vIsolamento', 'falha', 'FALHA DE SEGURANÇA · o segundo usuário leu a lista');
+  else if (r.status === 403) renderVeredito('vIsolamento', 'aviso', '403 confirma que a lista existe — o correto é 404');
+  else renderVeredito('vIsolamento', 'aviso', 'Resposta inesperada: ' + r.status);
+}
+
+/** Chama rota inexistente com autenticação; esperado 404. */
+async function testarRotaInexistente() {
+  const r = await api('GET', '/api/naoexiste');
+  if (r.status === 0) { $('resNaoExiste').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resNaoExiste', r);
+  if (r.status === 404) renderVeredito('vNaoExiste', 'ok', 'PASSOU · 404 para rota sem handler');
+  else if (r.status === 401) renderVeredito('vNaoExiste', 'falha', '401 · o filtro não está autenticando corretamente');
+  else renderVeredito('vNaoExiste', 'aviso', 'Resposta: ' + r.status);
+}
+
+/* ==========================================================
+   ABA 5 · ITENS
+   ========================================================== */
+
+/** Recarrega a lista ativa e renderiza a tabela de itens. */
+async function recarregarItens() {
+  const id = $('inputListaItens').value.trim() || STATE.listId;
+  if (!id) return;
+  STATE.listId = id;
+  const r = await api('GET', '/api/lists/' + encodeURIComponent(id));
+  if (r.status === 0) { $('resumoItens').textContent = mensagemStatusZero(); return; }
+  if (r.ok && r.data) {
+    STATE.listaCarregada = r.data;
+    renderTabelaItens(r.data);
+    $('resumoItens').textContent = 'Lista "' + r.data.name + '" carregada · HTTP ' + r.status;
+  } else {
+    STATE.listaCarregada = null;
+    renderTabelaItens(null);
+    $('resumoItens').textContent = 'HTTP ' + r.status + ' · lista não encontrada';
+  }
+  atualizarPermissoes();
+}
+
+/** Renderiza a tabela de itens com botões de ação por linha. */
+function renderTabelaItens(lista) {
+  const wrap = $('tabelaItensWrap');
+  if (!wrap) return;
+  if (!lista || !Array.isArray(lista.items) || lista.items.length === 0) {
+    wrap.innerHTML = '<p class="muted-txt">Nenhum item carregado.</p>';
+    return;
+  }
+  const linhas = lista.items.map(function (it) {
+    return '<tr>' +
+      '<td>' + esc(it.name) + '</td>' +
+      '<td class="norm">' + esc(it.normalizedName) + '</td>' +
+      '<td>' + esc(it.quantity) + '</td>' +
+      '<td>' + esc(it.unit) + '</td>' +
+      '<td>' + (it.price != null ? formatarMoeda(it.price) : '—') + '</td>' +
+      '<td>' + (it.checked ? 'sim' : 'não') + '</td>' +
+      '<td class="linha" style="margin:0;">' +
+        '<button class="btn-x sec" type="button" data-acao="marcar" data-item="' + esc(it.id) + '">marcar</button> ' +
+        '<button class="btn-x sec" type="button" data-acao="desmarcar" data-item="' + esc(it.id) + '">desmarcar</button> ' +
+        '<button class="btn-x sec" type="button" data-acao="qtd5" data-item="' + esc(it.id) + '">qtd 5</button> ' +
+        '<button class="btn-x perigo" type="button" data-acao="remover" data-item="' + esc(it.id) + '">remover</button>' +
+      '</td></tr>';
+  }).join('');
+  wrap.innerHTML = '<table class="tb"><thead><tr><th>nome</th><th>normalizedName</th><th>qtd</th><th>un</th><th>preço</th><th>checked</th><th>ações</th></tr></thead><tbody>' + linhas + '</tbody></table>';
+  wrap.querySelectorAll('[data-acao]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      executarAcaoItem(b.getAttribute('data-acao'), b.getAttribute('data-item'));
+    });
+  });
+}
+
+/** Executa uma ação sobre um item da lista ativa. */
+async function executarAcaoItem(acao, itemId) {
+  const listId = STATE.listId;
+  if (!listId) return;
+  let r;
+  if (acao === 'remover') {
+    r = await api('DELETE', '/api/lists/' + listId + '/items/' + itemId);
+  } else {
+    const corpo = acao === 'marcar' ? { checked: true }
+      : acao === 'desmarcar' ? { checked: false }
+      : { quantity: 5 };
+    r = await api('PATCH', '/api/lists/' + listId + '/items/' + itemId, corpo);
+  }
+  if (r.status === 0) { $('resAcaoItem').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resAcaoItem', r);
+  if (r.ok && r.data && r.data.items) {
+    STATE.listaCarregada = r.data;
+    renderTabelaItens(r.data);
+  } else if (r.ok && acao === 'remover') {
+    recarregarItens();
+  }
+}
+
+/** Adiciona item à lista ativa e guarda o id do último item. */
+async function adicionarItem() {
+  const listId = STATE.listId || $('inputListaItens').value.trim();
+  if (!listId) return;
+  const corpo = {
+    name: $('addNome').value.trim(),
+    quantity: Number($('addQtd').value) || 1,
+    unit: $('addUn').value.trim() || 'un',
+    category: $('addCat').value.trim() || 'Geral',
+    notes: $('addNotas').value.trim() || null
+  };
+  if ($('addPreco').value) corpo.price = Number($('addPreco').value);
+  const r = await api('POST', '/api/lists/' + listId + '/items', corpo);
+  if (r.status === 0) { $('resAddItem').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resAddItem', r);
+  if (r.ok && r.data) {
+    STATE.listaCarregada = r.data;
+    renderTabelaItens(r.data);
+    const ultimo = Array.isArray(r.data.items) && r.data.items.length ? r.data.items[r.data.items.length - 1] : null;
+    if (ultimo) STATE.lastItemId = ultimo.id;
+    if (window.skipUI) skipUI.toast('Item adicionado.', { type: 'success' });
+  }
+}
+
+/** Adiciona "CAFÉ " e compara o normalizedName retornado. */
+async function testarNormalizacao() {
+  const listId = STATE.listId;
+  if (!listId) return;
+  const r = await api('POST', '/api/lists/' + listId + '/items', { name: 'CAFÉ ', quantity: 1, unit: 'un', category: 'Teste', notes: null });
+  if (r.status === 0) { $('resNorm').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resNorm', r);
+  const ultimo = r.data && Array.isArray(r.data.items) ? r.data.items[r.data.items.length - 1] : null;
+  if (!ultimo) { renderVeredito('vNorm', 'falha', 'FALHA · resposta sem item'); return; }
+  const nn = ultimo.normalizedName;
+  if (nn === 'cafe') renderVeredito('vNorm', 'ok', 'PASSOU · normalizedName = "cafe"');
+  else if (nn == null) renderVeredito('vNorm', 'falha', 'FALHA · normalizedName veio nulo');
+  else if (nn === 'CAFÉ ' || nn.indexOf('É') >= 0) renderVeredito('vNorm', 'falha', 'FALHA · acento ou caixa mantidos');
+  else renderVeredito('vNorm', 'falha', 'FALHA · normalizedName = "' + nn + '"');
+  STATE.listaCarregada = r.data;
+  renderTabelaItens(r.data);
+}
+
+/** Operações diretas em item informado manualmente. */
+async function operacaoDireta(tipo) {
+  const lid = $('directListId').value.trim();
+  const iid = $('directItemId').value.trim();
+  if (!lid || !iid) return;
+  const base = '/api/lists/' + lid + '/items/' + iid;
+  let r;
+  if (tipo === 'nome') r = await api('PATCH', base, { name: 'Item renomeado' });
+  else if (tipo === 'qtd') r = await api('PATCH', base, { quantity: 5 });
+  else if (tipo === 'checked') r = await api('PATCH', base, { checked: true });
+  else r = await api('DELETE', base);
+  if (r.status === 0) { $('resDirecto').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resDirecto', r);
+}
+
+/* ==========================================================
+   ABA 6 · COMPRA
+   ========================================================== */
+
+/** Gera uma nova chave de idempotência e exibe no campo. */
+function gerarChaveIdempotencia() {
+  STATE.idempotencyKey = gerarGuidV4();
+  $('inputIdemKey').value = STATE.idempotencyKey;
+  atualizarPermissoes();
+}
+
+/** Renderiza o cartão com o resultado da compra. */
+function renderCompra(d) {
+  const html = '<div class="hero" style="margin-top:10px;">' +
+    '<div class="rotulo">compra concluída</div>' +
+    '<div class="valor">' + formatarMoeda(d.totalSpent) + '</div>' +
+    '<div class="ajuda">total gasto nesta finalização</div>' +
+    '<div class="kpi-grade">' +
+      '<div class="kpi"><div class="n">' + esc(d.itemsToPantry) + '</div><div class="l">itens para despensa</div></div>' +
+      '<div class="kpi"><div class="n">' + esc(d.itemsRemaining) + '</div><div class="l">itens restantes</div></div>' +
+    '</div>' +
+    '<div class="ajuda">completedAt: ' + esc(formatarData(d.completedAt)) + '</div>' +
+    '<div class="ajuda">purchaseId: ' + esc(d.purchaseId) + '</div>' +
+    '<div class="ajuda">nextListId: ' + esc(d.nextListId) + '</div></div>';
+  setHtml('cartaoCompra', html);
+}
+
+/** Finaliza a lista ativa com a Idempotency-Key atual. */
+async function finalizarCompra() {
+  const listId = $('inputListaCompra').value.trim() || STATE.listId;
+  if (!listId) return;
+  const key = $('inputIdemKey').value.trim() || STATE.idempotencyKey;
+  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': key } });
+  if (r.status === 0) { $('resFinalizar').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resFinalizar', r);
+  if (r.ok && r.data) {
+    STATE.ultimaCompra = r.data;
+    STATE.ultimaCompraChave = key;
+    renderCompra(r.data);
+    if (window.skipUI) skipUI.toast('Compra finalizada.', { type: 'success' });
+  }
+  atualizarPermissoes();
+}
+
+/** Repete a finalização com a mesma chave e compara com a anterior. */
+async function repetirMesmaChave() {
+  if (!STATE.ultimaCompra) return;
+  const listId = $('inputListaCompra').value.trim() || STATE.listId;
+  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': STATE.ultimaCompraChave } });
+  if (r.status === 0) { renderVeredito('vMesma', 'falha', mensagemStatusZero()); return; }
+  if (r.ok && r.data) {
+    const iguais = r.data.itemsToPantry === STATE.ultimaCompra.itemsToPantry && r.data.totalSpent === STATE.ultimaCompra.totalSpent;
+    renderVeredito('vMesma', iguais ? 'ok' : 'falha', iguais ? 'PASSOU · resposta idêntica à anterior' : 'FALHA · resposta diferente da primeira');
+  } else {
+    renderVeredito('vMesma', 'aviso', 'HTTP ' + r.status + ' · ' + (r.texto || ''));
+  }
+}
+
+/** Finaliza com chave diferente; esperado 409. */
+async function finalizarChaveDiferente() {
+  const listId = $('inputListaCompra').value.trim() || STATE.listId;
+  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': gerarGuidV4() } });
+  if (r.status === 0) { renderVeredito('vDiferente', 'falha', mensagemStatusZero()); return; }
+  if (r.status === 409) renderVeredito('vDiferente', 'ok', 'PASSOU · 409 para chave diferente');
+  else renderVeredito('vDiferente', 'aviso', 'Resposta ' + r.status + ' (esperado 409)');
+}
+
+/** Finaliza lista sem itens marcados; esperado 400. */
+async function finalizarSemMarcados() {
+  const listId = STATE.listId;
+  if (!listId) return;
+  const r = await api('POST', '/api/lists/' + listId + '/complete', null, { headers: { 'Idempotency-Key': gerarGuidV4() } });
+  if (r.status === 0) { $('resVazia').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resVazia', r);
+  if (r.status === 400) renderVeredito('vVazia', 'ok', 'Regra de negócio: ' + (r.data && r.data.message ? r.data.message : 'nenhum item marcado'));
+}
+
+/* ==========================================================
+   ABA 7 · DESPENSA
+   ========================================================== */
+
+/** Renderiza pill de status com a cor correspondente. */
+function pillStatus(status) {
+  const mapa = { OK: 'p-ok', LOW: 'p-low', CRITICAL: 'p-crit' };
+  return '<span class="pill ' + (mapa[status] || 'p-cinza') + '">' + esc(status) + '</span>';
+}
+
+/** Lista a despensa com os filtros selecionados. */
+async function listarDespensa() {
+  const status = $('filtroStatusPantry').value;
+  const loc = $('filtroLocPantry').value;
+  let path = '/api/pantry?page=0&size=20';
+  if (status) path += '&status=' + status;
+  if (loc) path += '&location=' + loc;
+  const r = await api('GET', path);
+  if (r.status === 0) { $('resPantry').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resPantry', r);
+  const conteudo = r.data && Array.isArray(r.data.content) ? r.data.content : (Array.isArray(r.data) ? r.data : []);
+  if (!conteudo.length) { setHtml('tabelaPantryWrap', '<p class="muted-txt">Nenhum item na despensa para este filtro.</p>'); return; }
+  const linhas = conteudo.map(function (p) {
+    return '<tr><td>' + esc(p.name) + '</td><td class="norm">' + esc(p.normalizedName) + '</td>' +
+      '<td>' + esc(p.quantity) + '</td><td>' + esc(p.unit) + '</td><td>' + esc(p.category) + '</td>' +
+      '<td>' + esc(p.location) + '</td><td>' + esc(p.minQuantity) + '</td><td>' + pillStatus(p.status) + '</td>' +
+      '<td>' + esc(p.purchaseCount) + '</td><td>' + esc(formatarData(p.lastPurchasedAt)) + '</td>' +
+      '<td><button class="btn-x sec" type="button" data-selecionar-pantry="' + esc(p.id) + '">selecionar</button></td></tr>';
+  }).join('');
+  setHtml('tabelaPantryWrap', '<table class="tb"><thead><tr><th>nome</th><th>normalizedName</th><th>qtd</th><th>un</th><th>categoria</th><th>location</th><th>min</th><th>status</th><th>compras</th><th>última compra</th><th></th></tr></thead><tbody>' + linhas + '</tbody></table>');
+  document.querySelectorAll('[data-selecionar-pantry]').forEach(function (b) {
+    b.addEventListener('click', function () { selecionarPantry(b.getAttribute('data-selecionar-pantry')); });
+  });
+}
+
+/** Define o pantryId ativo e preenche o campo de busca. */
+function selecionarPantry(id) {
+  STATE.lastPantryId = id;
+  $('inputPantryId').value = id;
+  setDica('dicaPantryId', '');
+  if (window.skipUI) skipUI.toast('Item selecionado.', { type: 'success' });
+  atualizarPermissoes();
+}
+
+/** Consulta o resumo da despensa e exibe os totais. */
+async function resumoDespensa() {
+  const r = await api('GET', '/api/pantry/summary');
+  if (r.status === 0) { $('resPantry').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resPantry', r);
+  if (!r.ok || !r.data) return;
+  const mapaHtml = function (m) {
+    return Object.keys(m || {}).map(function (k) {
+      return '<div class="kpi"><div class="n">' + esc(m[k]) + '</div><div class="l">' + esc(k) + '</div></div>';
+    }).join('');
+  };
+  setHtml('resumoPantryCartoes',
+    '<div class="hero" style="margin-top:10px;"><div class="rotulo">itens na despensa</div><div class="valor">' + esc(r.data.total) + '</div><div class="ajuda">total de itens cadastrados</div></div>' +
+    '<div class="kpi-grade">' + mapaHtml(r.data.porStatus) + '</div>' +
+    '<div class="kpi-grade">' + mapaHtml(r.data.porLocation) + '</div>' +
+    '<div class="kpi-grade">' + mapaHtml(r.data.porCategory) + '</div>');
+}
+
+/** Cria item na despensa; esperado 201. */
+async function criarPantry() {
+  const corpo = {
+    name: $('pNome').value.trim(),
+    quantity: Number($('pQtd').value) || 0,
+    unit: $('pUn').value.trim() || 'un',
+    category: $('pCat').value.trim() || 'Geral',
+    location: $('pLoc').value,
+    minQuantity: Number($('pMin').value) || 0
+  };
+  const r = await api('POST', '/api/pantry', corpo);
+  if (r.status === 0) { $('resCriarPantry').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resCriarPantry', r);
+  if (r.status === 201 && r.data && r.data.id) selecionarPantry(r.data.id);
+}
+
+/** Busca item da despensa por id; 200 ou 404. */
+async function buscarPantryPorId() {
+  const id = $('inputPantryId').value.trim();
+  if (!id) return;
+  const r = await api('GET', '/api/pantry/' + encodeURIComponent(id));
+  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resPantryAcao', r);
+  if (r.status === 200) selecionarPantry(id);
+}
+
+/** PATCH nos campos preenchidos; vazios não são enviados. */
+async function editarPantry() {
+  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
+  if (!id) return;
+  const corpo = {};
+  if ($('pEditNome').value.trim()) corpo.name = $('pEditNome').value.trim();
+  if ($('pEditQtd').value !== '') corpo.quantity = Number($('pEditQtd').value);
+  if ($('pEditUn').value.trim()) corpo.unit = $('pEditUn').value.trim();
+  if ($('pEditCat').value.trim()) corpo.category = $('pEditCat').value.trim();
+  if ($('pEditLoc').value) corpo.location = $('pEditLoc').value;
+  if ($('pEditMin').value !== '') corpo.minQuantity = Number($('pEditMin').value);
+  const r = await api('PATCH', '/api/pantry/' + id, corpo);
+  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resPantryAcao', r);
+}
+
+/** Ajusta somente a quantidade. */
+async function ajustarQuantidade() {
+  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
+  if (!id) return;
+  const r = await api('PATCH', '/api/pantry/' + id + '/quantity', { quantity: Number($('pAjusteQtd').value) });
+  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resPantryAcao', r);
+}
+
+/** Exclui o item da despensa; esperado 204. */
+async function excluirPantry() {
+  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
+  if (!id) return;
+  const r = await api('DELETE', '/api/pantry/' + id);
+  if (r.status === 0) { $('resPantryAcao').textContent = mensagemStatusZero(); return; }
+  $('resPantryAcao').textContent = 'HTTP ' + r.status + ' · ' + r.tempoMs + ' ms';
+  if (r.status === 204) {
+    STATE.lastPantryId = null;
+    $('inputPantryId').value = '';
+    if (window.skipUI) skipUI.toast('Item excluído da despensa.', { type: 'success' });
+  }
+  atualizarPermissoes();
+}
+
+/** Repõe o item na lista ativa e explica itemAdded. */
+async function reporItem() {
+  const id = STATE.lastPantryId || $('inputPantryId').value.trim();
+  if (!id) return;
+  const r = await api('POST', '/api/pantry/' + id + '/repurchase');
+  if (r.status === 0) { renderVeredito('vRepor', 'falha', mensagemStatusZero()); return; }
+  if (r.ok && r.data) {
+    const txt = 'lista: ' + r.data.listId + '\nitem: ' + r.data.itemName +
+      '\nlista criada: ' + r.data.listCreated + '\nitem adicionado: ' + r.data.itemAdded;
+    $('resPantryAcao').textContent = 'HTTP ' + r.status + ' · reposição\n' + txt;
+    STATE.listId = r.data.listId;
+    preencherListaEmUso(r.data.listId);
+    renderVeredito('vRepor', 'cinza', r.data.itemAdded
+      ? 'itemAdded true: o item entrou na lista ativa.'
+      : 'itemAdded false: o item já estava na lista ativa.');
+    atualizarPermissoes();
+  } else {
+    renderVeredito('vRepor', 'falha', 'FALHA · HTTP ' + r.status);
+  }
+}
+
+/** Teste de status: qty 2 min 4 -> CRITICAL; 5 -> LOW; 7 -> OK. */
+async function testeStatus() {
+  setHtml('vTesteStatus', '');
+  const criar = await api('POST', '/api/pantry', { name: 'Teste de status', quantity: 2, unit: 'un', category: 'Teste', location: 'PANTRY', minQuantity: 4 });
+  if (criar.status === 0) { $('resTesteStatus').textContent = mensagemStatusZero(); return; }
+  if (criar.status !== 201 || !criar.data) { renderVeredito('vTesteStatus', 'falha', 'FALHA · criar item, HTTP ' + criar.status); return; }
+  const id = criar.data.id;
+  const passos = [
+    { qtd: null, esperado: 'CRITICAL' },
+    { qtd: 5, esperado: 'LOW' },
+    { qtd: 7, esperado: 'OK' }
+  ];
+  let linhas = '';
+  for (let i = 0; i < passos.length; i++) {
+    const p = passos[i];
+    let obtido;
+    if (p.qtd == null) {
+      obtido = criar.data.status;
+    } else {
+      const rq = await api('PATCH', '/api/pantry/' + id + '/quantity', { quantity: p.qtd });
+      if (rq.status === 0) { $('resTesteStatus').textContent = mensagemStatusZero(); return; }
+      obtido = rq.data ? rq.data.status : 'sem status';
+    }
+    const passou = obtido === p.esperado;
+    linhas += '<div class="veredito ' + (passou ? 'v-ok' : 'v-falha') + '">' +
+      (p.qtd == null ? 'quantidade 2' : 'quantidade ' + p.qtd) +
+      ' · esperado ' + p.esperado + ' · obtido ' + esc(obtido) + ' → ' + (passou ? 'PASSOU' : 'FALHA') + '</div>';
+  }
+  setHtml('vTesteStatus', linhas);
+  $('resTesteStatus').textContent = 'item de teste criado com id ' + id;
+  await api('DELETE', '/api/pantry/' + id);
+}
+
+/* ==========================================================
+   ABA 8 · HISTÓRICO
+   ========================================================== */
+
+/** Renderiza a lista de compras do histórico. */
+function renderHistorico(data) {
+  const itens = data && Array.isArray(data.items) ? data.items : [];
+  const linhas = itens.map(function (h) {
+    return '<div class="cartao-item"><strong>' + esc(h.listName) + '</strong>' +
+      '<div class="ajuda">concluída em ' + esc(formatarData(h.completedAt)) + '</div>' +
+      '<div><span class="pill p-cinza">' + esc(h.itemCount) + ' itens</span> <span class="pill p-ok">' + formatarMoeda(h.total) + '</span></div></div>';
+  }).join('');
+  const rodape = '<div class="kpi-grade">' +
+    '<div class="kpi"><div class="n">' + esc(itens.length) + '</div><div class="l">itens nesta página</div></div>' +
+    '<div class="kpi"><div class="n">' + (data && data.hasMore ? 'sim' : 'não') + '</div><div class="l">hasMore</div></div>' +
+    '<div class="kpi"><div class="n">' + esc(data && data.nextCursor ? 'presente' : 'nenhum') + '</div><div class="l">nextCursor</div></div></div>';
+  setHtml('listaHistorico', linhas + rodape);
+}
+
+/** Consulta o histórico com size informado. */
+async function consultarHistorico(size, usarCursor) {
+  let path = '/api/history?size=' + size;
+  if (usarCursor && STATE.historyCursor) path += '&cursor=' + encodeURIComponent(STATE.historyCursor);
+  const r = await api('GET', path);
+  if (r.status === 0) { $('resHistorico').textContent = mensagemStatusZero(); return; }
+  mostrarResultado('resHistorico', r);
+  if (r.ok && r.data) {
+    STATE.historyCursor = r.data.nextCursor || null;
+    renderHistorico(r.data);
+  }
+  atualizarPermissoes();
+}
+
+/** Consulta gasto mensal e destaca meses zerados. */
+async function consultarMensal() {
+  const r = await api('GET', '/api/history/monthly-spend');
+  if (r.status === 0) { $('resTotalPeriodo').textContent = mensagemStatusZero(); return; }
+  if (!r.ok || !Array.isArray(r.data)) { setHtml('listaMensal', ''); $('resTotalPeriodo').textContent = 'HTTP ' + r.status; return; }
+  STATE.ultimoMensal = r.data;
+  const linhas = r.data.map(function (m) {
+    const zero = Number(m.total) === 0;
+    return '<div class="cartao-item" style="' + (zero ? 'background:#fbf0d9;border-color:#D98E04;' : '') + '">' +
+      '<strong>' + esc(m.month) + '</strong> · ' + formatarMoeda(m.total) + ' · ' + esc(m.purchases) + ' compras' +
+      (zero ? '<div class="ajuda" style="color:#7a5200;">total zero: o backend preenche a lacuna de propósito</div>' : '') + '</div>';
+  }).join('');
+  setHtml('listaMensal', linhas);
+  $('resTotalPeriodo').textContent = 'HTTP ' + r.status + ' · ' + r.data.length + ' meses';
+}
+
+/** Soma os totais devolvidos para conferência manual no Atlas. */
+function calcularTotalPeriodo() {
+  const dados = STATE.ultimoMensal || [];
+  const soma = dados.reduce(function (acc, m) { return acc + Number(m.total || 0); }, 0);
+  const compras = dados.reduce(function (acc, m) { return acc + Number(m.purchases || 0); }, 0);
+  $('resTotalPeriodo').textContent = 'soma dos totais: ' + formatarMoeda(soma) + ' · compras: ' + compras + ' · meses: ' + dados.length;
+  if (window.skipUI) skipUI.toast('Total calculado para conferência.', { type: 'success' });
+}
+
+/* ==========================================================
+   ABA 9 · LOG
+   ========================================================== */
+
+/** Retorna a classe CSS de cor para o status. */
+function classeStatus(status) {
+  if (status === 0) return 'st-0';
+  if (status >= 500) return 'st-5';
+  if (status >= 400) return 'st-4';
+  if (status >= 300) return 'st-3';
+  return 'st-2';
+}
+
+/** Renderiza o log cronológico com linhas expansíveis. */
+function renderLog() {
+  const wrap = $('listaLog');
+  if (!wrap) return;
+  if (!STATE.log.length) { wrap.innerHTML = '<p class="muted-txt">Nenhuma chamada ainda.</p>'; return; }
+  wrap.innerHTML = STATE.log.map(function (e, i) {
+    const corpo = typeof e.corpo === 'string' ? e.corpo : JSON.stringify(e.corpo, null, 2);
+    return '<div class="log-linha" data-log-idx="' + i + '">' +
+      '<div class="cab-log"><span>' + esc(e.hora) + '</span><strong>' + esc(e.metodo) + '</strong><span>' + esc(e.caminho) + '</span>' +
+      '<span class="' + classeStatus(e.status) + '">' + esc(e.status) + '</span><span class="muted-txt">' + esc(e.tempoMs) + ' ms</span></div>' +
+      '<div class="log-corpo" id="logCorpo' + i + '"><pre>' + esc(corpo || '(sem corpo)') + '</pre>' +
+      '<button class="btn-x sec" type="button" data-copiar-json="' + i + '">Copiar JSON</button></div></div>';
+  }).join('');
+  wrap.querySelectorAll('[data-log-idx]').forEach(function (linha) {
+    linha.addEventListener('click', function (ev) {
+      if (ev.target.hasAttribute('data-copiar-json')) return;
+      const corpoEl = $('logCorpo' + linha.getAttribute('data-log-idx'));
+      if (corpoEl) corpoEl.classList.toggle('aberto');
+    });
+  });
+  wrap.querySelectorAll('[data-copiar-json]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const e = STATE.log[Number(b.getAttribute('data-copiar-json'))];
+      copiarTexto(typeof e.corpo === 'string' ? e.corpo : JSON.stringify(e.corpo, null, 2), 'JSON copiado.');
+    });
+  });
+}
+
+/** Limpa o log da sessão. */
+function limparLog() {
+  STATE.log = [];
+  renderLog();
+  setTexto('resumoUltima', 'Nenhuma chamada ainda.');
+  if (window.skipUI) skipUI.toast('Log limpo.');
+}
+
+/* ==========================================================
+   SAIR / ENCERRAR SESSÃO LOCAL
+   ========================================================== */
+
+/** Limpa tokens e estado de sessão em memória. */
+function sair() {
+  STATE.accessToken = null;
+  STATE.refreshToken = null;
+  STATE.refreshAnterior = null;
+  STATE.userEmail = null;
+  STATE.userSub = null;
+  STATE.userType = null;
+  STATE.userExp = null;
+  STATE.listId = null;
+  STATE.listaCarregada = null;
+  STATE.lastPantryId = null;
+  STATE.historyCursor = null;
+  STATE.ultimaCompra = null;
+  STATE.ultimoLogoutEfetuado = false;
+  $('textIdToken').value = '';
+  atualizarContador();
+  setTexto('resPayload', 'Nenhum token decodificado.');
+  setTexto('resLogin', 'Aguardando login.');
+  setTexto('valorListaAtiva', '—');
+  $('destaqueListaAtiva').style.display = 'none';
+  renderTabelaItens(null);
+  atualizarSelo();
+  atualizarCamposSessao();
+  atualizarPermissoes();
+  if (window.skipUI) skipUI.toast('Sessão local encerrada.');
+}
+
+/* ==========================================================
+   PERSISTÊNCIA DE CONFIGURAÇÃO (baseUrl e googleClientId)
+   ========================================================== */
+
+/** Carrega baseUrl e googleClientId do localStorage. */
+function carregarConfig() {
+  try {
+    const b = localStorage.getItem(LS_BASE);
+    const g = localStorage.getItem(LS_GOOGLE);
+    if (b) STATE.baseUrl = b;
+    if (g) STATE.googleClientId = g;
+  } catch (e) { /* localStorage indisponível: usa padrões */ }
+  $('inputBaseUrl').value = STATE.baseUrl;
+  $('inputGoogleClientId').value = STATE.googleClientId;
+}
+
+/** Salva baseUrl e googleClientId no localStorage. */
+function salvarConfig() {
+  try {
+    localStorage.setItem(LS_BASE, STATE.baseUrl);
+    localStorage.setItem(LS_GOOGLE, STATE.googleClientId);
+  } catch (e) { /* ignora */ }
+}
+
+/* ==========================================================
+   LIGAÇÃO DOS EVENTOS (addEventListener)
+   ========================================================== */
+
+/** Liga todos os controles da página usando addEventListener. */
+function ligarEventos() {
+  document.querySelectorAll('.aba').forEach(function (b) {
+    b.addEventListener('click', function () { mostrarAba(b.getAttribute('data-aba')); });
+  });
+  $('inputBaseUrl').addEventListener('change', function () {
+    STATE.baseUrl = $('inputBaseUrl').value.trim() || 'http://localhost:8080';
+    salvarConfig();
+    renderDiagnostico();
+  });
+  $('inputGoogleClientId').addEventListener('change', function () {
+    STATE.googleClientId = $('inputGoogleClientId').value.trim();
+    salvarConfig();
+    renderizarBotaoGoogle();
+  });
+  $('btnConectarGoogle').addEventListener('click', carregarGoogleClick);
+  $('btnCarregarGoogle').addEventListener('click', carregarGoogleClick);
+  $('btnSair').addEventListener('click', sair);
+  $('btnHealth').addEventListener('click', testarHealth);
+  $('btnInfo').addEventListener('click', testarInfo);
+
+  $('textIdToken').addEventListener('input', function () { atualizarContador(); atualizarPermissoes(); });
+  $('btnLogin').addEventListener('click', fazerLogin);
+  $('btnIrSessao').addEventListener('click', function () { mostrarAba('sessao'); });
+
+  $('btnCopiarAcc').addEventListener('click', function () { copiarTexto(STATE.accessToken, 'Access token copiado.'); });
+  $('btnCopiarRef').addEventListener('click', function () { copiarTexto(STATE.refreshToken, 'Refresh token copiado.'); });
+  $('btnCopiarChave').addEventListener('click', function () {
+    copiarTexto('hartura:refresh:' + STATE.userSub + ':' + (refreshJti() || '{jti}'), 'Chave copiada.');
+  });
+  $('btnRotacionar').addEventListener('click', rotacionarToken);
+  $('btnReenviarAntigo').addEventListener('click', reenviarAntigo);
+  $('btnLogout').addEventListener('click', fazerLogout);
+  $('btnRenovarPosLogout').addEventListener('click', renovarPosLogout);
+  $('btnMe').addEventListener('click', testarMe);
+  $('btnMeSemToken').addEventListener('click', testarMeSemToken);
+  $('btnMeRefresh').addEventListener('click', testarMeComRefresh);
+
+  $('btnCriarLista').addEventListener('click', criarLista);
+  $('btnCopiarListaAtiva').addEventListener('click', function () { copiarTexto(STATE.listId, 'Id copiado.'); });
+  $('btnListarActive').addEventListener('click', function () { listarListas('ACTIVE'); });
+  $('btnListarArchived').addEventListener('click', function () { listarListas('ARCHIVED'); });
+  $('btnListarTodas').addEventListener('click', function () { listarListas(''); });
+  $('inputBuscaId').addEventListener('input', atualizarPermissoes);
+  $('btnBuscarId').addEventListener('click', buscarListaPorId);
+  $('btnPatchNome').addEventListener('click', function () { patchLista({ name: $('inputNovoNome').value.trim() }, 'vAlterar', 'resAlterar'); });
+  $('btnPatchStatus').addEventListener('click', function () { patchLista({ status: $('selectStatusLista').value }, 'vAlterar', 'resAlterar'); });
+  $('btnPatchTipo').addEventListener('click', function () { patchLista({ type: $('selectTipoPatch').value }, 'vAlterar', 'resAlterar'); });
+  $('btnDeletarLista').addEventListener('click', deletarLista);
+  $('btnIsolamento').addEventListener('click', testarIsolamento);
+  $('btnNaoExiste').addEventListener('click', testarRotaInexistente);
+
+  $('btnRecarregarItens').addEventListener('click', recarregarItens);
+  $('btnAdicionarItem').addEventListener('click', adicionarItem);
+  $('btnTesteNorm').addEventListener('click', testarNormalizacao);
+  ['directListId', 'directItemId'].forEach(function (id) {
+    $(id).addEventListener('input', atualizarPermissoes);
+  });
+  $('btnDirNome').addEventListener('click', function () { operacaoDireta('nome'); });
+  $('btnDirQtd').addEventListener('click', function () { operacaoDireta('qtd'); });
+  $('btnDirChecked').addEventListener('click', function () { operacaoDireta('checked'); });
+  $('btnDirRemover').addEventListener('click', function () { operacaoDireta('remover'); });
+
+  $('btnGerarKey').addEventListener('click', gerarChaveIdempotencia);
+  $('btnCopiarKey').addEventListener('click', function () { copiarTexto($('inputIdemKey').value, 'Chave copiada.'); });
+  $('btnFinalizar').addEventListener('click', finalizarCompra);
+  $('btnUsarNovaLista').addEventListener('click', function () {
+    if (STATE.ultimaCompra && STATE.ultimaCompra.nextListId) usarListaComId(STATE.ultimaCompra.nextListId);
+  });
+  $('btnRepetirMesma').addEventListener('click', repetirMesmaChave);
+  $('btnChaveDiferente').addEventListener('click', finalizarChaveDiferente);
+  $('btnFinalizarVazia').addEventListener('click', finalizarSemMarcados);
+
+  $('btnListarPantry').addEventListener('click', listarDespensa);
+  $('btnResumoPantry').addEventListener('click', resumoDespensa);
+  $('btnCriarPantry').addEventListener('click', criarPantry);
+  $('inputPantryId').addEventListener('input', atualizarPermissoes);
+  $('btnBuscarPantry').addEventListener('click', buscarPantryPorId);
+  $('btnEditarPantry').addEventListener('click', editarPantry);
+  $('btnAjustarQtd').addEventListener('click', ajustarQuantidade);
+  $('btnExcluirPantry').addEventListener('click', excluirPantry);
+  $('btnRepor').addEventListener('click', reporItem);
+  $('btnTesteStatus').addEventListener('click', testeStatus);
+
+  $('btnHistorico2').addEventListener('click', function () { STATE.historyCursor = null; consultarHistorico(2, false); });
+  $('btnHistoricoProxima').addEventListener('click', function () { consultarHistorico(2, true); });
+  $('btnHistorico20').addEventListener('click', function () { consultarHistorico(20, false); });
+  $('btnMensal').addEventListener('click', consultarMensal);
+  $('btnTotalPeriodo').addEventListener('click', calcularTotalPeriodo);
+
+  $('btnLimparLog').addEventListener('click', limparLog);
+  $('btnImprimirLog').addEventListener('click', function () {
+    mostrarAba('log');
+    window.print();
+  });
+  $('btnAbrirLog').addEventListener('click', function () { mostrarAba('log'); });
+}
+
+/* ==========================================================
+   INICIALIZAÇÃO
+   ========================================================== */
+
+/** Ponto de entrada: carrega config, liga eventos e renderiza estado inicial. */
+function iniciar() {
+  carregarConfig();
+  ligarEventos();
+  gerarChaveIdempotencia();
+  renderDiagnostico();
+  renderLog();
+  atualizarSelo();
+  atualizarCamposSessao();
+  atualizarPermissoes();
+  setInterval(atualizarExpiracao, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', iniciar);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hartura — Console de Testes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f1412;color:#e6efe9}
+header{padding:14px 20px;border-bottom:1px solid #2a3630;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#0f1412;z-index:10}
+h1{font-size:15px;margin:0;letter-spacing:.6px}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid #2a3630;color:#8fa39a}
+main{padding:20px;max-width:1180px;margin:0 auto}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav.tabs button{background:#161d1a;color:#8fa39a;border:1px solid #2a3630;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+nav.tabs button.on{background:#1b2420;color:#3ddc97;border-color:#3ddc97}
+.panel{display:none}.panel.on{display:block}
+.card{background:#161d1a;border:1px solid #2a3630;border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;margin:0 0 12px;color:#3ddc97;text-transform:uppercase;letter-spacing:1.2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#8fa39a;text-transform:uppercase;letter-spacing:.7px}
+input,select,textarea{background:#0f1412;border:1px solid #2a3630;color:#e6efe9;padding:8px 10px;border-radius:8px;font:13px ui-monospace,monospace;min-width:130px}
+input.wide{min-width:320px}
+textarea{width:100%;min-height:80px;resize:vertical}
+button.act{background:#3ddc97;color:#0f1412;border:0;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px}
+button.ghost{background:transparent;color:#e6efe9;border:1px solid #2a3630;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+button.danger{background:#ff6b6b;color:#0f1412;border:0;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.log{font:12px ui-monospace,monospace}
+.entry{border-left:3px solid #2a3630;padding:8px 12px;margin-bottom:8px;background:#1b2420;border-radius:0 8px 8px 0}
+.entry.ok{border-color:#3ddc97}.entry.err{border-color:#ff6b6b}.entry.warn{border-color:#e8b04b}
+.entry .hdr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}
+.entry pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;color:#8fa39a;max-height:340px;overflow:auto}
+.badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#0f1412;border:1px solid #2a3630;color:#8fa39a}
+.s200{color:#3ddc97}.s0{color:#ff6b6b}.s4xx{color:#e8b04b}.s5xx{color:#ff6b6b}.s3xx{color:#5aa9e6}
+.hint{font-size:12px;color:#8fa39a;margin:8px 0 0}
+.sum{display:flex;gap:20px;margin:12px 0;font-size:12px;color:#8fa39a}
+.sum b{display:block;font-size:20px;color:#e6efe9}
+.result{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #222b26;font-size:13px}
+.result:last-child{border:0}
+.result .mk{width:18px;flex:0 0 18px;text-align:center;font-weight:700}
+.pass{color:#3ddc97}.fail{color:#ff6b6b}.skip{color:#e8b04b}
+.result .msg{color:#8fa39a;font-size:12px}
+code{background:#0f1412;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HARTURA · CONSOLE DE TESTES</h1>
+  <span class="pill" id="pillBase">—</span>
+  <span class="pill" id="pillAuth">sem token</span>
+  <span class="pill" id="pillHealth">—</span>
+</header>
+
+<main>
+  <nav class="tabs">
+    <button data-tab="cfg" class="on">Configuração</button>
+    <button data-tab="suite">Suíte completa</button>
+    <button data-tab="auth">Autenticação</button>
+    <button data-tab="lists">Listas e compra</button>
+    <button data-tab="pantry">Despensa</button>
+    <button data-tab="history">Histórico</button>
+    <button data-tab="free">Requisição livre</button>
+  </nav>
+
+  <!-- CONFIG -->
+  <section class="panel on" id="tab-cfg">
+    <div class="card">
+      <h2>Conexão</h2>
+      <div class="row">
+        <label>Base URL<input class="wide" id="base" value="http://localhost:8080"></label>
+        <button class="act" id="btnSaveCfg">Salvar</button>
+        <button class="ghost" id="btnHealth">Testar conexão</button>
+      </div>
+      <p class="hint">A página precisa ser servida em <code>http://localhost:4200</code> para o CORS do backend aceitar a origem.</p>
+    </div>
+    <div class="card">
+      <h2>Tokens</h2>
+      <div class="row">
+        <label>Access token<textarea id="access" placeholder="cole aqui"></textarea></label>
+      </div>
+      <div class="row">
+        <label>Refresh token<textarea id="refresh" placeholder="cole aqui"></textarea></label>
+      </div>
+      <div class="row">
+        <button class="act" id="btnSaveTokens">Salvar tokens</button>
+        <button class="ghost" id="btnClearTokens">Limpar</button>
+      </div>
+      <p class="hint">Os tokens ficam em <code>localStorage</code> só deste navegador. Nada é enviado para fora do seu backend.</p>
+    </div>
+  </section>
+
+  <!-- SUITE -->
+  <section class="panel" id="tab-suite">
+    <div class="card">
+      <h2>Suíte automática</h2>
+      <div class="row">
+        <button class="act" id="btnRun">Executar tudo</button>
+        <button class="ghost" id="btnExport">Exportar relatório</button>
+      </div>
+      <div class="sum">
+        <span>Passou<b class="pass" id="cntPass">0</b></span>
+        <span>Falhou<b class="fail" id="cntFail">0</b></span>
+        <span>Pulado<b class="skip" id="cntSkip">0</b></span>
+      </div>
+      <div id="results"></div>
+    </div>
+  </section>
+
+  <!-- AUTH -->
+  <section class="panel" id="tab-auth">
+    <div class="card">
+  <h2>Login Google</h2>
+  <div class="row">
+    <label>Google Client ID<input class="wide" id="gclient" placeholder="xxxx.apps.googleusercontent.com"></label>
+    <button class="act" id="btnRenderG">Renderizar botão</button>
+  </div>
+  <div class="row" style="justify-content:center">
+    <div id="gbtn"></div>
+  </div>
+  <p class="hint">O domínio desta página precisa estar em "Origens JavaScript autorizadas" no Google Cloud Console.</p>
+  <div class="row">
+    <label>ou cole um idToken<textarea id="idtoken" placeholder="eyJ..."></textarea></label>
+  </div>
+  <div class="row">
+    <button class="act" id="btnIdToken">Entrar — POST /api/auth/google</button>
+  </div>
+</div>
+    <div class="card">
+      <h2>Refresh e revogação</h2>
+      <div class="row">
+        <button class="ghost" id="btnRefresh">POST /api/auth/refresh</button>
+        <button class="danger" id="btnRevoke">POST /api/auth/logout</button>
+      </div>
+      <p class="hint">Ajuste os paths se o seu auth usar outro prefixo. Rotação de refresh significa que o token antigo passa a dar 401.</p>
+    </div>
+  </section>
+
+  <!-- LISTS -->
+  <section class="panel" id="tab-lists">
+    <div class="card">
+      <h2>Criar lista</h2>
+      <div class="row">
+        <label>Nome<input id="listName" value="Teste console"></label>
+        <label>Tipo<select id="listType">
+          <option>WEEKLY</option><option>MONTHLY</option><option>ONE_OFF</option>
+        </select></label>
+        <button class="act" id="btnCreateList">POST /api/lists</button>
+      </div>
+      <div class="row">
+        <label>ID da lista<input id="listId" placeholder="preenchido ao criar"></label>
+        <button class="ghost" id="btnGetList">GET /api/lists/{id}</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Itens</h2>
+      <div class="row">
+        <label>Nome<input id="itemName" value="Café"></label>
+        <label>Qtd<input id="itemQty" value="2" style="min-width:80px"></label>
+        <label>Unidade<input id="itemUnit" value="un" style="min-width:80px"></label>
+        <label>Categoria<input id="itemCat" value="Mercearia"></label>
+        <button class="act" id="btnAddItem">POST /api/lists/{id}/items</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Finalizar compra</h2>
+      <div class="row">
+        <label>Idempotency-Key<input class="wide" id="idemKey"></label>
+        <button class="ghost" id="btnNewKey">Gerar nova</button>
+      </div>
+      <div class="row">
+        <button class="act" id="btnComplete">Finalizar</button>
+        <button class="ghost" id="btnCompleteAgain">Finalizar de novo (mesma chave)</button>
+        <button class="ghost" id="btnCompleteNewKey">Finalizar com chave nova</button>
+      </div>
+      <p class="hint">Esperado: a mesma chave não duplica a compra. Chave nova na mesma lista deve dar <code>400</code> ou <code>409</code>.</p>
+    </div>
+  </section>
+
+  <!-- PANTRY -->
+  <section class="panel" id="tab-pantry">
+    <div class="card">
+      <h2>Listagem e busca</h2>
+      <div class="row">
+        <label>q<input id="pantryQ" value="cafe"></label>
+        <label>status<input id="pantryStatus" list="stOpts" placeholder="opcional"></label>
+        <label>location<input id="pantryLoc" list="locOpts" placeholder="opcional"></label>
+        <label>page<input id="pantryPage" value="0" style="min-width:70px"></label>
+        <label>size<input id="pantrySize" value="20" style="min-width:70px"></label>
+        <button class="act" id="btnPantry">GET /api/pantry</button>
+      </div>
+      <datalist id="stOpts"><option>OK</option><option>LOW</option><option>OUT</option></datalist>
+      <datalist id="locOpts"><option>FRIDGE</option><option>FREEZER</option><option>PANTRY</option><option>CABINET</option></datalist>
+      <p class="hint">Use os botões abaixo para comparar prefixo, acento e busca inexistente.</p>
+      <div class="row">
+        <button class="ghost" id="btnQ1">q=cafe</button>
+        <button class="ghost" id="btnQ2">q=caf</button>
+        <button class="ghost" id="btnQ3">q=café</button>
+        <button class="ghost" id="btnQ4">q=zzzz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="tab-history">
+    <div class="card">
+      <h2>Histórico paginado</h2>
+      <div class="row">
+        <label>size<input id="histSize" value="5" style="min-width:70px"></label>
+        <label>cursor<input class="wide" id="histCursor" placeholder="vazio = primeira página"></label>
+        <button class="act" id="btnHist">GET /api/history</button>
+        <button class="ghost" id="btnNext">Próxima página</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Gasto mensal</h2>
+      <div class="row"><button class="ghost" id="btnMonthly">GET /api/history/monthly-spend</button></div>
+    </div>
+  </section>
+
+  <!-- FREE -->
+  <section class="panel" id="tab-free">
+    <div class="card">
+      <h2>Requisição livre</h2>
+      <div class="row">
+        <label>Método<select id="freeMethod">
+          <option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option>
+        </select></label>
+        <label>Path<input class="wide" id="freePath" value="/api/pantry"></label>
+      </div>
+      <div class="row"><label>Headers extras (JSON)<input class="wide" id="freeHeaders" placeholder='{"X-Teste":"1"}'></label></div>
+      <div class="row"><label>Corpo (JSON)<textarea id="freeBody"></textarea></label></div>
+      <div class="row">
+        <button class="act" id="btnFree">Enviar</button>
+        <button class="ghost" id="btnFreeNoAuth">Enviar sem token</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Log de requisições</h2>
+    <div class="row"><button class="ghost" id="btnClearLog">Limpar log</button></div>
+    <div class="log" id="log"></div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const S = {
+    base: localStorage.getItem('h.base') || 'http://localhost:8080',
+    access: localStorage.getItem('h.access') || '',
+    refresh: localStorage.getItem('h.refresh') || '',
+    listId: localStorage.getItem('h.listId') || ''
+  };
+
+  const $ = id => document.getElementById(id);
+  const ctx = {};
+  const relatorio = [];
+
+  function salvar() {
+    localStorage.setItem('h.base', S.base);
+    localStorage.setItem('h.access', S.access);
+    localStorage.setItem('h.refresh', S.refresh);
+    localStorage.setItem('h.listId', S.listId);
+    pintarPills();
+  }
+
+  function pintarPills() {
+    $('pillBase').textContent = S.base.replace(/^https?:\/\//, '');
+    $('pillAuth').textContent = S.access ? 'token ativo' : 'sem token';
+    $('pillAuth').style.color = S.access ? '#3ddc97' : '#8fa39a';
+  }
+
+  function classe(status) {
+    if (status === 0) return 's0';
+    if (status >= 500) return 's5xx';
+    if (status >= 400) return 's4xx';
+    if (status >= 300) return 's3xx';
+    if (status >= 200) return 's200';
+    return '';
+  }
+
+  function renderLog(e) {
+    const wrap = document.createElement('div');
+    const bom = e.status >= 200 && e.status < 300;
+    wrap.className = 'entry ' + (e.status === 0 ? 'err' : bom ? 'ok' : 'warn');
+    const corpo = e.res === null || e.res === '' ? '(vazio)' : JSON.stringify(e.res, null, 2);
+    wrap.innerHTML =
+      '<div class="hdr">' +
+        '<span class="badge">' + e.method + '</span>' +
+        '<span>' + e.path + '</span>' +
+        '<span class="badge ' + classe(e.status) + '">' +
+          (e.status === 0 ? 'status 0' : e.status) + '</span>' +
+        '<span class="badge">' + e.ms + ' ms</span>' +
+        (e.status === 0 ? '<span class="badge s0">possível CORS</span>' : '') +
+      '</div>' +
+      (e.req ? '<pre>→ ' + JSON.stringify(e.req, null, 2) + '</pre>' : '') +
+      '<pre>' + corpo + '</pre>';
+    $('log').prepend(wrap);
+  }
+
+  async function api(method, path, opt = {}) {
+    const headers = Object.assign({}, opt.headers || {});
+    const corpo = opt.body !== undefined && opt.body !== null;
+    if (corpo && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    if (opt.auth !== false && S.access) headers['Authorization'] = 'Bearer ' + S.access;
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const t0 = performance.now();
+
+    let status = 0, json = null, texto = '';
+
+    try {
+      const res = await fetch(S.base.replace(/\/$/, '') + path, {
+        method,
+        headers,
+        body: corpo ? JSON.stringify(opt.body) : undefined,
+        signal: ctrl.signal
+      });
+      status = res.status;
+      texto = await res.text();
+      try { json = texto ? JSON.parse(texto) : null; } catch (_) { json = null; }
+    } catch (err) {
+      status = 0;
+      texto = String(err && err.message ? err.message : err);
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const entrada = {
+      method, path, status,
+      ms: Math.round(performance.now() - t0),
+      req: corpo ? opt.body : null,
+      res: json !== null ? json : (texto || null)
+    };
+    renderLog(entrada);
+    return entrada;
+  }
+
+  // ---------- utilidades de teste ----------
+  function ok(cond, msg) { if (!cond) throw new Error(msg || 'condição não atendida'); }
+  function ids(page) { return ((page && page.content) || []).map(i => i.id).sort(); }
+  function igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  function registrar(nome, estado, msg) {
+    relatorio.push({ nome, estado, msg: msg || '' });
+    const box = document.createElement('div');
+    box.className = 'result';
+    const mk = estado === 'pass' ? '✓' : estado === 'fail' ? '✗' : '—';
+    box.innerHTML =
+      '<span class="mk ' + estado + '">' + mk + '</span>' +
+      '<span><span class="' + estado + '">' + nome + '</span>' +
+      (msg ? '<div class="msg">' + msg + '</div>' : '') + '</span>';
+    $('results').appendChild(box);
+  }
+
+  function contar() {
+    $('cntPass').textContent = relatorio.filter(r => r.estado === 'pass').length;
+    $('cntFail').textContent = relatorio.filter(r => r.estado === 'fail').length;
+    $('cntSkip').textContent = relatorio.filter(r => r.estado === 'skip').length;
+  }
+
+  // ---------- suíte ----------
+  const TESTES = [
+    ['Sem token retorna 401', async () => {
+      const r = await api('GET', '/api/history', { auth: false });
+      ok(r.status === 401, 'esperado 401, veio ' + r.status + ' — se veio 0, é CORS com status escondido');
+    }],
+
+    ['Histórico responde 200', async () => {
+      const r = await api('GET', '/api/history?size=5');
+      ok(r.status === 200, 'status ' + r.status);
+      ctx.hist = r.res;
+    }],
+
+    ['Raiz do histórico usa "purchases"', async () => {
+      ok(ctx.hist && Array.isArray(ctx.hist.purchases), 'chave purchases ausente');
+      ok(!('items' in ctx.hist), 'chave antiga "items" ainda na raiz');
+    }],
+
+    ['nextCursor e hasMore presentes', async () => {
+      ok('nextCursor' in ctx.hist, 'nextCursor ausente');
+      ok('hasMore' in ctx.hist, 'hasMore ausente');
+    }],
+
+    ['Todas as compras têm listType', async () => {
+      const sem = ctx.hist.purchases.filter(p => p.listType == null);
+      ok(sem.length === 0, sem.length + ' compra(s) sem listType — o backfill não alcançou estas');
+    }],
+
+    ['Paginação por cursor traz itens diferentes', async () => {
+      if (!ctx.hist.hasMore) return 'skip';
+      const r = await api('GET', '/api/history?size=5&cursor=' + encodeURIComponent(ctx.hist.nextCursor));
+      ok(r.status === 200, 'status ' + r.status);
+      const a = ctx.hist.purchases.map(p => p.id);
+      const b = (r.res.purchases || []).map(p => p.id);
+      ok(b.length > 0, 'segunda página veio vazia — cursor não casou');
+      ok(b.every(id => a.indexOf(id) === -1), 'segunda página repetiu itens da primeira');
+    }],
+
+    ['Gasto mensal devolve 6 meses', async () => {
+      const r = await api('GET', '/api/history/monthly-spend');
+      ok(r.status === 200, 'status ' + r.status);
+      ok(Array.isArray(r.res), 'esperado array');
+      ok(r.res.length === 6, 'veio ' + r.res.length + ' meses');
+    }],
+
+    ['Despensa responde 200', async () => {
+      const r = await api('GET', '/api/pantry?size=10');
+      ok(r.status === 200, 'status ' + r.status);
+      ok(Array.isArray(r.res.content), 'esperado Page com content');
+      ok(typeof r.res.totalElements === 'number', 'totalElements ausente');
+      ctx.pantry = r.res;
+    }],
+
+    ['Prefixos "caf" e "cafe" devolvem o mesmo', async () => {
+      const a = await api('GET', '/api/pantry?q=cafe');
+      const b = await api('GET', '/api/pantry?q=caf');
+      ok(a.status === 200 && b.status === 200, 'status ' + a.status + '/' + b.status);
+      const ia = ids(a.res), ib = ids(b.res);
+      ok(ib.length >= ia.length, 'o prefixo curto devolveu menos que o longo');
+      ok(ia.every(id => ib.indexOf(id) !== -1), 'prefixo curto não contém os do longo');
+    }],
+
+    ['Acento não muda o resultado', async () => {
+      const a = await api('GET', '/api/pantry?q=cafe');
+      const b = await api('GET', '/api/pantry?q=' + encodeURIComponent('café'));
+      ok(a.status === 200 && b.status === 200, 'status ' + a.status + '/' + b.status);
+      ok(igual(ids(a.res), ids(b.res)), 'normalização divergente entre gravação e busca');
+    }],
+
+    ['Busca inexistente devolve zero', async () => {
+      const r = await api('GET', '/api/pantry?q=zzzzqqq');
+      ok(r.status === 200, 'status ' + r.status);
+      ok(r.res.totalElements === 0, 'totalElements = ' + r.res.totalElements + ' — regex não aplicada');
+    }],
+
+    ['Busca soma com filtro de status', async () => {
+      const r = await api('GET', '/api/pantry?q=leite&status=LOW');
+      ok(r.status === 200, 'status ' + r.status);
+      ok(Array.isArray(r.res.content), 'esperado Page');
+    }],
+
+    ['Enum inválido devolve 400', async () => {
+      const r = await api('GET', '/api/pantry?status=INVALIDO');
+      ok(r.status === 400, 'esperado 400, veio ' + r.status);
+    }],
+
+    ['Recurso inexistente devolve 404 com CORS', async () => {
+      const r = await api('GET', '/api/lists/000000000000000000000000');
+      ok(r.status !== 0, 'status 0: o erro não levou cabeçalho CORS — handler não aplicado');
+      ok(r.status === 404, 'esperado 404, veio ' + r.status);
+      ok(r.res && r.res.erro, 'corpo sem campo "erro"');
+      ok(r.res && r.res.timestamp, 'corpo sem campo "timestamp"');
+    }],
+
+    ['CORS aceita preflight', async () => {
+      const r = await api('GET', '/api/pantry?size=1', {
+        headers: { 'X-Teste-Preflight': '1' }
+      });
+      ok(r.status !== 0, 'status 0: preflight recusado');
+      ok(r.status === 200, 'status ' + r.status);
+    }],
+
+    ['Logout invalida o token', async () => {
+      const r1 = await api('POST', '/api/auth/logout');
+      ok(r1.status >= 200 && r1.status < 300, 'logout retornou ' + r1.status);
+      const r2 = await api('GET', '/api/pantry?size=1');
+      ok(r2.status === 401, 'token continuou válido após logout (status ' + r2.status + ')');
+    }]
+  ];
+
+  async function rodarSuite() {
+    $('btnRun').disabled = true;
+    $('results').innerHTML = '';
+    relatorio.length = 0;
+    contar();
+
+    for (const [nome, fn] of TESTES) {
+      try {
+        const r = await fn();
+        if (r === 'skip') { registrar(nome, 'skip', 'sem dados suficientes'); }
+        else registrar(nome, 'pass', '');
+      } catch (e) {
+        registrar(nome, 'fail', e.message || String(e));
+      }
+      contar();
+    }
+
+    $('btnRun').disabled = false;
+  }
+
+  // ---------- handlers ----------
+  $('base').value = S.base;
+  $('access').value = S.access;
+  $('refresh').value = S.refresh;
+
+  (function capturarTokensDaUrl() {
+    const q = new URLSearchParams(window.location.search);
+    const a = q.get('accessToken') || q.get('token') || q.get('access_token');
+    const r = q.get('refreshToken') || q.get('refresh_token');
+    if (a) { S.access = a; $('access').value = a; }
+    if (r) { S.refresh = r; $('refresh').value = r; }
+    if (a || r) {
+      salvar();
+      history.replaceState({}, '', window.location.pathname);
+    }
+  })();
+
+  $('btnSaveCfg').onclick = () => {
+    S.base = $('base').value.trim().replace(/\/$/, '');
+    salvar();
+  };
+
+  $('btnSaveTokens').onclick = () => {
+    S.access = $('access').value.trim();
+    S.refresh = $('refresh').value.trim();
+    salvar();
+  };
+
+  $('btnClearTokens').onclick = () => {
+    S.access = ''; S.refresh = '';
+    $('access').value = ''; $('refresh').value = '';
+    salvar();
+  };
+
+  $('btnHealth').onclick = async () => {
+    const r = await api('GET', '/api/pantry?size=1', { auth: false });
+    $('pillHealth').textContent = r.status === 0 ? 'sem conexão' :
+      r.status === 401 ? 'online' : 'status ' + r.status;
+    $('pillHealth').style.color = r.status === 0 ? '#ff6b6b' : '#3ddc97';
+  };
+
+  $('btnRun').onclick = rodarSuite;
+
+  $('btnExport').onclick = () => {
+    const blob = new Blob([JSON.stringify({
+      quando: new Date().toISOString(),
+      base: S.base,
+      resultados: relatorio
+    }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'relatorio-hartura.json';
+    a.click();
+  };
+
+  $('btnGoogle').onclick = () => {
+    window.location.href = S.base + '/oauth2/authorization/google';
+  };
+
+  $('btnRefresh').onclick = async () => {
+    const r = await api('POST', '/api/auth/refresh', { body: { refreshToken: S.refresh } });
+    if (r.status === 200 && r.res) {
+      const novo = r.res.accessToken || r.res.token;
+      const novoR = r.res.refreshToken;
+      if (novo) { S.access = novo; $('access').value = novo; }
+      if (novoR) { S.refresh = novoR; $('refresh').value = novoR; }
+      salvar();
+    }
+  };
+
+  $('btnRevoke').onclick = async () => {
+    await api('POST', '/api/auth/logout');
+  };
+
+  $('btnCreateList').onclick = async () => {
+    const r = await api('POST', '/api/lists', {
+      body: { name: $('listName').value, type: $('listType').value }
+    });
+    if (r.status >= 200 && r.status < 300 && r.res && r.res.id) {
+      S.listId = r.res.id;
+      $('listId').value = r.res.id;
+      salvar();
+    }
+  };
+
+  $('listId').oninput = () => { S.listId = $('listId').value.trim(); salvar(); };
+  if (S.listId) $('listId').value = S.listId;
+
+  $('btnGetList').onclick = () => api('GET', '/api/lists/' + S.listId);
+
+  $('btnAddItem').onclick = () => api('POST', '/api/lists/' + S.listId + '/items', {
+    body: {
+      name: $('itemName').value,
+      quantity: Number($('itemQty').value),
+      unit: $('itemUnit').value,
+      category: $('itemCat').value
+    }
+  });
+
+  function novaChave() {
+    const k = (crypto.randomUUID ? crypto.randomUUID() :
+      'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      }));
+    $('idemKey').value = k;
+    return k;
+  }
+  novaChave();
+  $('btnNewKey').onclick = novaChave;
+
+  function finalizar(chave) {
+    return api('POST', '/api/lists/' + S.listId + '/complete', {
+      headers: { 'Idempotency-Key': chave }
+    });
+  }
+
+  $('btnComplete').onclick = () => finalizar($('idemKey').value);
+  $('btnCompleteAgain').onclick = () => finalizar($('idemKey').value);
+  $('btnCompleteNewKey').onclick = () => finalizar(novaChave());
+
+  function queryPantry(extra) {
+    const p = new URLSearchParams();
+    if ($('pantryQ').value.trim()) p.set('q', $('pantryQ').value.trim());
+    if ($('pantryStatus').value.trim()) p.set('status', $('pantryStatus').value.trim());
+    if ($('pantryLoc').value.trim()) p.set('location', $('pantryLoc').value.trim());
+    p.set('page', $('pantryPage').value || 0);
+    p.set('size', $('pantrySize').value || 20);
+    return '/api/pantry?' + p.toString() + (extra || '');
+  }
+
+  $('btnPantry').onclick = () => api('GET', queryPantry());
+
+  function buscaRapida(termo) {
+    return api('GET', '/api/pantry?q=' + encodeURIComponent(termo));
+  }
+  $('btnQ1').onclick = () => buscaRapida('cafe');
+  $('btnQ2').onclick = () => buscaRapida('caf');
+  $('btnQ3').onclick = () => buscaRapida('café');
+  $('btnQ4').onclick = () => buscaRapida('zzzz');
+
+  function urlHist() {
+    const p = new URLSearchParams();
+    p.set('size', $('histSize').value || 5);
+    if ($('histCursor').value.trim()) p.set('cursor', $('histCursor').value.trim());
+    return '/api/history?' + p.toString();
+  }
+
+  $('btnHist').onclick = async () => {
+    const r = await api('GET', urlHist());
+    if (r.status === 200 && r.res && r.res.nextCursor) {
+      ctx.prox = r.res.nextCursor;
+    }
+  };
+
+  $('btnNext').onclick = async () => {
+    if (!ctx.prox) { alert('Rode a primeira página antes.'); return; }
+    $('histCursor').value = ctx.prox;
+    const r = await api('GET', urlHist());
+    if (r.status === 200 && r.res) ctx.prox = r.res.nextCursor || null;
+  };
+
+  $('btnMonthly').onclick = () => api('GET', '/api/history/monthly-spend');
+
+  $('btnFree').onclick = () => {
+    let body;
+    const txt = $('freeBody').value.trim();
+    if (txt) { try { body = JSON.parse(txt); } catch (e) { alert('JSON inválido: ' + e.message); return; } }
+    let headers = {};
+    const h = $('freeHeaders').value.trim();
+    if (h) { try { headers = JSON.parse(h); } catch (e) { alert('Headers inválidos: ' + e.message); return; } }
+    return api($('freeMethod').value, $('freePath').value, { body, headers });
+  };
+
+  $('btnFreeNoAuth').onclick = () => api($('freeMethod').value, $('freePath').value, { auth: false });
+
+  $('btnClearLog').onclick = () => { $('log').innerHTML = ''; };
+
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('nav.tabs button').forEach(x => x.classList.remove('on'));
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      $('tab-' + b.dataset.tab).classList.add('on');
+    };
+  });
+
+  pintarPills();
+})();
+</script>
+</body>
+</html>
