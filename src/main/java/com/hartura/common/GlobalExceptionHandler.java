@@ -11,10 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.hartura.auth.InvalidTokenException;
 import com.hartura.list.ItemNaoEncontradoException;
-import com.hartura.list.ListaNaoConcluivelException;
 import com.hartura.list.ListaNaoEncontradaException;
-import com.hartura.list.NenhumItemCompradoException;
-import com.hartura.list.OperacaoEmAndamentoException;
 import com.hartura.pantry.PantryItemNaoEncontradoException;
 
 /**
@@ -28,10 +25,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             InvalidTokenException.class,
             ItemNaoEncontradoException.class,
-            ListaNaoConcluivelException.class,
             ListaNaoEncontradaException.class,
-            NenhumItemCompradoException.class,
-            OperacaoEmAndamentoException.class,
             PantryItemNaoEncontradoException.class
     })
     public ResponseEntity<Map<String, Object>> naoEncontrado(RuntimeException e) {

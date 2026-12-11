@@ -1,0 +1,57 @@
+[
+  {
+    "_id": { "$oid": "6a0000000000000000000001" }, "_class": "com.hartura.list.ShoppingList",
+    "ownerId": "__USER_ID__", "householdId": "__USER_ID__", "name": "Compras da semana", "type": "WEEKLY", "status": "ACTIVE",
+    "items": [
+      { "id": "11111111-0000-4000-8000-000000000001", "name": "Arroz Branco", "normalizedName": "arroz branco", "quantity": { "$numberDecimal": "2" }, "unit": "kg", "category": "Mercearia", "checked": true, "price": { "$numberDecimal": "6.9" }, "notes": "Pacote de 5kg se estiver em promoção" },
+      { "id": "11111111-0000-4000-8000-000000000002", "name": "Leite Integral", "normalizedName": "leite integral", "quantity": { "$numberDecimal": "6" }, "unit": "L", "category": "Laticínios", "checked": true, "price": { "$numberDecimal": "5.2" }, "notes": "" },
+      { "id": "11111111-0000-4000-8000-000000000003", "name": "Café em Pó", "normalizedName": "cafe em po", "quantity": { "$numberDecimal": "2" }, "unit": "un", "category": "Mercearia", "checked": false, "price": { "$numberDecimal": "18.9" }, "notes": "Torrado e moído" },
+      { "id": "11111111-0000-4000-8000-000000000004", "name": "Detergente", "normalizedName": "detergente", "quantity": { "$numberDecimal": "3" }, "unit": "un", "category": "Limpeza", "checked": false, "price": { "$numberDecimal": "2.8" }, "notes": "" }
+    ],
+    "totalEstimated": { "$numberDecimal": "91.2" },
+    "createdAt": { "$date": "2026-12-09T12:00:00Z" }, "updatedAt": { "$date": "2026-12-11T12:00:00Z" }
+  },
+  {
+    "_id": { "$oid": "6a0000000000000000000002" }, "_class": "com.hartura.list.ShoppingList",
+    "ownerId": "__USER_ID__", "householdId": "__USER_ID__", "name": "Compras do mês", "type": "MONTHLY", "status": "DRAFT",
+    "items": [
+      { "id": "22222222-0000-4000-8000-000000000001", "name": "Sabão em Pó", "normalizedName": "sabao em po", "quantity": { "$numberDecimal": "1" }, "unit": "un", "category": "Limpeza", "checked": false, "price": { "$numberDecimal": "24.5" }, "notes": "Caixa grande" },
+      { "id": "22222222-0000-4000-8000-000000000002", "name": "Peito de Frango", "normalizedName": "peito de frango", "quantity": { "$numberDecimal": "3" }, "unit": "kg", "category": "Carnes", "checked": false, "price": { "$numberDecimal": "17.9" }, "notes": "" },
+      { "id": "22222222-0000-4000-8000-000000000003", "name": "Feijão Carioca", "normalizedName": "feijao carioca", "quantity": { "$numberDecimal": "4" }, "unit": "kg", "category": "Mercearia", "checked": false, "price": { "$numberDecimal": "8.5" }, "notes": "" }
+    ],
+    "totalEstimated": { "$numberDecimal": "112.2" },
+    "createdAt": { "$date": "2026-12-10T12:00:00Z" }, "updatedAt": { "$date": "2026-12-11T12:00:00Z" }
+  },
+  {
+    "_id": { "$oid": "6a0000000000000000000003" }, "_class": "com.hartura.list.ShoppingList",
+    "ownerId": "__USER_ID__", "householdId": "__USER_ID__", "name": "Mercado de 3 semanas atrás", "type": "WEEKLY", "status": "COMPLETED",
+    "items": [
+      { "id": "33333333-0000-4000-8000-000000000001", "name": "Arroz Branco", "normalizedName": "arroz branco", "quantity": { "$numberDecimal": "1" }, "unit": "kg", "category": "Mercearia", "checked": true, "price": { "$numberDecimal": "6.7" }, "notes": "" },
+      { "id": "33333333-0000-4000-8000-000000000002", "name": "Ovos", "normalizedName": "ovos", "quantity": { "$numberDecimal": "12" }, "unit": "un", "category": "Hortifruti", "checked": true, "price": { "$numberDecimal": "0.95" }, "notes": "Cartela com 12" },
+      { "id": "33333333-0000-4000-8000-000000000003", "name": "Manteiga", "normalizedName": "manteiga", "quantity": { "$numberDecimal": "2" }, "unit": "un", "category": "Laticínios", "checked": true, "price": { "$numberDecimal": "11.4" }, "notes": "" }
+    ],
+    "completedAt": { "$date": "2026-11-20T12:00:00Z" }, "totalEstimated": { "$numberDecimal": "40.9" },
+    "createdAt": { "$date": "2026-11-19T12:00:00Z" }, "updatedAt": { "$date": "2026-11-20T12:00:00Z" }
+  },
+  {
+    "_id": { "$oid": "6a0000000000000000000004" }, "_class": "com.hartura.list.ShoppingList",
+    "ownerId": "__USER_ID__", "householdId": "__USER_ID__", "name": "Mercado do mês passado", "type": "MONTHLY", "status": "COMPLETED",
+    "items": [
+      { "id": "44444444-0000-4000-8000-000000000001", "name": "Feijão Carioca", "normalizedName": "feijao carioca", "quantity": { "$numberDecimal": "3" }, "unit": "kg", "category": "Mercearia", "checked": true, "price": { "$numberDecimal": "8.2" }, "notes": "" },
+      { "id": "44444444-0000-4000-8000-000000000002", "name": "Pão de Queijo Congelado", "normalizedName": "pao de queijo congelado", "quantity": { "$numberDecimal": "2" }, "unit": "un", "category": "Congelados", "checked": true, "price": { "$numberDecimal": "15.9" }, "notes": "" },
+      { "id": "44444444-0000-4000-8000-000000000003", "name": "Peito de Frango", "normalizedName": "peito de frango", "quantity": { "$numberDecimal": "2" }, "unit": "kg", "category": "Carnes", "checked": true, "price": { "$numberDecimal": "17.5" }, "notes": "" }
+    ],
+    "completedAt": { "$date": "2026-11-01T12:00:00Z" }, "totalEstimated": { "$numberDecimal": "91.4" },
+    "createdAt": { "$date": "2026-10-31T12:00:00Z" }, "updatedAt": { "$date": "2026-11-01T12:00:00Z" }
+  },
+  {
+    "_id": { "$oid": "6a0000000000000000000005" }, "_class": "com.hartura.list.ShoppingList",
+    "ownerId": "__USER_ID__", "householdId": "__USER_ID__", "name": "Festa de aniversário", "type": "ONE_OFF", "status": "ARCHIVED",
+    "items": [
+      { "id": "55555555-0000-4000-8000-000000000001", "name": "Refrigerante", "normalizedName": "refrigerante", "quantity": { "$numberDecimal": "6" }, "unit": "L", "category": "Bebidas", "checked": false, "price": { "$numberDecimal": "7.5" }, "notes": "Sabor guaraná" },
+      { "id": "55555555-0000-4000-8000-000000000002", "name": "Pão de Queijo Congelado", "normalizedName": "pao de queijo congelado", "quantity": { "$numberDecimal": "3" }, "unit": "un", "category": "Congelados", "checked": false, "price": { "$numberDecimal": "15.9" }, "notes": "" }
+    ],
+    "totalEstimated": { "$numberDecimal": "92.7" },
+    "createdAt": { "$date": "2026-10-02T12:00:00Z" }, "updatedAt": { "$date": "2026-10-02T12:00:00Z" }
+  }
+]

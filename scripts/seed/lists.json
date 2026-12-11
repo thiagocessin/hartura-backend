@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Compras da semana", "type": "WEEKLY", "status": "ACTIVE", "createdDaysAgo": 2,
+    "items": [
+      { "name": "Arroz Branco", "quantity": 2, "unit": "kg", "category": "Mercearia", "price": 6.9, "checked": true, "notes": "Pacote de 5kg se estiver em promoção" },
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 5.2, "checked": true, "notes": "" },
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 18.9, "checked": false, "notes": "Torrado e moído" },
+      { "name": "Detergente", "quantity": 3, "unit": "un", "category": "Limpeza", "price": 2.8, "checked": false, "notes": "" }
+    ]
+  },
+  {
+    "name": "Compras do mês", "type": "MONTHLY", "status": "DRAFT", "createdDaysAgo": 1,
+    "items": [
+      { "name": "Sabão em Pó", "quantity": 1, "unit": "un", "category": "Limpeza", "price": 24.5, "checked": false, "notes": "Caixa grande" },
+      { "name": "Peito de Frango", "quantity": 3, "unit": "kg", "category": "Carnes", "price": 17.9, "checked": false, "notes": "" },
+      { "name": "Feijão Carioca", "quantity": 4, "unit": "kg", "category": "Mercearia", "price": 8.5, "checked": false, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado de 3 semanas atrás", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 22, "completedDaysAgo": 21,
+    "items": [
+      { "name": "Arroz Branco", "quantity": 1, "unit": "kg", "category": "Mercearia", "price": 6.7, "checked": true, "notes": "" },
+      { "name": "Ovos", "quantity": 12, "unit": "un", "category": "Hortifruti", "price": 0.95, "checked": true, "notes": "Cartela com 12" },
+      { "name": "Manteiga", "quantity": 2, "unit": "un", "category": "Laticínios", "price": 11.4, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado do mês passado", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 41, "completedDaysAgo": 40,
+    "items": [
+      { "name": "Feijão Carioca", "quantity": 3, "unit": "kg", "category": "Mercearia", "price": 8.2, "checked": true, "notes": "" },
+      { "name": "Pão de Queijo Congelado", "quantity": 2, "unit": "un", "category": "Congelados", "price": 15.9, "checked": true, "notes": "" },
+      { "name": "Peito de Frango", "quantity": 2, "unit": "kg", "category": "Carnes", "price": 17.5, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Festa de aniversário", "type": "ONE_OFF", "status": "ARCHIVED", "createdDaysAgo": 70,
+    "items": [
+      { "name": "Refrigerante", "quantity": 6, "unit": "L", "category": "Bebidas", "price": 7.5, "checked": false, "notes": "Sabor guaraná" },
+      { "name": "Pão de Queijo Congelado", "quantity": 3, "unit": "un", "category": "Congelados", "price": 15.9, "checked": false, "notes": "" }
+    ]
+  }
+]

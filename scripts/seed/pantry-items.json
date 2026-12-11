@@ -1,0 +1,12 @@
+ [
+  { "name": "Arroz Branco", "quantity": 4, "unit": "kg", "category": "Mercearia", "location": "PANTRY", "minQuantity": 2, "purchaseCount": 6 },
+  { "name": "Feijão Carioca", "quantity": 2.5, "unit": "kg", "category": "Mercearia", "location": "PANTRY", "minQuantity": 2, "purchaseCount": 5 },
+  { "name": "Café em Pó", "quantity": 0.5, "unit": "un", "category": "Mercearia", "location": "PANTRY", "minQuantity": 1, "purchaseCount": 4 },
+  { "name": "Leite Integral", "quantity": 5, "unit": "L", "category": "Laticínios", "location": "FRIDGE", "minQuantity": 4, "purchaseCount": 8 },
+  { "name": "Ovos", "quantity": 12, "unit": "un", "category": "Hortifruti", "location": "FRIDGE", "minQuantity": 6, "purchaseCount": 5 },
+  { "name": "Manteiga", "quantity": 1, "unit": "un", "category": "Laticínios", "location": "FRIDGE", "minQuantity": 1, "purchaseCount": 3 },
+  { "name": "Peito de Frango", "quantity": 2, "unit": "kg", "category": "Carnes", "location": "FREEZER", "minQuantity": 1, "purchaseCount": 4 },
+  { "name": "Pão de Queijo Congelado", "quantity": 1, "unit": "un", "category": "Congelados", "location": "FREEZER", "minQuantity": 2, "purchaseCount": 3 },
+  { "name": "Detergente", "quantity": 4, "unit": "un", "category": "Limpeza", "location": "CLEANING", "minQuantity": 2, "purchaseCount": 3 },
+  { "name": "Sabão em Pó", "quantity": 1, "unit": "un", "category": "Limpeza", "location": "CLEANING", "minQuantity": 2, "purchaseCount": 2 }
+]

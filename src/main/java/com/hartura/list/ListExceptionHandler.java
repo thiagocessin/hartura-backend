@@ -22,7 +22,8 @@ public class ListExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
     }
 
-    @ExceptionHandler({ ListaNaoConcluivelException.class, OperacaoEmAndamentoException.class })
+    @ExceptionHandler({ ListaNaoConcluivelException.class, OperacaoEmAndamentoException.class,
+            IdempotencyConflictException.class })
     public ResponseEntity<Map<String, String>> conflito(RuntimeException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", e.getMessage()));
     }

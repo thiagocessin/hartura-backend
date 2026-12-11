@@ -1,8 +1,12 @@
 package com.hartura.auth;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +19,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Optional;
+
+import com.hartura.list.IdempotencyConflictException;
+import com.hartura.list.ListCompletionService;
+import com.hartura.list.NenhumItemCompradoException;
 
 @SpringBootTest(properties = {
         "spring.mongodb.uri=mongodb://localhost:27017/hartura-test",
@@ -39,6 +49,9 @@ class OpenApiTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private ListCompletionService listCompletionService;
 
     @Test
     void documentacaoAbertaDescreveRotasEAutenticacao() throws Exception {
@@ -69,5 +82,27 @@ class OpenApiTest {
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "capacitor://localhost"))
                 .andExpect(header().string(
                         HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, containsString("idempotency-key")));
+    }
+
+    @Test
+    void finalizacaoRetornaStatusDeConflitoEValidacao() throws Exception {
+        User user = new User();
+        user.setId("user-1");
+        when(jwtService.isValid("token")).thenReturn(true);
+        when(jwtService.getType("token")).thenReturn("access");
+        when(jwtService.getUserId("token")).thenReturn("user-1");
+        when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
+        when(listCompletionService.completar(any(), eq("list-1"), eq("key")))
+                .thenThrow(new IdempotencyConflictException("chave em uso"))
+                .thenThrow(new NenhumItemCompradoException());
+
+        mvc.perform(post("/api/lists/list-1/complete")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer token")
+                .header("Idempotency-Key", "key"))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/lists/list-1/complete")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer token")
+                .header("Idempotency-Key", "key"))
+                .andExpect(status().isBadRequest());
     }
 }

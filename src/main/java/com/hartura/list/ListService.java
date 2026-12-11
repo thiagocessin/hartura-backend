@@ -1,46 +1,26 @@
 package com.hartura.list;
 
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import tools.jackson.databind.ObjectMapper;
 import com.hartura.auth.User;
 import com.hartura.common.TextNormalizer;
-import com.hartura.pantry.PantryService;
-import com.hartura.purchase.Purchase;
-import com.hartura.purchase.PurchaseService;
 
 @Service
 public class ListService {
 
-    private static final String PROCESSING = "PROCESSING";
-    private static final Duration IDEM_TTL = Duration.ofHours(24);
-
     private final ShoppingListRepository repository;
-    private final PantryService pantryService;
-    private final PurchaseService purchaseService;
-    private final StringRedisTemplate redis;
-    private final ObjectMapper objectMapper;
+    private final ListCompletionService completionService;
 
     public ListService(ShoppingListRepository repository,
-            PantryService pantryService,
-            PurchaseService purchaseService,
-            StringRedisTemplate redis,
-            ObjectMapper objectMapper) {
+            ListCompletionService completionService) {
         this.repository = repository;
-        this.pantryService = pantryService;
-        this.purchaseService = purchaseService;
-        this.redis = redis;
-        this.objectMapper = objectMapper;
+        this.completionService = completionService;
     }
 
     public ShoppingList criar(User user, CreateListRequest request) {
@@ -136,117 +116,13 @@ public class ListService {
         return comTotal(repository.save(lista));
     }
 
-    @Transactional
     public CompleteListResponse completar(User user, String listId, String idempotencyKey) {
-        exigirIdempotencyKey(idempotencyKey);
-
-        String chave = "hartura:idem:" + user.getId() + ":" + idempotencyKey;
-
-        String cache = redis.opsForValue().get(chave);
-        if (cache != null) {
-            return respostaDoCache(cache);
-        }
-
-        Boolean reservou = redis.opsForValue().setIfAbsent(chave, PROCESSING, IDEM_TTL);
-        if (!Boolean.TRUE.equals(reservou)) {
-            String atual = redis.opsForValue().get(chave);
-            if (atual != null && !PROCESSING.equals(atual)) {
-                return respostaDoCache(atual);
-            }
-            throw new OperacaoEmAndamentoException();
-        }
-
-        try {
-            CompleteListResponse resposta = finalizar(user, listId);
-            gravarNoCache(chave, resposta);
-            return resposta;
-        } catch (RuntimeException e) {
-            redis.delete(chave);
-            throw e;
-        }
-    }
-
-    private CompleteListResponse finalizar(User user, String listId) {
-        String household = householdDe(user);
-
-        ShoppingList lista = repository.findByIdAndHouseholdId(listId, household)
-                .orElseThrow(() -> new ListaNaoEncontradaException(listId));
-
-        if (lista.getStatus() != ShoppingList.ListStatus.ACTIVE) {
-            throw new ListaNaoConcluivelException(lista.getStatus().name());
-        }
-
-        List<ListItem> comprados = lista.getItems().stream()
-                .filter(ListItem::isChecked)
-                .toList();
-
-        if (comprados.isEmpty()) {
-            throw new NenhumItemCompradoException();
-        }
-
-        List<ListItem> restantes = lista.getItems().stream()
-                .filter(item -> !item.isChecked())
-                .toList();
-
-        Purchase purchase = purchaseService.registrar(lista, user.getId(), household, comprados);
-
-        int naDespensa = pantryService.aplicarCompra(user, household, comprados);
-
-        String proximaListaId = null;
-        if (!restantes.isEmpty()) {
-            ShoppingList proxima = criarListaComRestantes(user, household, lista, restantes);
-            proximaListaId = repository.save(proxima).getId();
-        }
-
-        lista.setStatus(ShoppingList.ListStatus.COMPLETED);
-        lista.setCompletedAt(Instant.now());
-        repository.save(lista);
-
-        return new CompleteListResponse(lista.getId(),
-                purchase.getId(),
-                naDespensa,
-                restantes.size(),
-                proximaListaId,
-                purchase.getTotal(),
-                lista.getCompletedAt());
-    }
-
-    private ShoppingList criarListaComRestantes(User user,
-            String household,
-            ShoppingList original,
-            List<ListItem> restantes) {
-        ShoppingList nova = new ShoppingList();
-        nova.setOwnerId(user.getId());
-        nova.setHouseholdId(household);
-        nova.setName(original.getName() + " (continuação)");
-        nova.setType(original.getType());
-        nova.setStatus(ShoppingList.ListStatus.ACTIVE);
-        nova.getItems().addAll(restantes);
-        return nova;
+        return completionService.completar(user, listId, idempotencyKey);
     }
 
     private ShoppingList buscarDoUsuario(User user, String id) {
         return repository.findByIdAndHouseholdId(id, householdDe(user))
                 .orElseThrow(() -> new ListaNaoEncontradaException(id));
-    }
-
-    private CompleteListResponse respostaDoCache(String valor) {
-        if (PROCESSING.equals(valor)) {
-            throw new OperacaoEmAndamentoException();
-        }
-        try {
-            return objectMapper.readValue(valor, CompleteListResponse.class);
-        } catch (Exception e) {
-            throw new OperacaoEmAndamentoException();
-        }
-    }
-
-    private void gravarNoCache(String chave, CompleteListResponse resposta) {
-        try {
-            redis.opsForValue().set(chave, objectMapper.writeValueAsString(resposta), IDEM_TTL);
-        } catch (Exception ignored) {
-            // resposta já foi calculada; falhar no cache não deve derrubar a operação
-        }
     }
 
     private ShoppingList comTotal(ShoppingList lista) {
@@ -289,9 +165,4 @@ public class ListService {
         }
     }
 
-    private void exigirIdempotencyKey(String chave) {
-        if (chave == null || chave.isBlank()) {
-            throw new IllegalArgumentException("O header Idempotency-Key é obrigatório");
-        }
-    }
 }

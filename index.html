@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hartura | Console de testes da API</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #101411;
+      color: #e8eee8;
+      font-synthesis: none;
+      --panel: #191f1a;
+      --border: #303a31;
+      --muted: #9aa79b;
+      --green: #a4e6a3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 36px auto; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.04em; }
+    h2 { margin: 0 0 16px; font-size: 18px; }
+    p { color: var(--muted); line-height: 1.55; }
+    .intro { margin: 6px 0 24px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .panel { padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    label { display: block; margin: 12px 0 6px; color: #cbd5cc; font-size: 13px; font-weight: 600; }
+    input, select, textarea {
+      display: block; width: 100%; padding: 10px 11px; border: 1px solid var(--border);
+      border-radius: 7px; background: #111713; color: #e8eee8; font: inherit;
+    }
+    textarea { min-height: 118px; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #6fbd74; outline-offset: 1px; }
+    button { padding: 9px 13px; border: 1px solid #537b56; border-radius: 7px; background: #26452a; color: #efffef; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #315a36; }
+    button.secondary { border-color: var(--border); background: #242b25; }
+    button.danger { border-color: #764746; background: #482b2a; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .row > * { flex: 1; }
+    .row button { flex: 0 0 auto; }
+    .check { display: flex; gap: 8px; align-items: center; margin-top: 13px; color: var(--muted); font-size: 13px; }
+    .check input { width: auto; }
+    .google-area { min-height: 44px; display: flex; align-items: center; margin-top: 12px; }
+    .ids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .ids label { margin: 0 0 4px; font-size: 11px; }
+    .ids input { font-size: 12px; }
+    .hint { margin: 8px 0 0; font-size: 12px; }
+    .status { min-height: 22px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .status.ok { color: var(--green); }
+    .status.error { color: #ff9a91; }
+    .response-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .response-head h2 { margin: 0; }
+    #response { min-height: 310px; max-height: 65vh; overflow: auto; margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: 7px; background: #0c100d; color: #d7e4d8; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .badge { padding: 4px 8px; border-radius: 20px; background: #2b332d; color: var(--muted); font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .footer { margin-top: 18px; font-size: 12px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    .tab-btn { flex: 1; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+    .tab-btn:hover { background: #242b25; }
+    .tab-btn.active { background: #26452a; color: #efffef; }
+    .tab-panel[hidden] { display: none; }
+    .ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+    .op { display: flex; gap: 8px; align-items: center; justify-content: flex-start; padding: 9px 10px; text-align: left; font-weight: 550; font-size: 13px; background: #20281f; border-color: var(--border); }
+    .op.active { border-color: #6fbd74; background: #26452a; }
+    .method { min-width: 46px; padding: 2px 5px; border-radius: 4px; font: 700 10px ui-monospace, Consolas, monospace; text-align: center; background: #2b332d; }
+    .method.GET { color: #8cc8ff; } .method.POST { color: #a4e6a3; } .method.PATCH { color: #ffd479; } .method.DELETE { color: #ff9a91; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 7px 12px; border-radius: 20px; border-color: var(--border); background: #20281f; font-weight: 550; font-size: 13px; }
+    .chip.active { border-color: #6fbd74; background: #26452a; }
+    #pantryTable table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #pantryTable th, #pantryTable td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    #pantryTable tr.pick { cursor: pointer; }
+    #pantryTable tr.pick:hover { background: #20281f; }
+    .st { padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #2b332d; }
+    .st.OK { color: #a4e6a3; } .st.LOW { color: #ffd479; } .st.CRITICAL { color: #ff9a91; }
+    .editor { order: 10; }
+    .stack > .tabs { order: 0; }
+    .stack > .tab-panel { order: 1; }
+    .sticky { position: sticky; top: 16px; }
+    @media (max-width: 760px) { main { margin: 22px auto; } .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Console de testes <span style="color:var(--green)">Hartura</span></h1>
+    <p class="intro">Interface local para chamar os endpoints da API. Configure a URL do backend e selecione uma operação; as respostas aparecem no painel à direita.</p>
+
+    <div class="layout">
+      <div class="stack">
+        <nav class="tabs" role="tablist" aria-label="Seções">
+          <button type="button" class="tab-btn active" data-tab="auth" role="tab">🔐 Autenticação</button>
+          <button type="button" class="tab-btn" data-tab="lists" role="tab">📝 Listas</button>
+          <button type="button" class="tab-btn" data-tab="pantry" role="tab">🥫 Despensa</button>
+          <button type="button" class="tab-btn" data-tab="history" role="tab">📈 Histórico</button>
+        </nav>
+        <section class="panel tab-panel" data-tab="auth">
+          <h2>Conexão e autenticação</h2>
+          <label for="baseUrl">URL base da API</label>
+          <input id="baseUrl" value="http://localhost:8080" autocomplete="url">
+          <label for="googleClientId">Google Client ID (tipo Web)</label>
+          <input id="googleClientId" value="283367996464-f2kmsok3tc57g936ker998q39vp6hiae.apps.googleusercontent.com" autocomplete="off">
+          <div id="googleButton" class="google-area"><span class="hint">Carregando botão oficial do Google…</span></div>
+          <p class="hint">O botão gera o ID token, envia para <code>/auth/google</code> e preenche os tokens do backend.</p>
+          <label for="googleToken">Google ID token gerado</label>
+          <textarea id="googleToken" rows="3" placeholder="Cole aqui um ID token válido obtido pelo login Google"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button id="loginButton" type="button">Trocar token pelo login da API</button>
+            <button id="meButton" type="button" class="secondary">Consultar /api/me</button>
+          </div>
+          <label for="accessToken">Access token</label>
+          <textarea id="accessToken" rows="3" placeholder="Preenchido após o login ou cole um token manualmente"></textarea>
+          <label for="refreshToken">Refresh token</label>
+          <input id="refreshToken" type="password" placeholder="Preenchido após o login">
+          <div class="row" style="margin-top:10px">
+            <button id="refreshButton" type="button" class="secondary">Renovar tokens</button>
+            <button id="logoutButton" type="button" class="danger">Logout</button>
+          </div>
+          <p class="hint">Tokens ficam apenas na sessão desta aba. O login exige um ID token real do Google.</p>
+        </section>
+
+        <section class="panel tab-panel" data-tab="auth">
+          <h2>Diagnóstico e usuário</h2>
+          <div class="ops" data-groups="Diagnóstico,Autenticação"></div>
+        </section>
+        <section class="panel tab-panel" data-tab="lists" hidden>
+          <h2>Operações de listas</h2>
+          <div class="ops" data-groups="Listas"></div>
+          <p class="hint">Escolha uma operação; o formulário “Requisição” abaixo é preenchido e você clica em Enviar. Os IDs são capturados automaticamente.</p>
+        </section>
+        <section class="panel tab-panel" data-tab="pantry" hidden>
+          <h2>Estoque</h2>
+          <div class="chips" id="locationChips" role="group" aria-label="Filtrar por local">
+            <button type="button" class="chip active" data-location="">Todos</button>
+            <button type="button" class="chip" data-location="PANTRY">🗄️ Armário</button>
+            <button type="button" class="chip" data-location="FRIDGE">🧊 Geladeira</button>
+            <button type="button" class="chip" data-location="FREEZER">❄️ Freezer</button>
+            <button type="button" class="chip" data-location="CLEANING">🧴 Limpeza</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <input id="pantrySearch" placeholder="Buscar por nome (prefixo)" aria-label="Buscar por nome">
+            <select id="pantryStatus" aria-label="Filtrar por status">
+              <option value="">Todos os status</option>
+              <option value="OK">OK</option>
+              <option value="LOW">Baixo</option>
+              <option value="CRITICAL">Crítico</option>
+            </select>
+            <button id="pantryFilterButton" type="button">Filtrar</button>
+          </div>
+          <p id="pantryCount" class="hint">Use os filtros e clique em Filtrar (requer login).</p>
+          <div id="pantryTable"></div>
+        </section>
+        <section class="panel tab-panel" data-tab="pantry" hidden>
+          <h2>Operações da despensa</h2>
+          <div class="ops" data-groups="Despensa"></div>
+        </section>
+        <section class="panel tab-panel" data-tab="history" hidden>
+          <h2>Operações do histórico</h2>
+          <div class="ops" data-groups="Histórico"></div>
+        </section>
+
+        <section class="panel editor">
+          <h2>Requisição <span id="currentOp" class="badge">nenhuma operação</span></h2>
+          <label for="method">Método</label>
+          <select id="method">
+            <option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option>
+          </select>
+          <label for="path">Caminho e parâmetros</label>
+          <input id="path" spellcheck="false" placeholder="/api/lists">
+          <label for="body">Corpo JSON (opcional)</label>
+          <textarea id="body" spellcheck="false" placeholder='Sem corpo (GET e DELETE não enviam corpo)'></textarea>
+          <label for="idempotencyKey">Idempotency-Key (para concluir lista)</label>
+          <input id="idempotencyKey" placeholder="Gerada automaticamente ao selecionar a operação">
+          <div class="row" style="margin-top:8px">
+            <button id="generateKeyButton" type="button" class="secondary">Gerar nova chave</button>
+          </div>
+          <label class="check"><input id="useAuth" type="checkbox" checked> Enviar access token no cabeçalho Bearer</label>
+          <div class="row" style="margin-top:14px">
+            <button id="sendButton" type="button">Enviar requisição</button>
+            <button id="clearButton" type="button" class="secondary">Limpar resposta</button>
+            <button id="swaggerButton" type="button" class="secondary">Abrir Swagger UI</button>
+          </div>
+          <p id="requestStatus" class="status" role="status"></p>
+          <div class="ids">
+            <div><label for="listId">listId</label><input id="listId" placeholder="capturado automaticamente"></div>
+            <div><label for="itemId">itemId</label><input id="itemId" placeholder="capturado automaticamente"></div>
+            <div><label for="pantryId">pantryId</label><input id="pantryId" placeholder="capturado automaticamente"></div>
+          </div>
+        </section>
+
+        <section class="panel tab-panel" data-tab="lists" hidden>
+          <h2>Teste de idempotência</h2>
+          <p class="hint">Use uma lista de teste com itens marcados. Selecione “Concluir lista” e envie a primeira requisição; ela altera lista, despensa e histórico. Depois execute os testes abaixo.</p>
+          <div class="row" style="margin-top:14px">
+            <button id="sameKeyButton" type="button" class="secondary" disabled>Repetir mesma chave</button>
+            <button id="differentKeyButton" type="button" class="secondary" disabled>Testar outra chave</button>
+          </div>
+          <p class="hint">Mesma chave: resposta original. Outra chave na lista concluída: HTTP 400 ou 409. Confira também o histórico e a despensa para identificar duplicações. Para testar lista sem itens marcados, crie uma lista de teste sem marcá-los e tente concluí-la.</p>
+          <p id="idempotencyStatus" class="status" role="status">Aguardando uma finalização bem-sucedida nesta aba.</p>
+        </section>
+
+        <section class="panel tab-panel" data-tab="history" hidden>
+          <h2>Paginação do histórico</h2>
+          <label for="historyCursor">Próximo cursor</label>
+          <input id="historyCursor" placeholder="Preenchido ao consultar o histórico">
+          <div class="row" style="margin-top:10px">
+            <button id="historyNextButton" type="button" class="secondary">Consultar próxima página</button>
+          </div>
+          <p class="hint">Primeiro execute “Listar histórico”. O cursor também pode ser informado manualmente.</p>
+        </section>
+      </div>
+
+      <section class="panel sticky">
+        <div class="response-head">
+          <h2>Resposta</h2>
+          <span id="responseMeta" class="badge">Aguardando requisição</span>
+        </div>
+        <pre id="response" aria-live="polite">Selecione uma operação ou informe o caminho manualmente.</pre>
+        <p class="footer">Se a chamada falhar no navegador, verifique se a API está ativa e se CORS permite a origem <code>http://localhost:4200</code>.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var operations = [
+        { group: "Diagnóstico", name: "Índice do Actuator", method: "GET", path: "/actuator" },
+        { group: "Diagnóstico", name: "Health check", method: "GET", path: "/actuator/health" },
+        { group: "Diagnóstico", name: "Informações da aplicação", method: "GET", path: "/actuator/info" },
+        { group: "Diagnóstico", name: "OpenAPI JSON", method: "GET", path: "/v3/api-docs" },
+        { group: "Diagnóstico", name: "Configuração Swagger UI", method: "GET", path: "/v3/api-docs/swagger-config" },
+        { group: "Autenticação", name: "Login Google", method: "POST", path: "/auth/google", body: { idToken: "" }, auth: false },
+        { group: "Autenticação", name: "Renovar tokens", method: "POST", path: "/auth/refresh", body: { refreshToken: "" }, auth: false },
+        { group: "Autenticação", name: "Logout", method: "POST", path: "/auth/logout", body: { refreshToken: "" }, auth: false },
+        { group: "Autenticação", name: "Meu usuário", method: "GET", path: "/api/me" },
+        { group: "Listas", name: "Criar lista", method: "POST", path: "/api/lists", body: { name: "Minha lista", type: "WEEKLY", items: [] } },
+        { group: "Listas", name: "Criar lista para testar sem itens marcados", method: "POST", path: "/api/lists", body: { name: "Teste sem itens marcados", type: "ONE_OFF", items: [{ name: "Item de teste", quantity: 1, unit: "un" }] } },
+        { group: "Listas", name: "Listar listas", method: "GET", path: "/api/lists?status=ACTIVE&page=0&size=20" },
+        { group: "Listas", name: "Buscar lista por ID", method: "GET", path: "/api/lists/{listId}" },
+        { group: "Listas", name: "Atualizar lista", method: "PATCH", path: "/api/lists/{listId}", body: { name: "Lista atualizada", type: "WEEKLY", status: "ACTIVE" } },
+        { group: "Listas", name: "Excluir lista", method: "DELETE", path: "/api/lists/{listId}" },
+        { group: "Listas", name: "Adicionar item à lista", method: "POST", path: "/api/lists/{listId}/items", body: { name: "Arroz", quantity: 1, unit: "kg", category: "Mercearia", notes: "" } },
+        { group: "Listas", name: "Atualizar item da lista", method: "PATCH", path: "/api/lists/{listId}/items/{itemId}", body: { quantity: 2, checked: true, price: 6.5, notes: "" } },
+        { group: "Listas", name: "Excluir item da lista", method: "DELETE", path: "/api/lists/{listId}/items/{itemId}" },
+        { group: "Listas", name: "Concluir lista", method: "POST", path: "/api/lists/{listId}/complete", key: true },
+        { group: "Despensa", name: "Criar item", method: "POST", path: "/api/pantry", body: { name: "Feijão", quantity: 2.5, unit: "un", category: "Mercearia", location: "PANTRY", minQuantity: 2 } },
+        { group: "Despensa", name: "Listar itens", method: "GET", path: "/api/pantry?page=0&size=50" },
+        { group: "Despensa", name: "Buscar por nome e filtrar status/local", method: "GET", path: "/api/pantry?q=caf&status=LOW&location=PANTRY&page=0&size=50" },
+        { group: "Despensa", name: "Resumo", method: "GET", path: "/api/pantry/summary" },
+        { group: "Despensa", name: "Buscar item por ID", method: "GET", path: "/api/pantry/{pantryId}" },
+        { group: "Despensa", name: "Atualizar item", method: "PATCH", path: "/api/pantry/{pantryId}", body: { name: "Feijão", quantity: 2.25, unit: "un", category: "Mercearia", location: "PANTRY", minQuantity: 2 } },
+        { group: "Despensa", name: "Ajustar quantidade", method: "PATCH", path: "/api/pantry/{pantryId}/quantity", body: { quantity: 1.5 } },
+        { group: "Despensa", name: "Repor na lista ativa", method: "POST", path: "/api/pantry/{pantryId}/repurchase" },
+        { group: "Despensa", name: "Excluir item", method: "DELETE", path: "/api/pantry/{pantryId}" },
+        { group: "Histórico", name: "Listar histórico", method: "GET", path: "/api/history?size=20" },
+        { group: "Histórico", name: "Gastos mensais", method: "GET", path: "/api/history/monthly-spend" }
+      ];
+
+      var $ = function (id) { return document.getElementById(id); };
+      var baseUrl = $("baseUrl");
+      var accessToken = $("accessToken");
+      var refreshToken = $("refreshToken");
+      var response = $("response");
+      var meta = $("responseMeta");
+      var requestStatus = $("requestStatus");
+      var completedRequest = null;
+      var savedClientId = localStorage.getItem("hartura.googleClientId");
+      if (savedClientId) $("googleClientId").value = savedClientId;
+
+      function setStatus(message, kind) {
+        requestStatus.textContent = message;
+        requestStatus.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function displayResponse(text, status, elapsed) {
+        var parsed;
+        try { parsed = JSON.parse(text); } catch (_) { parsed = null; }
+        response.textContent = parsed === null ? (text || "(resposta sem corpo)") : JSON.stringify(parsed, null, 2);
+        meta.textContent = status + " · " + elapsed + " ms";
+        meta.style.color = status >= 200 && status < 300 ? "#a4e6a3" : "#ff9a91";
+      }
+
+      function resolveIds(path) {
+        var values = {
+          listId: $("listId").value.trim(),
+          itemId: $("itemId").value.trim(),
+          pantryId: $("pantryId").value.trim()
+        };
+        return path.replace(/\{(listId|itemId|pantryId)\}/g, function (_, name) { return values[name] || "{" + name + "}"; });
+      }
+
+      function captureIds(path, resultText) {
+        try {
+          var data = JSON.parse(resultText);
+          if (path === "/api/lists" && data.id) $("listId").value = data.id;
+          if (/^\/api\/lists\/[^/]+\/items$/.test(path) && data.items && data.items.length) {
+            $("itemId").value = data.items[data.items.length - 1].id;
+          }
+          if (path === "/api/pantry" && data.id) $("pantryId").value = data.id;
+          if (data.listId) $("listId").value = data.listId;
+          if (data.pantryItemId) $("pantryId").value = data.pantryItemId;
+          if (/^\/api\/history(?:\?|$)/.test(path)) {
+            $("historyCursor").value = data.nextCursor || "";
+          }
+        } catch (_) {}
+      }
+
+      async function request(method, path, body, options) {
+        options = options || {};
+        var root = baseUrl.value.trim().replace(/\/+$/, "");
+        if (!root) throw new Error("Informe a URL base da API.");
+        var originalPath = path;
+        path = resolveIds(path);
+        if (!path || path.indexOf("{") >= 0 || path.indexOf("}") >= 0) {
+          throw new Error("Preencha os parâmetros {listId}, {itemId} ou {pantryId} no caminho.");
+        }
+        var headers = {};
+        var hasBody = body !== undefined && body !== null && body !== "" && method !== "GET" && method !== "HEAD";
+        if (hasBody) headers["Content-Type"] = "application/json";
+        if (options.auth !== false && $("useAuth").checked && accessToken.value.trim()) {
+          headers.Authorization = "Bearer " + accessToken.value.trim();
+        }
+        if ($("idempotencyKey").value.trim() && method === "POST") {
+          headers["Idempotency-Key"] = $("idempotencyKey").value.trim();
+        }
+        var started = performance.now();
+        var result = await fetch(root + (path.charAt(0) === "/" ? path : "/" + path), {
+          method: method,
+          headers: headers,
+          body: hasBody ? JSON.stringify(body) : undefined
+        });
+        var text = await result.text();
+        displayResponse(text, result.status, Math.round(performance.now() - started));
+        if (!result.ok) {
+          var message = "A API respondeu HTTP " + result.status + ".";
+          try {
+            var errorBody = JSON.parse(text);
+            if (errorBody.detail) message += " " + errorBody.detail;
+            else if (errorBody.erro) message += " " + errorBody.erro;
+            else if (errorBody.message) message += " " + errorBody.message;
+            else if (errorBody.error) message += " " + errorBody.error;
+          } catch (_) {}
+          setStatus(message, "error");
+        } else {
+          setStatus("Requisição concluída com sucesso.", "ok");
+          captureIds(originalPath, text);
+        }
+        return { ok: result.ok, status: result.status, text: text };
+      }
+
+      function canonicalJson(value) {
+        if (Array.isArray(value)) return value.map(canonicalJson);
+        if (value && typeof value === "object") {
+          return Object.keys(value).sort().reduce(function (result, key) {
+            result[key] = canonicalJson(value[key]);
+            return result;
+          }, {});
+        }
+        return value;
+      }
+
+      function setIdempotencyStatus(message, kind) {
+        $("idempotencyStatus").textContent = message;
+        $("idempotencyStatus").className = "status" + (kind ? " " + kind : "");
+      }
+
+      function rememberCompletion(path, key, result) {
+        var match = /^\/api\/lists\/([^/?]+)\/complete$/.exec(path);
+        if (!match || !key || !result.ok) return;
+        var data;
+        try {
+          data = JSON.parse(result.text);
+        } catch (error) {
+          setIdempotencyStatus("Resposta de finalização inválida: " + error.message, "error");
+          return;
+        }
+        if (!data || data.listId !== match[1] || !data.purchaseId) {
+          setIdempotencyStatus("Resposta de finalização sem os IDs esperados.", "error");
+          return;
+        }
+        completedRequest = {
+          root: baseUrl.value.trim().replace(/\/+$/, ""),
+          path: path,
+          key: key,
+          response: JSON.stringify(canonicalJson(data))
+        };
+        $("sameKeyButton").disabled = false;
+        $("differentKeyButton").disabled = false;
+        setIdempotencyStatus("Finalização da lista " + match[1] + " registrada. Execute os testes abaixo.", "ok");
+      }
+
+      async function testIdempotency(sameKey) {
+        if (!completedRequest) return;
+        if (baseUrl.value.trim().replace(/\/+$/, "") !== completedRequest.root) {
+          setIdempotencyStatus("A URL da API mudou. Finalize uma nova lista de teste antes de continuar.", "error");
+          return;
+        }
+        if (!$("useAuth").checked || !accessToken.value.trim()) {
+          setIdempotencyStatus("Informe o access token e habilite o envio Bearer para testar.", "error");
+          return;
+        }
+        var previousKey = $("idempotencyKey").value;
+        $("sameKeyButton").disabled = true;
+        $("differentKeyButton").disabled = true;
+        $("idempotencyKey").value = sameKey ? completedRequest.key : crypto.randomUUID();
+        try {
+          var result = await request("POST", completedRequest.path, undefined);
+          if (sameKey) {
+            var actual;
+            try {
+              actual = JSON.stringify(canonicalJson(JSON.parse(result.text)));
+            } catch (error) {
+              throw new Error("A resposta repetida não é JSON válido: " + error.message);
+            }
+            if (!result.ok || actual !== completedRequest.response) {
+              throw new Error("A repetição não retornou a resposta original. Confira o HTTP e o corpo.");
+            }
+            setIdempotencyStatus("PASSOU: mesma chave retornou a resposta original.", "ok");
+          } else if (result.status === 400 || result.status === 409) {
+            setIdempotencyStatus("PASSOU: outra chave foi rejeitada com HTTP " + result.status + ".", "ok");
+            setStatus("HTTP " + result.status + " esperado para outra chave na lista concluída.", "ok");
+          } else {
+            throw new Error("Esperado HTTP 400 ou 409 para outra chave; recebido HTTP " + result.status + ".");
+          }
+        } catch (error) {
+          setIdempotencyStatus("FALHOU: " + error.message, "error");
+        } finally {
+          $("idempotencyKey").value = previousKey;
+          $("sameKeyButton").disabled = false;
+          $("differentKeyButton").disabled = false;
+        }
+      }
+
+      function parseBody() {
+        var text = $("body").value.trim();
+        if (!text) return undefined;
+        try { return JSON.parse(text); } catch (error) {
+          throw new Error("O corpo não é um JSON válido: " + error.message);
+        }
+      }
+
+      function saveTokens(resultText) {
+        try {
+          var tokens = JSON.parse(resultText);
+          if (tokens.accessToken) accessToken.value = tokens.accessToken;
+          if (tokens.refreshToken) refreshToken.value = tokens.refreshToken;
+        } catch (_) {}
+      }
+
+      function selectOperation(operation) {
+        $("method").value = operation.method;
+        $("path").value = operation.path;
+        $("body").value = operation.body ? JSON.stringify(operation.body, null, 2) : "";
+        $("useAuth").checked = operation.auth !== false;
+        $("idempotencyKey").value = operation.key ? crypto.randomUUID() : "";
+        if (operation.name === "Login Google" && $("googleToken").value.trim()) {
+          $("body").value = JSON.stringify({ idToken: $("googleToken").value.trim() }, null, 2);
+        }
+        if (operation.name === "Renovar tokens" || operation.name === "Logout") {
+          $("body").value = JSON.stringify({ refreshToken: refreshToken.value }, null, 2);
+        }
+        $("currentOp").textContent = operation.name;
+        document.querySelectorAll(".op").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.index === String(operations.indexOf(operation)));
+        });
+        setStatus("Operação selecionada: " + operation.name + ". Revise e clique em Enviar.", "");
+      }
+
+      document.querySelectorAll(".ops").forEach(function (container) {
+        var groups = container.dataset.groups.split(",");
+        operations.forEach(function (operation, index) {
+          if (groups.indexOf(operation.group) < 0) return;
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "op secondary";
+          button.dataset.index = String(index);
+          var tag = document.createElement("span");
+          tag.className = "method " + operation.method;
+          tag.textContent = operation.method;
+          button.append(tag, document.createTextNode(operation.name));
+          button.addEventListener("click", function () { selectOperation(operation); });
+          container.appendChild(button);
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach(function (other) { other.classList.toggle("active", other === tab); });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) { panel.hidden = panel.dataset.tab !== tab.dataset.tab; });
+        });
+      });
+
+      var locationLabels = { PANTRY: "Armário", FRIDGE: "Geladeira", FREEZER: "Freezer", CLEANING: "Limpeza" };
+      var statusLabels = { OK: "OK", LOW: "Baixo", CRITICAL: "Crítico" };
+      var pantryLocation = "";
+
+      function renderPantry(text) {
+        var table = $("pantryTable");
+        var data;
+        try { data = JSON.parse(text); } catch (_) { return; }
+        var items = data.content || [];
+        $("pantryCount").textContent = items.length + " de " + (data.totalElements != null ? data.totalElements : items.length) + " itens";
+        table.replaceChildren();
+        if (!items.length) return;
+        var grid = document.createElement("table");
+        var head = grid.insertRow();
+        ["Item", "Qtd", "Local", "Status"].forEach(function (title) {
+          var th = document.createElement("th");
+          th.textContent = title;
+          head.appendChild(th);
+        });
+        items.forEach(function (item) {
+          var row = grid.insertRow();
+          row.className = "pick";
+          row.title = "Clique para usar este item nas operações";
+          row.insertCell().textContent = item.name;
+          row.insertCell().textContent = item.quantity + " " + (item.unit || "");
+          row.insertCell().textContent = locationLabels[item.location] || item.location;
+          var badge = document.createElement("span");
+          badge.className = "st " + item.status;
+          badge.textContent = statusLabels[item.status] || item.status;
+          row.insertCell().appendChild(badge);
+          row.addEventListener("click", function () {
+            $("pantryId").value = item.id;
+            setStatus("pantryId definido: " + item.name + ".", "ok");
+          });
+        });
+        table.appendChild(grid);
+      }
+
+      async function filterPantry() {
+        var params = new URLSearchParams({ page: "0", size: "50" });
+        if (pantryLocation) params.set("location", pantryLocation);
+        if ($("pantryStatus").value) params.set("status", $("pantryStatus").value);
+        if ($("pantrySearch").value.trim()) params.set("q", $("pantrySearch").value.trim());
+        $("pantryFilterButton").disabled = true;
+        try {
+          $("useAuth").checked = true;
+          var result = await request("GET", "/api/pantry?" + params.toString());
+          if (result.ok) renderPantry(result.text);
+          else $("pantryCount").textContent = "Falha ao consultar a despensa (HTTP " + result.status + ").";
+        } catch (error) {
+          setStatus(error.message || "Falha ao consultar a despensa.", "error");
+        } finally {
+          $("pantryFilterButton").disabled = false;
+        }
+      }
+
+      document.querySelectorAll(".chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          pantryLocation = chip.dataset.location;
+          document.querySelectorAll(".chip").forEach(function (other) { other.classList.toggle("active", other === chip); });
+          filterPantry();
+        });
+      });
+      $("pantryFilterButton").addEventListener("click", filterPantry);
+      $("pantrySearch").addEventListener("keydown", function (event) { if (event.key === "Enter") filterPantry(); });
+
+      selectOperation(operations[1]);
+
+      var googleReadyPromise;
+      function loadGoogleIdentity() {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          return Promise.resolve();
+        }
+        if (googleReadyPromise) return googleReadyPromise;
+        googleReadyPromise = new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = "https://accounts.google.com/gsi/client";
+          script.async = true;
+          script.defer = true;
+          script.onload = resolve;
+          script.onerror = function () { reject(new Error("Não foi possível carregar o Google Identity Services.")); };
+          document.head.appendChild(script);
+        });
+        return googleReadyPromise;
+      }
+
+      async function exchangeGoogleCredential(credential) {
+        $("googleToken").value = credential;
+        $("path").value = "/auth/google";
+        $("method").value = "POST";
+        $("body").value = JSON.stringify({ idToken: credential }, null, 2);
+        $("useAuth").checked = false;
+        setStatus("ID token recebido. Autenticando na API…", "");
+        try {
+          var result = await request("POST", "/auth/google", { idToken: credential }, { auth: false });
+          if (result.ok) saveTokens(result.text);
+        } catch (error) {
+          setStatus(error.message || "Falha ao autenticar com o Google.", "error");
+        }
+      }
+
+      async function renderGoogleButton() {
+        var clientId = $("googleClientId").value.trim();
+        if (!clientId) {
+          $("googleButton").textContent = "Informe um Google Client ID para exibir o botão.";
+          return;
+        }
+        localStorage.setItem("hartura.googleClientId", clientId);
+        try {
+          await loadGoogleIdentity();
+          google.accounts.id.initialize({
+            client_id: clientId,
+            callback: function (result) {
+              if (result && result.credential) exchangeGoogleCredential(result.credential);
+              else setStatus("O Google não devolveu um ID token.", "error");
+            }
+          });
+          $("googleButton").replaceChildren();
+          google.accounts.id.renderButton($("googleButton"), {
+            type: "standard",
+            theme: "filled_black",
+            size: "large",
+            text: "signin_with",
+            shape: "pill",
+            locale: "pt-BR"
+          });
+        } catch (error) {
+          $("googleButton").textContent = error.message;
+          setStatus(error.message, "error");
+        }
+      }
+      $("googleClientId").addEventListener("change", renderGoogleButton);
+      renderGoogleButton();
+
+      $("sendButton").addEventListener("click", async function () {
+        var button = $("sendButton");
+        button.disabled = true;
+        try {
+          var body = parseBody();
+          var method = $("method").value;
+          var path = resolveIds($("path").value.trim());
+          var key = $("idempotencyKey").value.trim();
+          var result = await request(method, $("path").value.trim(), body);
+          if (method === "POST") rememberCompletion(path, key, result);
+          if (result.ok && ($("path").value === "/auth/google" || $("path").value === "/auth/refresh")) {
+            saveTokens(result.text);
+          }
+          if (result.ok && $("path").value === "/auth/logout") {
+            accessToken.value = "";
+            refreshToken.value = "";
+          }
+        } catch (error) {
+          setStatus(error.message || "Falha ao enviar a requisição.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("loginButton").addEventListener("click", async function () {
+        if (!$("googleToken").value.trim()) {
+          setStatus("Cole um Google ID token válido antes de fazer login.", "error");
+          return;
+        }
+        $("path").value = "/auth/google";
+        $("method").value = "POST";
+        $("body").value = JSON.stringify({ idToken: $("googleToken").value.trim() }, null, 2);
+        $("useAuth").checked = false;
+        $("sendButton").click();
+      });
+
+      $("meButton").addEventListener("click", function () {
+        $("path").value = "/api/me";
+        $("method").value = "GET";
+        $("body").value = "";
+        $("useAuth").checked = true;
+        $("sendButton").click();
+      });
+
+      $("refreshButton").addEventListener("click", function () {
+        if (!refreshToken.value.trim()) {
+          setStatus("Faça login ou informe um refresh token antes de renovar.", "error");
+          return;
+        }
+        $("path").value = "/auth/refresh";
+        $("method").value = "POST";
+        $("body").value = JSON.stringify({ refreshToken: refreshToken.value.trim() }, null, 2);
+        $("useAuth").checked = false;
+        $("sendButton").click();
+      });
+
+      $("logoutButton").addEventListener("click", function () {
+        if (!refreshToken.value.trim()) {
+          setStatus("Não há refresh token para encerrar a sessão.", "error");
+          return;
+        }
+        $("path").value = "/auth/logout";
+        $("method").value = "POST";
+        $("body").value = JSON.stringify({ refreshToken: refreshToken.value.trim() }, null, 2);
+        $("useAuth").checked = false;
+        $("sendButton").click();
+      });
+
+      $("clearButton").addEventListener("click", function () {
+        response.textContent = "Selecione uma operação ou informe o caminho manualmente.";
+        meta.textContent = "Aguardando requisição";
+        meta.style.color = "";
+        setStatus("", "");
+      });
+      $("swaggerButton").addEventListener("click", function () {
+        var root = baseUrl.value.trim().replace(/\/+$/, "");
+        if (!root) {
+          setStatus("Informe a URL base da API para abrir o Swagger UI.", "error");
+          return;
+        }
+        window.open(root + "/swagger-ui.html", "_blank", "noopener,noreferrer");
+      });
+      $("generateKeyButton").addEventListener("click", function () {
+        $("idempotencyKey").value = crypto.randomUUID();
+      });
+      $("sameKeyButton").addEventListener("click", function () { testIdempotency(true); });
+      $("differentKeyButton").addEventListener("click", function () { testIdempotency(false); });
+      $("historyNextButton").addEventListener("click", function () {
+        var cursor = $("historyCursor").value.trim();
+        if (!cursor) {
+          setStatus("Não há próximo cursor. Consulte o histórico primeiro ou informe um cursor.", "error");
+          return;
+        }
+        $("method").value = "GET";
+        $("path").value = "/api/history?size=20&cursor=" + encodeURIComponent(cursor);
+        $("body").value = "";
+        $("useAuth").checked = true;
+        $("sendButton").click();
+      });
+    })();
+  </script>
+</body>
+</html>
