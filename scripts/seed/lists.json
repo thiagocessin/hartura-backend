@@ -38,5 +38,139 @@
       { "name": "Refrigerante", "quantity": 6, "unit": "L", "category": "Bebidas", "price": 7.5, "checked": false, "notes": "Sabor guaraná" },
       { "name": "Pão de Queijo Congelado", "quantity": 3, "unit": "un", "category": "Congelados", "price": 15.9, "checked": false, "notes": "" }
     ]
+  },
+  {
+    "name": "Reposição da despensa", "type": "MONTHLY", "status": "ACTIVE", "createdDaysAgo": 3,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 20.9, "checked": false, "notes": "" },
+      { "name": "Papel Higiênico", "quantity": 8, "unit": "rolo", "category": "Higiene", "price": 1.25, "checked": false, "notes": "" },
+      { "name": "Pão Francês", "quantity": 10, "unit": "un", "category": "Padaria", "price": 0.8, "checked": false, "notes": "" }
+    ]
+  },
+  {
+    "name": "Lista do churrasco", "type": "ONE_OFF", "status": "DRAFT", "createdDaysAgo": 5,
+    "items": [
+      { "name": "Carne Moída", "quantity": 2, "unit": "kg", "category": "Carnes", "price": 32, "checked": false, "notes": "" },
+      { "name": "Pão Francês", "quantity": 12, "unit": "un", "category": "Padaria", "price": 0.85, "checked": false, "notes": "" },
+      { "name": "Refrigerante", "quantity": 6, "unit": "L", "category": "Bebidas", "price": 8.2, "checked": false, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 161 dias", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 162, "completedDaysAgo": 161,
+    "items": [
+      { "name": "Arroz Branco", "quantity": 5, "unit": "kg", "category": "Mercearia", "price": 5.8, "checked": true, "notes": "" },
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 17.4, "checked": true, "notes": "" },
+      { "name": "Açúcar", "quantity": 3, "unit": "kg", "category": "Mercearia", "price": 4.1, "checked": true, "notes": "" },
+      { "name": "Detergente", "quantity": 3, "unit": "un", "category": "Limpeza", "price": 2.5, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 140 dias", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 141, "completedDaysAgo": 140,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 17.8, "checked": true, "notes": "" },
+      { "name": "Arroz Branco", "quantity": 5, "unit": "kg", "category": "Mercearia", "price": 5.9, "checked": true, "notes": "" },
+      { "name": "Feijão Carioca", "quantity": 2, "unit": "kg", "category": "Mercearia", "price": 7.8, "checked": true, "notes": "" },
+      { "name": "Papel Higiênico", "quantity": 8, "unit": "rolo", "category": "Higiene", "price": 1.1, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 119 dias", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 120, "completedDaysAgo": 119,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 18.2, "checked": true, "notes": "" },
+      { "name": "Óleo de soja", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 8.1, "checked": true, "notes": "" },
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 4.9, "checked": true, "notes": "" },
+      { "name": "Macarrão Espaguete", "quantity": 4, "unit": "pacote", "category": "Mercearia", "price": 4.5, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 98 dias", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 99, "completedDaysAgo": 98,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 18.5, "checked": true, "notes": "" },
+      { "name": "Arroz Branco", "quantity": 5, "unit": "kg", "category": "Mercearia", "price": 6.1, "checked": true, "notes": "" },
+      { "name": "Açúcar", "quantity": 2, "unit": "kg", "category": "Mercearia", "price": 4.3, "checked": true, "notes": "" },
+      { "name": "Sabão em Pó", "quantity": 1, "unit": "un", "category": "Limpeza", "price": 23.5, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 84 dias", "type": "MONTHLY", "status": "COMPLETED", "createdDaysAgo": 85, "completedDaysAgo": 84,
+    "items": [
+      { "name": "Feijão Carioca", "quantity": 3, "unit": "kg", "category": "Mercearia", "price": 8, "checked": true, "notes": "" },
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 5.1, "checked": true, "notes": "" },
+      { "name": "Peito de Frango", "quantity": 2, "unit": "kg", "category": "Carnes", "price": 16.8, "checked": true, "notes": "" },
+      { "name": "Papel Higiênico", "quantity": 8, "unit": "rolo", "category": "Higiene", "price": 1.15, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 77 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 78, "completedDaysAgo": 77,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 18.9, "checked": true, "notes": "" },
+      { "name": "Ovos", "quantity": 12, "unit": "un", "category": "Hortifruti", "price": 0.9, "checked": true, "notes": "" },
+      { "name": "Queijo Muçarela", "quantity": 1, "unit": "kg", "category": "Laticínios", "price": 34, "checked": true, "notes": "" },
+      { "name": "Pão Francês", "quantity": 8, "unit": "un", "category": "Padaria", "price": 0.75, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 63 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 64, "completedDaysAgo": 63,
+    "items": [
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 5.25, "checked": true, "notes": "" },
+      { "name": "Pão Francês", "quantity": 10, "unit": "un", "category": "Padaria", "price": 0.8, "checked": true, "notes": "" },
+      { "name": "Tomate", "quantity": 1, "unit": "kg", "category": "Hortifruti", "price": 7.2, "checked": true, "notes": "" },
+      { "name": "Banana", "quantity": 2, "unit": "kg", "category": "Hortifruti", "price": 6.5, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 56 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 57, "completedDaysAgo": 56,
+    "items": [
+      { "name": "Leite Integral", "quantity": 5, "unit": "L", "category": "Laticínios", "price": 5.35, "checked": true, "notes": "" },
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 19.2, "checked": true, "notes": "" },
+      { "name": "Ovos", "quantity": 12, "unit": "un", "category": "Hortifruti", "price": 0.95, "checked": true, "notes": "" },
+      { "name": "Manteiga", "quantity": 1, "unit": "un", "category": "Laticínios", "price": 11.8, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 49 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 50, "completedDaysAgo": 49,
+    "items": [
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 5.45, "checked": true, "notes": "" },
+      { "name": "Pão Francês", "quantity": 10, "unit": "un", "category": "Padaria", "price": 0.85, "checked": true, "notes": "" },
+      { "name": "Alface", "quantity": 2, "unit": "un", "category": "Hortifruti", "price": 3, "checked": true, "notes": "" },
+      { "name": "Carne Moída", "quantity": 1.5, "unit": "kg", "category": "Carnes", "price": 30, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 35 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 36, "completedDaysAgo": 35,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 19.8, "checked": true, "notes": "" },
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 5.7, "checked": true, "notes": "" },
+      { "name": "Arroz Branco", "quantity": 5, "unit": "kg", "category": "Mercearia", "price": 6.5, "checked": true, "notes": "" },
+      { "name": "Iogurte Natural", "quantity": 4, "unit": "un", "category": "Laticínios", "price": 3.9, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 28 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 29, "completedDaysAgo": 28,
+    "items": [
+      { "name": "Leite Integral", "quantity": 5, "unit": "L", "category": "Laticínios", "price": 5.8, "checked": true, "notes": "" },
+      { "name": "Pão Francês", "quantity": 10, "unit": "un", "category": "Padaria", "price": 0.9, "checked": true, "notes": "" },
+      { "name": "Ovos", "quantity": 12, "unit": "un", "category": "Hortifruti", "price": 1, "checked": true, "notes": "" },
+      { "name": "Filé de Peixe", "quantity": 1, "unit": "kg", "category": "Pescados", "price": 42, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 14 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 15, "completedDaysAgo": 14,
+    "items": [
+      { "name": "Café em Pó", "quantity": 2, "unit": "un", "category": "Mercearia", "price": 20.3, "checked": true, "notes": "" },
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 6, "checked": true, "notes": "" },
+      { "name": "Feijão Carioca", "quantity": 2, "unit": "kg", "category": "Mercearia", "price": 9.2, "checked": true, "notes": "" },
+      { "name": "Detergente", "quantity": 3, "unit": "un", "category": "Limpeza", "price": 3.1, "checked": true, "notes": "" }
+    ]
+  },
+  {
+    "name": "Mercado - 7 dias", "type": "WEEKLY", "status": "COMPLETED", "createdDaysAgo": 8, "completedDaysAgo": 7,
+    "items": [
+      { "name": "Leite Integral", "quantity": 6, "unit": "L", "category": "Laticínios", "price": 6.2, "checked": true, "notes": "" },
+      { "name": "Pão Francês", "quantity": 10, "unit": "un", "category": "Padaria", "price": 0.9, "checked": true, "notes": "" },
+      { "name": "Banana", "quantity": 3, "unit": "kg", "category": "Hortifruti", "price": 7.1, "checked": true, "notes": "" },
+      { "name": "Carne Moída", "quantity": 1.5, "unit": "kg", "category": "Carnes", "price": 31, "checked": true, "notes": "" },
+      { "name": "Queijo Muçarela", "quantity": 0.8, "unit": "kg", "category": "Laticínios", "price": 36, "checked": true, "notes": "" }
+    ]
   }
 ]
