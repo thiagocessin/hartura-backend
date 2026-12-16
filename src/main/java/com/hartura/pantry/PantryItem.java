@@ -29,6 +29,25 @@ public class PantryItem {
     private BigDecimal minQuantity = BigDecimal.ZERO;
     private PantryStatus status = PantryStatus.OK;
 
+    /* ---------- Previsão de consumo ---------- */
+
+    /**
+     * Quando alguém afirmou a quantidade atual.
+     *
+     * Não é o updatedAt: aquele muda em qualquer edição, inclusive trocar a
+     * categoria, o que reancoraria a previsão sem ninguém ter contado nada.
+     */
+    private Instant confirmedAt;
+
+    /**
+     * Consumo em unidades por dia. null = desconhecido, e nesse caso a
+     * estimativa é a própria quantidade (o item não decai).
+     */
+    private BigDecimal consumptionRate;
+
+    /** Origem da taxa. null enquanto consumptionRate for null. */
+    private RateSource rateSource;
+
     @CreatedDate
     private Instant createdAt;
 
@@ -163,5 +182,27 @@ public class PantryItem {
         this.status = status;
     }
 
-    // getters e setters gerados pela IDE
+    public Instant getConfirmedAt() {
+        return confirmedAt;
+    }
+
+    public void setConfirmedAt(Instant confirmedAt) {
+        this.confirmedAt = confirmedAt;
+    }
+
+    public BigDecimal getConsumptionRate() {
+        return consumptionRate;
+    }
+
+    public void setConsumptionRate(BigDecimal consumptionRate) {
+        this.consumptionRate = consumptionRate;
+    }
+
+    public RateSource getRateSource() {
+        return rateSource;
+    }
+
+    public void setRateSource(RateSource rateSource) {
+        this.rateSource = rateSource;
+    }
 }

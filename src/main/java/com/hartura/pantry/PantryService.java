@@ -70,6 +70,21 @@ public class PantryService {
         List<PantryItem> itens = mongoTemplate.find(query, PantryItem.class);
         long total = mongoTemplate.count(Query.query(criteria), PantryItem.class);
 
+        /*
+         * ALTERADO (Fase 1): recalcula o status da página devolvida.
+         *
+         * Só os itens da página — varrer a coleção inteira para isso seria
+         * desperdício, e o pageable já limitou a 50.
+         *
+         * Não há escrita aqui: o Spring Data MongoDB não mantém contexto de
+         * persistência como o JPA, então os objetos são destacados e nada vaza
+         * para o banco. Quem persiste é o job da Fase 3.
+         */
+        Instant agora = Instant.now();
+        for (PantryItem item : itens) {
+            aplicarEstimativa(item, agora);
+        }
+
         return new PageImpl<>(itens, pageable, total);
     }
 
@@ -77,8 +92,18 @@ public class PantryService {
      * Busca pelo ID dentro da residência ou informa que o item não foi encontrado.
      */
     public PantryItem buscar(User user, String id) {
-        return repository.findByIdAndHouseholdId(id, householdDe(user))
+        PantryItem item = repository.findByIdAndHouseholdId(id, householdDe(user))
                 .orElseThrow(() -> new PantryItemNaoEncontradoException());
+
+        /*
+         * ALTERADO (Fase 1): GET /{id} precisa devolver o mesmo status que a
+         * lista, senão o mesmo item tem dois badges dependendo de onde se olha.
+         * As mutações chamam este método e depois recalculam — a segunda
+         * aplicação sobrescreve, sem efeito colateral.
+         */
+        aplicarEstimativa(item, Instant.now());
+
+        return item;
     }
 
     /**
@@ -98,7 +123,18 @@ public class PantryService {
         item.setCategory(request.category());
         item.setLocation(request.location() != null ? request.location() : PantryLocation.PANTRY);
         item.setMinQuantity(request.minQuantity() != null ? request.minQuantity() : BigDecimal.ZERO);
-        item.setStatus(PantryStatusCalculator.of(item.getQuantity(), item.getMinQuantity()));
+
+        /*
+         * ALTERADO (Fase 1): criar é afirmar.
+         * A quantidade informada aqui vale a partir de agora, então a âncora
+         * da previsão nasce junto com o item. Sem isso, todo item novo ficaria
+         * com confirmedAt null e a estimativa nunca começaria a decair.
+         */
+        Instant agora = Instant.now();
+        item.setConfirmedAt(agora);
+
+        /* ALTERADO (Fase 1): era PantryStatusCalculator.of(...) direto. */
+        aplicarEstimativa(item, agora);
 
         return repository.save(item);
     }
@@ -115,8 +151,29 @@ public class PantryService {
             item.setName(request.name().trim());
             item.setNormalizedName(TextNormalizer.normalize(request.name()));
         }
-        if (request.quantity() != null)
+
+        /*
+         * ALTERADO (Fase 1): só reancora quando a quantidade realmente mudou.
+         *
+         * O formulário do front (pantry-form.ts) monta sempre o
+         * CreatePantryRequest completo — inclusive quantity — e usa o mesmo
+         * corpo no PATCH de edição. Reancorar a cada edição faria trocar
+         * apenas a categoria do "Café" zerar a âncora da previsão, e o item
+         * voltaria a "Em dia" artificialmente para piorar sozinho dias depois,
+         * sem o usuário entender por quê.
+         *
+         * O null em quantity continua sendo "não mexe", e o compareTo usa
+         * valor em vez de escala para não confundir 2 com 2.00.
+         */
+        Instant agora = Instant.now();
+
+        if (request.quantity() != null
+                && (item.getQuantity() == null
+                        || request.quantity().compareTo(item.getQuantity()) != 0)) {
             item.setQuantity(request.quantity());
+            item.setConfirmedAt(agora);
+        }
+
         if (request.unit() != null)
             item.setUnit(request.unit());
         if (request.category() != null)
@@ -126,7 +183,8 @@ public class PantryService {
         if (request.minQuantity() != null)
             item.setMinQuantity(request.minQuantity());
 
-        item.setStatus(PantryStatusCalculator.of(item.getQuantity(), item.getMinQuantity()));
+        /* ALTERADO (Fase 1): era PantryStatusCalculator.of(...) direto. */
+        aplicarEstimativa(item, agora);
         return repository.save(item);
     }
 
@@ -136,8 +194,110 @@ public class PantryService {
             throw new IllegalArgumentException("A quantidade não pode ser negativa");
         }
         PantryItem item = buscar(user, id);
-        item.setQuantity(quantidade);
-        item.setStatus(PantryStatusCalculator.of(item.getQuantity(), item.getMinQuantity()));
+
+        /*
+         * ALTERADO (Fase 1): o stepper +/− e a edição manual são correções.
+         *
+         * Quem clicou acabou de afirmar a nova quantidade, então a âncora se
+         * move. A comparação evita reancorar quando o valor chega igual ao que
+         * já estava — caso do componente que envia o estado atual ao montar.
+         */
+        Instant agora = Instant.now();
+
+        if (item.getQuantity() == null || quantidade.compareTo(item.getQuantity()) != 0) {
+            item.setQuantity(quantidade);
+            item.setConfirmedAt(agora);
+        }
+
+        /*
+         * ALTERADO (Fase 1): era PantryStatusCalculator.of(...) direto.
+         * O cálculo roda FORA do if: precisa acontecer mesmo quando a
+         * quantidade não mudou, porque o mínimo pode ter mudado antes.
+         */
+        aplicarEstimativa(item, agora);
+        return repository.save(item);
+    }
+
+    /**
+     * Registra a resposta do usuário à pergunta de consumo.
+     *
+     * Três formas, mutuamente exclusivas:
+     *
+     * { "tem": true } -> ainda tem; reancora a contagem sem mexer na quantidade
+     * { "tem": false } -> acabou; quantidade vira zero
+     * { "quantity": 1.5 } -> quantidade exata; é o melhor sinal de calibração
+     *
+     * O DTO usa Boolean (objeto) exatamente para distinguir "não respondi isso"
+     * de "respondi que não" — com o primitivo, um ajuste de quantidade chegaria
+     * como tem=false e zeraria o item.
+     */
+    public PantryItem confirmar(User user, String id, ConfirmRequest request) {
+        boolean temInformado = request.tem() != null;
+        boolean quantidadeInformada = request.quantity() != null;
+
+        /*
+         * Corpo vazio não altera nada e devolveria 200 — o front leria isso como
+         * "anotado" e a pergunta voltaria na próxima carga.
+         */
+        if (!temInformado && !quantidadeInformada) {
+            throw new IllegalArgumentException("Informe tem ou quantity para confirmar.");
+        }
+
+        /*
+         * Os dois juntos são ambíguos: "tem" com "0.5" é sim ou é o número?
+         * Rejeitar na borda é melhor que escolher uma interpretação em silêncio.
+         */
+        if (temInformado && quantidadeInformada) {
+            throw new IllegalArgumentException("Informe tem ou quantity, não os dois.");
+        }
+
+        PantryItem item = buscar(user, id);
+        Instant agora = Instant.now();
+
+        if (quantidadeInformada) {
+            if (request.quantity().signum() < 0) {
+                throw new IllegalArgumentException("A quantidade não pode ser negativa");
+            }
+            item.setQuantity(request.quantity());
+            item.setConfirmedAt(agora);
+
+        } else if (Boolean.TRUE.equals(request.tem())) {
+            /*
+             * "Ainda tem" não informa quanto. A âncora se move, a quantidade
+             * fica. O motor de perguntas só gera candidato com quantity > 0,
+             * então "tem = true com zero em estoque" não nasce do fluxo normal
+             * — se chegar pela API, é chamada incorreta do cliente.
+             */
+            item.setConfirmedAt(agora);
+
+        } else {
+            /*
+             * "Acabou" é a afirmação mais forte de todas: a quantidade cai para
+             * zero por decisão do usuário, não por estimativa.
+             */
+            item.setQuantity(BigDecimal.ZERO);
+            item.setConfirmedAt(agora);
+        }
+
+        /*
+         * FASE 2 ENTRA AQUI, e a posição importa.
+         *
+         * O calibrar() vai precisar de (quantidadeAnterior, confirmedAtAnterior,
+         * agora) para calcular consumo real. Depois dos setters acima essa
+         * informação já foi sobrescrita. Quando o ConsumptionRateService existir,
+         * ele deve ser chamado ANTES dessas atribuições — capturando o estado
+         * anterior numa variável local e passando adiante.
+         *
+         * Em particular o "acabou" é o sinal mais valioso do sistema: perdê-lo
+         * aqui seria desperdiçar a única observação direta de consumo real.
+         */
+
+        /*
+         * ALTERADO (Fase 1): era PantryStatusCalculator.of(...) direto.
+         * A Fase 3 é que passa a persistir este status estimado pelo job.
+         */
+        aplicarEstimativa(item, agora);
+
         return repository.save(item);
     }
 
@@ -175,6 +335,14 @@ public class PantryService {
                     .inc("quantity", quantidade)
                     .inc("purchaseCount", 1)
                     .set("lastPurchasedAt", agora)
+                    /*
+                     * ALTERADO (Fase 1): comprar é a melhor afirmação de quantidade
+                     * disponível neste instante — a soma ao que existia passou a ser
+                     * o valor contado. Aqui a reancoragem é incondicional de
+                     * propósito: não há valor anterior com que comparar, porque a
+                     * soma já mudou o total por definição.
+                     */
+                    .set("confirmedAt", agora)
                     .setOnInsert("ownerId", user.getId())
                     .setOnInsert("householdId", householdId)
                     .setOnInsert("name", item.getName().trim())
@@ -259,9 +427,31 @@ public class PantryService {
         return mapa;
     }
 
+    /*
+     * NOVO (Fase 1): ponto único de cálculo de status.
+     *
+     * Existe para haver UM caminho: toda leitura e toda escrita passam por aqui
+     * em vez de chamar PantryStatusCalculator direto. Com consumptionRate nulo
+     * o resultado é idêntico ao anterior — a diferença aparece quando a Fase 2
+     * começar a calibrar taxas.
+     *
+     * Depois desta troca, PantryStatusCalculator é referenciado apenas dentro
+     * de ConsumptionEstimator. Não sobra segunda regra de status no sistema.
+     */
+    private static void aplicarEstimativa(PantryItem item, Instant agora) {
+        item.setStatus(ConsumptionEstimator.status(item, agora));
+    }
+
     /** Recalcula o status e atualiza o MongoDB somente quando ele mudou. */
     private void sincronizarStatus(PantryItem item) {
-        PantryStatus calculado = PantryStatusCalculator.of(item.getQuantity(), item.getMinQuantity());
+        /*
+         * ALTERADO (Fase 1): era PantryStatusCalculator.of(quantity, minQuantity).
+         * Não é troca cosmética: este é o método chamado pelo aplicarCompra, e
+         * com uma taxa calibrada ele passaria a gravar um status diferente do
+         * que a leitura calcula. Agora os dois concordam.
+         */
+        PantryStatus calculado = ConsumptionEstimator.status(item, Instant.now());
+
         if (calculado != item.getStatus()) {
             mongoTemplate.updateFirst(
                     Query.query(Criteria.where("_id").is(item.getId())),

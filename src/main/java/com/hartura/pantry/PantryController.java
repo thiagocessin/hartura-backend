@@ -74,6 +74,26 @@ public class PantryController {
         return pantryService.ajustarQuantidade(user, id, request.quantity());
     }
 
+    /*
+     * NOVO (Fase 1): resposta à pergunta de consumo.
+     *
+     * POST e não PATCH de propósito: confirmar registra um FATO que aconteceu
+     * ("ainda tem", "acabou"), não edita campo do item. O dado que ele produz é
+     * observação sobre o consumo, e é isso que a Fase 2 vai calibrar.
+     *
+     * Devolve 200 com o PantryItem e não 204: o front precisa do consumo e da
+     * quantidade atualizados para recalcular a previsão sem uma segunda chamada.
+     *
+     * Caminho seguinte ao padrão já existente (/{id}/repurchase, /{id}/quantity),
+     * para o recurso ficar óbvio na URL.
+     */
+    @PostMapping("/{id}/confirm")
+    public PantryItem confirmar(@AuthenticationPrincipal User user,
+            @PathVariable String id,
+            @RequestBody ConfirmRequest request) {
+        return pantryService.confirmar(user, id, request);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(@AuthenticationPrincipal User user, @PathVariable String id) {
