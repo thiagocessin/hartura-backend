@@ -19,7 +19,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
-import org.springframework.data.mongodb.core.aggregation.AggregationOperation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -74,8 +73,10 @@ public class PantryService {
         List<PantryItem> itens = mongoTemplate.find(query, PantryItem.class);
         long total = mongoTemplate.count(Query.query(criteria), PantryItem.class);
 
-        /* ALTERADO (Fase 1): recalcula o status da página devolvida.
-         * Só os itens da página — varrer a coleção inteira seria desperdício. */
+        /*
+         * ALTERADO (Fase 1): recalcula o status da página devolvida.
+         * Só os itens da página — varrer a coleção inteira seria desperdício.
+         */
         Instant agora = Instant.now();
         for (PantryItem item : itens) {
             aplicarEstimativa(item, agora);
@@ -136,12 +137,14 @@ public class PantryService {
             item.setNormalizedName(TextNormalizer.normalize(request.name()));
         }
 
-        /* ALTERADO (Fase 1): só reancora quando a quantidade realmente mudou.
+        /*
+         * ALTERADO (Fase 1): só reancora quando a quantidade realmente mudou.
          *
          * O formulário do front envia sempre o CreatePantryRequest completo,
          * inclusive quantity. Sem a comparação, editar apenas a categoria
          * zeraria a âncora e a previsão recomeçaria sem ninguém ter contado nada.
-         * compareTo compara valor, não escala: 2 e 2.00 são iguais. */
+         * compareTo compara valor, não escala: 2 e 2.00 são iguais.
+         */
         Instant agora = Instant.now();
 
         if (request.quantity() != null
@@ -179,8 +182,10 @@ public class PantryService {
             item.setConfirmedAt(agora);
         }
 
-        /* O status roda FORA do if: precisa ser recalculado mesmo quando a
-           quantidade não mudou, porque o mínimo pode ter mudado antes. */
+        /*
+         * O status roda FORA do if: precisa ser recalculado mesmo quando a
+         * quantidade não mudou, porque o mínimo pode ter mudado antes.
+         */
         aplicarEstimativa(item, agora);
         return repository.save(item);
     }
@@ -188,9 +193,9 @@ public class PantryService {
     /**
      * Registra a resposta do usuário à pergunta de consumo.
      *
-     *   { "tem": true }      -> ainda tem; reancora sem mexer na quantidade
-     *   { "tem": false }     -> acabou; quantidade vira zero
-     *   { "quantity": 1.5 }  -> quantidade exata; melhor sinal de calibração
+     * { "tem": true } -> ainda tem; reancora sem mexer na quantidade
+     * { "tem": false } -> acabou; quantidade vira zero
+     * { "quantity": 1.5 } -> quantidade exata; melhor sinal de calibração
      */
     public PantryItem confirmar(User user, String id, ConfirmRequest request) {
         boolean temInformado = request.tem() != null;
@@ -222,23 +227,26 @@ public class PantryService {
             item.setConfirmedAt(agora);
         }
 
-        /* FASE 2 ENTRA AQUI: o calibrar() precisa de (quantidadeAnterior,
-           confirmedAtAnterior, agora), que os setters acima já sobrescreveram.
-           Capturar o estado anterior em variável local antes de atribuir. */
+        /*
+         * FASE 2 ENTRA AQUI: o calibrar() precisa de (quantidadeAnterior,
+         * confirmedAtAnterior, agora), que os setters acima já sobrescreveram.
+         * Capturar o estado anterior em variável local antes de atribuir.
+         */
 
         aplicarEstimativa(item, agora);
 
         return repository.save(item);
     }
 
-    /* NOVO (Fase 1.5): fila de conferência da home.
+    /*
+     * NOVO (Fase 1.5): fila de conferência da home.
      *
      * Critérios:
-     *  - quantity > 0        -> item zerado é caso de Repor, não de conferir
-     *  - status != OK        -> item em dia não tem o que corrigir
-     *  - não confirmado hoje -> é ESTA condição que impede a mesma pergunta
-     *    voltar à tarde e de novo amanhã. Um item por dia, no máximo, sem
-     *    contador e sem cronômetro: a âncora confirmedAt já grava o fato.
+     * - quantity > 0 -> item zerado é caso de Repor, não de conferir
+     * - status != OK -> item em dia não tem o que corrigir
+     * - não confirmado hoje -> é ESTA condição que impede a mesma pergunta
+     * voltar à tarde e de novo amanhã. Um item por dia, no máximo, sem
+     * contador e sem cronômetro: a âncora confirmedAt já grava o fato.
      *
      * A ordem é por INCERTEZA, não por urgência. Item já crítico é óbvio — o
      * usuário sabe que acabou sem o app dizer. O que a pergunta ensina está nos
@@ -246,21 +254,36 @@ public class PantryService {
      * ascendente como critério principal.
      *
      * Limite de 50 no banco é teto de segurança: a residência tem dezenas de
-     * itens, não milhares. O recorte final acontece em memória. */
+     * itens, não milhares. O recorte final acontece em memória.
+     */
     public List<PantryItem> revisao(User user, int limite) {
         int teto = Math.max(1, Math.min(limite, 15));
 
         String household = householdDe(user);
 
-        /* "Hoje" no fuso do servidor. confirmedAt é Instant (UTC), então a
-           comparação precisa de um instante, não de uma data. */
+        /*
+         * "Hoje" no fuso do servidor. confirmedAt é Instant (UTC), então a
+         * comparação precisa de um instante, não de uma data.
+         */
         Instant inicioDoDia = LocalDate.now()
                 .atStartOfDay(ZoneId.systemDefault())
                 .toInstant();
 
+        /*
+         * ALTERADO: era PantryStatus.LOW. Com SUFFICIENT na régua, LOW deixou de
+         * ser produzido pela calculadora — e os documentos que o tinham foram
+         * reescritos pela migração. Na prática, a consulta antiga pedia só
+         * CRITICAL e ignorava todo item exatamente no mínimo.
+         *
+         * SUFFICIENT é justamente o grupo mais valioso da fila: a reserva está
+         * no limite declarado pela própria pessoa, o que é o gatilho de compra,
+         * e é onde a estimativa de consumo tem mais chance de estar errada.
+         * Ignorá-lo deixava o cartão da home perguntando apenas sobre o que já
+         * acabou — informação que o usuário tem sem o app.
+         */
         Criteria criteria = Criteria.where("householdId").is(household)
                 .and("quantity").gt(BigDecimal.ZERO)
-                .and("status").in(PantryStatus.LOW, PantryStatus.CRITICAL)
+                .and("status").in(PantryStatus.SUFFICIENT, PantryStatus.CRITICAL)
                 .orOperator(
                         Criteria.where("confirmedAt").is(null),
                         Criteria.where("confirmedAt").lt(inicioDoDia));
@@ -274,16 +297,27 @@ public class PantryService {
 
         Instant agora = Instant.now();
 
-        /* O status gravado é o da última escrita; a estimativa pode ter mudado
-           desde então. Quem decide se o item ainda merece pergunta é a
-           estimativa, não o campo persistido. */
+        /*
+         * O status gravado é o da última escrita; a estimativa pode ter mudado
+         * desde então. Quem decide se o item ainda merece pergunta é a
+         * estimativa, não o campo persistido.
+         */
         candidatos.removeIf(item -> ConsumptionEstimator.status(item, agora) == PantryStatus.OK);
 
-        /* Sort estável do Java: preserva a ordem de purchaseCount dentro de cada
-           grupo. LOW primeiro porque está mais perto do mínimo — é onde a
-           estimativa tem mais chance de estar errada agora. */
+        /*
+         * ALTERADO: era `item.getStatus() == PantryStatus.LOW ? 0 : 1`, que
+         * dependia do valor GRAVADO. Depois do removeIf logo acima, o critério
+         * da fila é a estimativa — e a ordenação precisa usar o mesmo critério,
+         * senão um item cuja estimativa envelheceu para SUFFICIENT seria
+         * ordenado como se ainda fosse CRITICAL, ou vice-versa.
+         *
+         * SUFFICIENT primeiro porque está mais perto do mínimo: é onde a
+         * estimativa tem mais chance de estar errada agora, e portanto onde a
+         * resposta ensina mais. Sort estável do Java: preserva a ordem de
+         * purchaseCount dentro de cada grupo.
+         */
         candidatos.sort(Comparator.comparingInt(
-                (PantryItem item) -> item.getStatus() == PantryStatus.LOW ? 0 : 1));
+                (PantryItem item) -> ConsumptionEstimator.status(item, agora) == PantryStatus.SUFFICIENT ? 0 : 1));
 
         return candidatos.stream().limit(teto).toList();
     }
@@ -319,9 +353,11 @@ public class PantryService {
                     .inc("quantity", quantidade)
                     .inc("purchaseCount", 1)
                     .set("lastPurchasedAt", agora)
-                    /* ALTERADO (Fase 1): comprar é a melhor afirmação de
-                       quantidade disponível. Reancoragem incondicional porque a
-                       soma já mudou o total por definição. */
+                    /*
+                     * ALTERADO (Fase 1): comprar é a melhor afirmação de
+                     * quantidade disponível. Reancoragem incondicional porque a
+                     * soma já mudou o total por definição.
+                     */
                     .set("confirmedAt", agora)
                     .setOnInsert("ownerId", user.getId())
                     .setOnInsert("householdId", householdId)
@@ -349,27 +385,74 @@ public class PantryService {
         return itensAplicados;
     }
 
-    /**
-     * Conta os itens da residência por status, local e categoria usando agregação.
+    /*
+     * ======================================================================
+     * RESUMO — contadores com facet excludente
+     * ======================================================================
      */
+
+    /** Mantido para chamadas que não precisam de recorte. */
     public PantrySummary resumo(User user) {
+        return resumo(user, null, null, null);
+    }
+
+    /**
+     * Conta os itens da residência por status, local e categoria.
+     *
+     * ALTERADO: passou a aceitar os mesmos filtros da listagem, e cada dimensão
+     * é contada aplicando todos os filtros MENOS o dela própria.
+     *
+     * O problema que isso resolve: o contador ao lado de um filtro mostrava o
+     * total global daquela dimensão, enquanto a lista aplicava todos os filtros
+     * ativos. Com "Em dia" e "Geladeira" marcados, o chip dizia "Geladeira 10"
+     * e a lista trazia 4. O número não prometia o que o clique entregava.
+     *
+     * Com facet excludente, cada número é exatamente o que aquele clique vai
+     * mostrar:
+     *
+     * porStatus -> respeita local e busca, ignora status
+     * porLocal -> respeita status e busca, ignora local
+     * porCategoria -> respeita status, local e busca (categoria não é filtro)
+     * total -> respeita todos os filtros
+     *
+     * Só o servidor pode fazer essa conta: o front tem uma página de 24 itens,
+     * não a residência inteira.
+     */
+    public PantrySummary resumo(User user,
+            PantryStatus status,
+            PantryLocation location,
+            String q) {
+
         String household = householdDe(user);
+        String normalizado = normalizarBusca(q);
 
-        AggregationOperation facet = ctx -> new Document("$facet", new Document()
+        /*
+         * Cada faceta tem o seu próprio $match. É isso que torna o facet
+         * excludente: o grupo de status não sabe que existe filtro de status,
+         * e o grupo de local não sabe que existe filtro de local.
+         */
+        Document facet = new Document("$facet", new Document()
                 .append("porStatus", List.of(
-                        new Document("$group", new Document("_id", "$status")
-                                .append("total", new Document("$sum", 1)))))
+                        match(household, null, location, normalizado),
+                        agruparPor("status")))
                 .append("porLocal", List.of(
-                        new Document("$group", new Document("_id", "$location")
-                                .append("total", new Document("$sum", 1)))))
+                        match(household, status, null, normalizado),
+                        agruparPor("location")))
                 .append("porCategoria", List.of(
-                        new Document("$group", new Document("_id", "$category")
-                                .append("total", new Document("$sum", 1)))))
-                .append("total", List.of(new Document("$count", "total"))));
+                        match(household, status, location, normalizado),
+                        agruparPor("category")))
+                .append("total", List.of(
+                        match(household, status, location, normalizado),
+                        new Document("$count", "total"))));
 
+        /*
+         * O match inicial usa o índice de householdId e reduz o conjunto antes
+         * do facet. Redundante com os matches internos, mas é o que evita varrer
+         * a coleção inteira para depois descartar.
+         */
         Aggregation aggregation = Aggregation.newAggregation(
                 Aggregation.match(Criteria.where("householdId").is(household)),
-                facet);
+                ctx -> facet);
 
         Document resultado = mongoTemplate.aggregate(aggregation, "pantry", Document.class)
                 .getUniqueMappedResult();
@@ -390,6 +473,52 @@ public class PantryService {
                 contar(resultado, "porCategoria"));
     }
 
+    /**
+     * Monta um stage $match com os filtros informados. Campo nulo não entra na
+     * query — é assim que a faceta "ignora" a sua própria dimensão.
+     */
+    private Document match(String household,
+            PantryStatus status,
+            PantryLocation location,
+            String normalizado) {
+
+        Document filtro = new Document("householdId", household);
+
+        if (status != null) {
+            filtro.append("status", status.name());
+        }
+        if (location != null) {
+            filtro.append("location", location.name());
+        }
+        if (normalizado != null) {
+            // Prefixo (^) aproveita o índice, igual ao listar().
+            filtro.append("normalizedName",
+                    Pattern.compile("^" + Pattern.quote(normalizado), Pattern.CASE_INSENSITIVE));
+        }
+
+        return new Document("$match", filtro);
+    }
+
+    /** Stage $group que conta documentos por um campo. */
+    private Document agruparPor(String campo) {
+        return new Document("$group", new Document("_id", "$" + campo)
+                .append("total", new Document("$sum", 1)));
+    }
+
+    /**
+     * Normaliza a busca. Devolve null quando não há termo útil, para que o
+     * filtro simplesmente não seja aplicado.
+     */
+    private String normalizarBusca(String q) {
+        if (q == null || q.isBlank()) {
+            return null;
+        }
+
+        String normalizado = TextNormalizer.normalize(q);
+
+        return (normalizado != null && !normalizado.isBlank()) ? normalizado : null;
+    }
+
     /** Converte os grupos da agregação em um mapa, usando OUTROS para nulos. */
     private Map<String, Long> contar(Document resultado, String campo) {
         Map<String, Long> mapa = new LinkedHashMap<>();
@@ -405,18 +534,22 @@ public class PantryService {
         return mapa;
     }
 
-    /* NOVO (Fase 1): ponto único de cálculo de status.
+    /*
+     * NOVO (Fase 1): ponto único de cálculo de status.
      * Com consumptionRate nulo o resultado é idêntico ao anterior — a diferença
-     * aparece quando a Fase 2 começar a calibrar taxas. */
+     * aparece quando a Fase 2 começar a calibrar taxas.
+     */
     private static void aplicarEstimativa(PantryItem item, Instant agora) {
         item.setStatus(ConsumptionEstimator.status(item, agora));
     }
 
     /** Recalcula o status e atualiza o MongoDB somente quando ele mudou. */
     private void sincronizarStatus(PantryItem item) {
-        /* ALTERADO (Fase 1): era PantryStatusCalculator.of(quantity, minQuantity).
-           Este é o método chamado pelo aplicarCompra; com uma taxa calibrada ele
-           gravaria um status diferente do que a leitura calcula. */
+        /*
+         * ALTERADO (Fase 1): era PantryStatusCalculator.of(quantity, minQuantity).
+         * Este é o método chamado pelo aplicarCompra; com uma taxa calibrada ele
+         * gravaria um status diferente do que a leitura calcula.
+         */
         PantryStatus calculado = ConsumptionEstimator.status(item, Instant.now());
 
         if (calculado != item.getStatus()) {

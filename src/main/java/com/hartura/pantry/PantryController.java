@@ -44,9 +44,25 @@ public class PantryController {
 
     }
 
+    /*
+     * ALTERADO: /summary passou a aceitar os mesmos filtros da listagem.
+     *
+     * Antes ele agregava a residência inteira, sem recorte. O contador ao lado
+     * de um filtro mostrava o total global daquela dimensão, enquanto a lista
+     * aplicava todos os filtros ativos — então "Geladeira 10" com "Em dia" e
+     * "Geladeira" marcados trazia 4 itens. O número não prometia o que entregava.
+     *
+     * O serviço aplica todos os filtros MENOS o da dimensão que está contando:
+     * o chip de local ignora o local e respeita o status, e vice-versa. Assim
+     * cada número é exatamente o que aquele clique vai mostrar.
+     */
     @GetMapping("/summary")
-    public PantrySummary resumo(@AuthenticationPrincipal User user) {
-        return pantryService.resumo(user);
+    public PantrySummary resumo(@AuthenticationPrincipal User user,
+            @RequestParam(required = false) PantryStatus status,
+            @RequestParam(required = false) PantryLocation location,
+            @RequestParam(required = false) String q) {
+
+        return pantryService.resumo(user, status, location, q);
     }
 
     /*
