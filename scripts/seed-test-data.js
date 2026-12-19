@@ -13,7 +13,8 @@
  * Variáveis opcionais:
  *   SEED_DB     banco a usar (padrão: o banco da URI)
  *   SEED_DIR    pasta dos JSONs (padrão: scripts/seed)
- *   SEED_REPAIR "false" para só inserir os dados de teste, sem corrigir os existentes
+ *   SEED_REPAIR "false" para só inserir os dados de teste, sem corrigir os existentes.
+ *               A correção padrão percorre TODOS os households nas três coleções.
  *
  * Passos:
  *   1. Insere/atualiza (upsert) 10 itens de despensa e 5 listas com itens completos
@@ -65,6 +66,15 @@ const dec = (n) => NumberDecimal(String(n));
 const daysAgo = (days) => new Date(Date.now() - days * 86400000);
 const isDate = (v) => Object.prototype.toString.call(v) === "[object Date]";
 const text = (v, fallback) => (typeof v === "string" && v.trim() !== "" ? v.trim() : fallback);
+
+function itemId(item) {
+  const id = text(item.id, null);
+  const legacy = item._id == null ? null : text(item._id.toString(), null);
+  if (id && legacy && id !== legacy) {
+    throw new Error("Item com id e _id divergentes; revise antes de executar o seed.");
+  }
+  return id || legacy;
+}
 
 function readJson(name) {
   return JSON.parse(fs.readFileSync(DIR + "/" + name, "utf8"));
@@ -131,12 +141,22 @@ function seedLists() {
   const lists = readJson("lists.json");
   const now = new Date();
   for (const list of lists) {
-    const items = list.items.map((i) => ({
-      id: crypto.randomUUID(),
-      name: i.name, normalizedName: normalize(i.name),
-      quantity: dec(i.quantity), unit: i.unit, category: i.category,
-      checked: i.checked, price: dec(i.price), notes: i.notes,
-    }));
+    const savedList = DB.lists.findOne({ householdId, name: list.name });
+    const previous = Array.isArray(savedList?.items) ? [...savedList.items] : [];
+    const usedIds = new Set();
+    const items = list.items.map((i) => {
+      const index = previous.findIndex((old) => normalize(old.name) === normalize(i.name));
+      const old = index >= 0 ? previous.splice(index, 1)[0] : null;
+      const id = (old && itemId(old)) || crypto.randomUUID();
+      if (usedIds.has(id)) throw new Error("Lista do seed contém IDs de item duplicados.");
+      usedIds.add(id);
+      return {
+        id,
+        name: i.name, normalizedName: normalize(i.name),
+        quantity: dec(i.quantity), unit: i.unit, category: i.category,
+        checked: i.checked, price: dec(i.price), notes: i.notes,
+      };
+    });
     const total = round(list.items.reduce((s, i) => s + i.price * i.quantity, 0), 2);
     const completedAt = list.completedDaysAgo !== undefined ? daysAgo(list.completedDaysAgo) : null;
     const createdAt = daysAgo(list.createdDaysAgo);
@@ -229,7 +249,7 @@ function repairLists() {
       const price = num(item.price);
       const name = text(item.name, "Item sem nome");
       return {
-        id: text(item.id, crypto.randomUUID()),
+        id: itemId(item) || crypto.randomUUID(),
         name, normalizedName: normalize(name),
         quantity: dec(quantity !== null && quantity > 0 ? quantity : 1),
         unit: text(item.unit, "un"), category: text(item.category, "Outros"),

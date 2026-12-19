@@ -2,11 +2,14 @@ package com.hartura.list;
 
 import java.math.BigDecimal;
 
+import org.springframework.data.mongodb.core.mapping.Field;
+
 /**
  * Representa a classe embutida dentro da lista. (item da lista)
  */
 public class ListItem {
 
+    @Field("id")
     private String id;
     private String name;
     private String normalizedName;
