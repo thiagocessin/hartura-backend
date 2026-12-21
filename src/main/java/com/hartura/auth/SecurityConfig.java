@@ -2,6 +2,7 @@ package com.hartura.auth;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -61,19 +62,21 @@ public class SecurityConfig {
 
         /**
          * Define as regras de CORS para todas as rotas. As origens vêm de
-         * hartura.cors.allowed-origins, separadas por vírgula.
+         * hartura.cors.allowed-origins e app.cors.allowed-origins, separadas por vírgula.
          */
         @Bean
         public CorsConfigurationSource corsConfigurationSource(
-                        @Value("${hartura.cors.allowed-origins:${CORS_ORIGINS:http://localhost:4200}}") String origins) {
+                        @Value("${hartura.cors.allowed-origins:${CORS_ORIGINS:http://localhost:4200}}") String origins,
+                        @Value("${app.cors.allowed-origins:http://localhost:4200}") String appOrigins) {
                 CorsConfiguration config = new CorsConfiguration();
-                config.setAllowedOrigins(Arrays.stream(origins.split(","))
+                config.setAllowedOrigins(Stream.of(origins, appOrigins)
+                                .flatMap(value -> Arrays.stream(value.split(",")))
                                 .map(String::trim)
                                 .filter(o -> !o.isEmpty())
+                                .distinct()
                                 .toList());
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-                // ← sem alteração: o "*" já libera Idempotency-Key e qualquer outro cabeçalho.
-                config.setAllowedHeaders(List.of("*"));
+                config.setAllowedHeaders(List.of("*", "If-Match"));
                 config.setExposedHeaders(List.of("Authorization"));
                 config.setAllowCredentials(false);
                 config.setMaxAge(3600L);

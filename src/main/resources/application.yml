@@ -39,6 +39,9 @@ management:
       show-details: when-authorized
 springdoc:
   show-actuator: true
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:4200}
 hartura:
   auth:
     google-client-id: ${GOOGLE_CLIENT_ID}

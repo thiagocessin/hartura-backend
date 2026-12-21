@@ -32,7 +32,8 @@ import com.hartura.list.ShoppingListVersionMigration;
         "spring.data.mongodb.auto-index-creation=false",
         "spring.data.redis.url=redis://127.0.0.1:6379",
         "hartura.auth.google-client-id=test-client-id",
-        "CORS_ORIGINS=http://localhost:4200,capacitor://localhost"
+        "CORS_ORIGINS=http://localhost:4200,capacitor://localhost",
+        "app.cors.allowed-origins=https://app.example.com, https://second.example.com"
 })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -85,6 +86,21 @@ class OpenApiTest {
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "capacitor://localhost"))
                 .andExpect(header().string(
                         HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, containsString("idempotency-key")));
+    }
+
+    @Test
+    void preflightPermiteNovasOrigensEIfMatch() throws Exception {
+        for (String origin : new String[] { "https://app.example.com", "https://second.example.com" }) {
+            for (String method : new String[] { "POST", "DELETE" }) {
+                mvc.perform(options("/api/lists/list-id/items/item-id")
+                        .header(HttpHeaders.ORIGIN, origin)
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, method)
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,if-match"))
+                        .andExpect(status().isOk())
+                        .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin))
+                        .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, containsString("if-match")));
+            }
+        }
     }
 
     @Test
