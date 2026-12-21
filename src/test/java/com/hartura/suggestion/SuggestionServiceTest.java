@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -138,7 +140,7 @@ class SuggestionServiceTest {
         assertTrue(response.itemAdded());
         assertEquals(SuggestionAction.ACCEPTED, suggestion.getAction());
         verify(listService).adicionarItem(
-                eq(user), eq("list-1"), any(CreateListRequest.ItemRequest.class));
+                eq(user), eq("list-1"), isNull(), any(CreateListRequest.ItemRequest.class));
     }
 
     @Test
@@ -158,7 +160,7 @@ class SuggestionServiceTest {
 
         assertFalse(response.listCreated());
         assertFalse(response.itemAdded());
-        verify(listService, never()).adicionarItem(any(), anyString(), any());
+        verify(listService, never()).adicionarItem(any(), anyString(), nullable(Long.class), any());
     }
 
     @Test

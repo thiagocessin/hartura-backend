@@ -25,12 +25,12 @@ import java.util.Optional;
 import com.hartura.list.IdempotencyConflictException;
 import com.hartura.list.ListCompletionService;
 import com.hartura.list.NenhumItemCompradoException;
+import com.hartura.list.ShoppingListVersionMigration;
 
 @SpringBootTest(properties = {
         "spring.mongodb.uri=mongodb://localhost:27017/hartura-test",
         "spring.data.mongodb.auto-index-creation=false",
-        "spring.data.redis.host=localhost",
-        "spring.data.redis.password=test",
+        "spring.data.redis.url=redis://127.0.0.1:6379",
         "hartura.auth.google-client-id=test-client-id",
         "CORS_ORIGINS=http://localhost:4200,capacitor://localhost"
 })
@@ -52,6 +52,9 @@ class OpenApiTest {
 
     @MockitoBean
     private ListCompletionService listCompletionService;
+
+    @MockitoBean
+    private ShoppingListVersionMigration shoppingListVersionMigration;
 
     @Test
     void documentacaoAbertaDescreveRotasEAutenticacao() throws Exception {

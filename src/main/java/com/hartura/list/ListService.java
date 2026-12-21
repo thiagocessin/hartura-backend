@@ -55,8 +55,10 @@ public class ListService {
         return comTotal(buscarDoUsuario(user, id));
     }
 
+    // ALTERADO: confere a versão enviada no corpo antes de alterar a lista.
     public ShoppingList atualizar(User user, String id, PatchListRequest request) {
         ShoppingList lista = buscarDoUsuario(user, id);
+        conferirVersao(lista, request.version()); // NOVO
 
         if (request.name() != null) {
             exigirNome(request.name());
@@ -75,19 +77,26 @@ public class ListService {
         repository.delete(buscarDoUsuario(user, id));
     }
 
-    public ShoppingList adicionarItem(User user, String listId, CreateListRequest.ItemRequest request) {
+    // ALTERADO: recebe a versão do header If-Match (opcional).
+    public ShoppingList adicionarItem(User user,
+            String listId,
+            Long versao, // NOVO
+            CreateListRequest.ItemRequest request) {
         exigirNome(request.name());
 
         ShoppingList lista = buscarDoUsuario(user, listId);
+        conferirVersao(lista, versao); // NOVO
         lista.getItems().add(novoItem(request));
         return comTotal(repository.save(lista));
     }
 
+    // ALTERADO: confere a versão enviada no corpo antes de alterar o item.
     public ShoppingList atualizarItem(User user,
             String listId,
             String itemId,
             PatchItemRequest request) {
         ShoppingList lista = buscarDoUsuario(user, listId);
+        conferirVersao(lista, request.version()); // NOVO
         ListItem item = encontrarItem(lista, itemId);
 
         if (request.name() != null && !request.name().isBlank()) {
@@ -110,8 +119,13 @@ public class ListService {
         return comTotal(repository.save(lista));
     }
 
-    public ShoppingList removerItem(User user, String listId, String itemId) {
+    // ALTERADO: recebe a versão do header If-Match (opcional).
+    public ShoppingList removerItem(User user,
+            String listId,
+            String itemId,
+            Long versao) { // NOVO
         ShoppingList lista = buscarDoUsuario(user, listId);
+        conferirVersao(lista, versao); // NOVO
         lista.getItems().removeIf(item -> item.getId().equals(itemId));
         return comTotal(repository.save(lista));
     }
@@ -135,6 +149,16 @@ public class ListService {
     private ShoppingList buscarDoUsuario(User user, String id) {
         return repository.findByIdAndHouseholdId(id, householdDe(user))
                 .orElseThrow(() -> new ListaNaoEncontradaException(id));
+    }
+
+    // NOVO: compara a versão que o cliente leu com a versão atual da lista.
+    // Se o cliente não enviou versão (null), a alteração segue sem essa checagem.
+    // Lança IllegalStateException, que o GlobalExceptionHandler devolve como 409.
+    private void conferirVersao(ShoppingList lista, Long versaoCliente) {
+        if (versaoCliente != null && !versaoCliente.equals(lista.getVersion())) {
+            throw new IllegalStateException(
+                    "Esta lista foi alterada por outra pessoa. Atualize a tela e tente novamente.");
+        }
     }
 
     private ShoppingList comTotal(ShoppingList lista) {

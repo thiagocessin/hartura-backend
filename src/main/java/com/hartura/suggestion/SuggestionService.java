@@ -110,6 +110,7 @@ public class SuggestionService {
             listService.adicionarItem(
                     user,
                     activeList.getId(),
+                    null,
                     new CreateListRequest.ItemRequest(
                             suggestion.getItemName(),
                             suggestion.getSuggestedQuantity(),
