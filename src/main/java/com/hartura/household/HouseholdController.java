@@ -1,0 +1,57 @@
+package com.hartura.household;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.hartura.auth.User;
+
+/**
+ * NOVO ARQUIVO: rotas da casa (família).
+ *
+ * POST /api/household/invites -> gera o convite (201, devolve token e validade)
+ * POST /api/household/join -> entra na casa usando o token (204)
+ * GET /api/household/members -> lista os membros da casa
+ *
+ * O token vai no corpo do POST, e não na URL, para não aparecer em logs de
+ * acesso.
+ */
+@RestController
+@RequestMapping("/api/household")
+public class HouseholdController {
+
+    private final HouseholdService householdService;
+
+    public HouseholdController(HouseholdService householdService) {
+        this.householdService = householdService;
+    }
+
+    @PostMapping("/invites")
+    @ResponseStatus(HttpStatus.CREATED)
+    public HouseholdService.ConviteResponse criarConvite(@AuthenticationPrincipal User user) {
+        return householdService.criarConvite(user);
+    }
+
+    @PostMapping("/join")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void entrar(@AuthenticationPrincipal User user,
+            @RequestBody EntrarRequest request) {
+        householdService.entrar(user, request.token());
+    }
+
+    @GetMapping("/members")
+    public List<HouseholdService.MembroResponse> membros(@AuthenticationPrincipal User user) {
+        return householdService.membros(user);
+    }
+
+    /** Corpo do POST /join: {"token": "..."}. */
+    public record EntrarRequest(String token) {
+    }
+}

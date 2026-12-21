@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.OptimisticLockingFailureException; // NOVO
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -44,6 +45,19 @@ public class GlobalExceptionHandler {
             IllegalStateException e) {
 
         return corpo(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    /**
+     * NOVO: a lista foi alterada por outra pessoa entre a leitura e a gravação.
+     * Devolve 409 com uma mensagem fixa, para o front recarregar a lista e tentar
+     * de novo.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> alteradoPorOutro(
+            OptimisticLockingFailureException e) {
+
+        return corpo(HttpStatus.CONFLICT,
+                "Esta lista foi alterada por outra pessoa. Atualize a tela e tente novamente.");
     }
 
     private ResponseEntity<Map<String, Object>> corpo(

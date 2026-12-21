@@ -12,12 +12,17 @@ import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import org.springframework.data.annotation.Version;
+
 @Document("lists")
 @CompoundIndex(name = "household_status_created", def = "{'householdId': 1, 'status': 1, 'createdAt': -1}")
 public class ShoppingList {
 
     @Id
     private String id;
+    /** NOVO: controle de concorrência. O Mongo incrementa a cada gravação. */
+    @Version
+    private Long version;
     private String ownerId;
     private String householdId;
     private String name;
@@ -129,6 +134,14 @@ public class ShoppingList {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
 }

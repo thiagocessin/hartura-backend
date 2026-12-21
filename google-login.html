@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hartura - autenticação Google</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; background: #f7f5ee; color: #173c30; margin: 0; padding: 24px; }
+    main { max-width: 720px; margin: auto; }
+    label { display: block; font-weight: 600; margin-top: 20px; }
+    input, textarea { box-sizing: border-box; width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #adbdb4; border-radius: 6px; font: inherit; }
+    textarea { min-height: 100px; overflow-wrap: anywhere; }
+    #google-button { margin-top: 20px; min-height: 44px; }
+    #status { white-space: pre-wrap; }
+    .hint { color: #415e51; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Autenticação Google</h1>
+  <p class="hint">Entre com o Google para gerar o ID token e trocá-lo pelos tokens da API. Não compartilhe os tokens.</p>
+  <label for="client-id">Google Client ID</label>
+  <input id="client-id" value="283367996464-f2kmsok3tc57g936ker998q39vp6hiae.apps.googleusercontent.com" autocomplete="off">
+  <label for="base-url">URL da API</label>
+  <input id="base-url" value="http://localhost:8080" autocomplete="off">
+  <div id="google-button"></div>
+  <p id="status" role="status">Carregando o botão do Google...</p>
+  <label for="google-token">ID token do Google</label>
+  <textarea id="google-token" readonly></textarea>
+  <label for="access-token">Access token da API</label>
+  <textarea id="access-token" readonly></textarea>
+  <label for="refresh-token">Refresh token da API</label>
+  <textarea id="refresh-token" readonly></textarea>
+  <p class="hint">No Insomnia, copie o ID token do Google para googleIdToken e execute Login Google. A coleção salva automaticamente os tokens da API. O refresh gera um novo par e invalida o anterior.</p>
+  <p class="hint">Abra por HTTP, por exemplo em http://localhost:4200/google-login.html. A origem precisa estar autorizada no Google Cloud e no CORS da API. Se alterar o Client ID, saia do campo para atualizar o botão.</p>
+</main>
+<script>
+  const clientId = document.getElementById('client-id');
+  const baseUrl = document.getElementById('base-url');
+  const status = document.getElementById('status');
+  const googleToken = document.getElementById('google-token');
+  const accessToken = document.getElementById('access-token');
+  const refreshToken = document.getElementById('refresh-token');
+
+  async function onCredential(response) {
+    googleToken.value = response.credential;
+    accessToken.value = '';
+    refreshToken.value = '';
+    status.textContent = 'Trocando o ID token por tokens da API...';
+    try {
+      const result = await fetch(baseUrl.value.trim().replace(/\/+$/, '') + '/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: response.credential })
+      });
+      const text = await result.text();
+      if (!result.ok) throw new Error('HTTP ' + result.status + ': ' + text);
+      const tokens = JSON.parse(text);
+      if (!tokens.accessToken || !tokens.refreshToken) throw new Error('A API não retornou o par de tokens esperado.');
+      accessToken.value = tokens.accessToken;
+      refreshToken.value = tokens.refreshToken;
+      status.textContent = 'Autenticação concluída. Copie o ID token do Google para o ambiente do Insomnia.';
+    } catch (error) {
+      status.textContent = 'Falha ao autenticar na API: ' + error.message + '\nConfira a URL, o CORS e se o backend está disponível.';
+    }
+  }
+
+  function renderGoogleButton() {
+    if (!window.google || !window.google.accounts) {
+      status.textContent = 'Não foi possível carregar o Google Identity Services.';
+      return;
+    }
+    if (!clientId.value.trim()) {
+      status.textContent = 'Informe o Google Client ID.';
+      return;
+    }
+    document.getElementById('google-button').replaceChildren();
+    google.accounts.id.initialize({ client_id: clientId.value.trim(), callback: onCredential });
+    google.accounts.id.renderButton(document.getElementById('google-button'), { theme: 'outline', size: 'large' });
+    status.textContent = 'Selecione sua conta Google.';
+  }
+
+  clientId.addEventListener('change', renderGoogleButton);
+  window.onGoogleLibraryLoaded = renderGoogleButton;
+  window.onGoogleLibraryError = function () {
+    status.textContent = 'Não foi possível carregar o Google Identity Services. Verifique a conexão.';
+  };
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="onGoogleLibraryLoaded()" onerror="onGoogleLibraryError()"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-21T00:00:00.000Z",
+  "__export_source": "hartura",
+  "resources": [
+    {
+      "_id": "wrk_hartura",
+      "_type": "workspace",
+      "name": "Hartura API",
+      "description": "Importe este arquivo no Insomnia. Abra google-login.html por HTTP, autentique-se, copie o ID token do Google para googleIdToken e envie Login Google. O login e a renovação salvam automaticamente os tokens no ambiente selecionado; as chamadas autenticadas usam o accessToken. Preencha os IDs com valores das respostas. Use um novo UUID em idempotencyKey para cada finalização; mantenha a mesma chave para repetir a mesma operação. Convites mudam a casa do usuário e só podem ser usados uma vez. Exclusões e finalizações alteram dados reais."
+    },
+    {
+      "_id": "env_hartura",
+      "_type": "environment",
+      "parentId": "wrk_hartura",
+      "name": "Base Environment",
+      "data": {
+        "baseUrl": "http://localhost:8080",
+        "googleClientId": "283367996464-f2kmsok3tc57g936ker998q39vp6hiae.apps.googleusercontent.com",
+        "googleIdToken": "",
+        "accessToken": "",
+        "refreshToken": "",
+        "listId": "",
+        "listItemId": "",
+        "pantryItemId": "",
+        "suggestionId": "",
+        "inviteToken": "",
+        "historyCursor": "",
+        "idempotencyKey": "b73d45a2-4414-4322-a0db-dfcbb90d939c"
+      }
+    },
+    { "_id": "fld_diagnostics", "_type": "request_group", "parentId": "wrk_hartura", "name": "00 - Diagnóstico" },
+    { "_id": "fld_auth", "_type": "request_group", "parentId": "wrk_hartura", "name": "01 - Autenticação" },
+    { "_id": "fld_lists", "_type": "request_group", "parentId": "wrk_hartura", "name": "02 - Listas" },
+    { "_id": "fld_pantry", "_type": "request_group", "parentId": "wrk_hartura", "name": "03 - Despensa" },
+    { "_id": "fld_history", "_type": "request_group", "parentId": "wrk_hartura", "name": "04 - Histórico" },
+    { "_id": "fld_suggestions", "_type": "request_group", "parentId": "wrk_hartura", "name": "05 - Sugestões" },
+    { "_id": "fld_household", "_type": "request_group", "parentId": "wrk_hartura", "name": "06 - Casa" },
+
+    { "_id": "req_health", "_type": "request", "parentId": "fld_diagnostics", "name": "Health", "method": "GET", "url": "{{ _.baseUrl }}/actuator/health" },
+    { "_id": "req_info", "_type": "request", "parentId": "fld_diagnostics", "name": "Info", "method": "GET", "url": "{{ _.baseUrl }}/actuator/info" },
+    { "_id": "req_openapi", "_type": "request", "parentId": "fld_diagnostics", "name": "OpenAPI JSON", "method": "GET", "url": "{{ _.baseUrl }}/v3/api-docs" },
+    { "_id": "req_openapi_yaml", "_type": "request", "parentId": "fld_diagnostics", "name": "OpenAPI YAML", "method": "GET", "url": "{{ _.baseUrl }}/v3/api-docs.yaml" },
+    { "_id": "req_swagger", "_type": "request", "parentId": "fld_diagnostics", "name": "Swagger UI", "method": "GET", "url": "{{ _.baseUrl }}/swagger-ui.html" },
+
+    { "_id": "req_login", "_type": "request", "parentId": "fld_auth", "name": "Login Google", "description": "Gere o ID token na página e cole em googleIdToken. Após o login, accessToken e refreshToken são salvos automaticamente no ambiente selecionado.", "method": "POST", "url": "{{ _.baseUrl }}/auth/google", "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"idToken\": \"{{ _.googleIdToken }}\"\n}" }, "afterResponseScript": "if (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  const tokens = insomnia.response.json();\n  if (typeof tokens.accessToken !== 'string' || !tokens.accessToken || typeof tokens.refreshToken !== 'string' || !tokens.refreshToken) {\n    throw new Error('A resposta não contém accessToken e refreshToken válidos.');\n  }\n  insomnia.environment.set('accessToken', tokens.accessToken);\n  insomnia.environment.set('refreshToken', tokens.refreshToken);\n} else {\n  console.error('Login falhou: HTTP ' + insomnia.response.code + '. Os tokens anteriores foram mantidos.');\n}" },
+    { "_id": "req_refresh", "_type": "request", "parentId": "fld_auth", "name": "Renovar tokens", "description": "O refresh anterior é invalidado. Os dois tokens retornados são salvos automaticamente no ambiente selecionado.", "method": "POST", "url": "{{ _.baseUrl }}/auth/refresh", "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"refreshToken\": \"{{ _.refreshToken }}\"\n}" }, "afterResponseScript": "if (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  const tokens = insomnia.response.json();\n  if (typeof tokens.accessToken !== 'string' || !tokens.accessToken || typeof tokens.refreshToken !== 'string' || !tokens.refreshToken) {\n    throw new Error('A resposta não contém accessToken e refreshToken válidos.');\n  }\n  insomnia.environment.set('accessToken', tokens.accessToken);\n  insomnia.environment.set('refreshToken', tokens.refreshToken);\n} else {\n  console.error('Renovação falhou: HTTP ' + insomnia.response.code + '. Os tokens anteriores foram mantidos.');\n}" },
+    { "_id": "req_logout", "_type": "request", "parentId": "fld_auth", "name": "Logout", "description": "Revoga o refresh token informado.", "method": "POST", "url": "{{ _.baseUrl }}/auth/logout", "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"refreshToken\": \"{{ _.refreshToken }}\"\n}" } },
+    { "_id": "req_me", "_type": "request", "parentId": "fld_auth", "name": "Usuário atual", "method": "GET", "url": "{{ _.baseUrl }}/api/me", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+
+    { "_id": "req_lists", "_type": "request", "parentId": "fld_lists", "name": "Listar listas", "method": "GET", "url": "{{ _.baseUrl }}/api/lists", "parameters": [{ "name": "status", "value": "ACTIVE", "disabled": true }, { "name": "page", "value": "0" }, { "name": "size", "value": "20" }, { "name": "sort", "value": "createdAt,desc", "disabled": true }], "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_list_create", "_type": "request", "parentId": "fld_lists", "name": "Criar lista", "description": "Copie id para listId e items[0].id para listItemId. Tipos: WEEKLY, MONTHLY, ONE_OFF.", "method": "POST", "url": "{{ _.baseUrl }}/api/lists", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"name\": \"Compras da semana\",\n  \"type\": \"WEEKLY\",\n  \"items\": [{ \"name\": \"Arroz\", \"quantity\": 1, \"unit\": \"un\", \"category\": \"Mercearia\", \"notes\": \"\" }]\n}" } },
+    { "_id": "req_list_get", "_type": "request", "parentId": "fld_lists", "name": "Consultar lista", "method": "GET", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_list_patch", "_type": "request", "parentId": "fld_lists", "name": "Editar lista", "description": "Status aceitos: DRAFT, ACTIVE, COMPLETED, ARCHIVED.", "method": "PATCH", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"name\": \"Compras atualizadas\",\n  \"type\": \"WEEKLY\"\n}" } },
+    { "_id": "req_list_delete", "_type": "request", "parentId": "fld_lists", "name": "Excluir lista", "method": "DELETE", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_list_item_add", "_type": "request", "parentId": "fld_lists", "name": "Adicionar item", "description": "A resposta é a lista inteira; copie o ID do item criado para listItemId.", "method": "POST", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}/items", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"name\": \"Café\",\n  \"quantity\": 1,\n  \"unit\": \"un\",\n  \"category\": \"Mercearia\",\n  \"notes\": \"\"\n}" } },
+    { "_id": "req_list_item_patch", "_type": "request", "parentId": "fld_lists", "name": "Editar e marcar item", "method": "PATCH", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}/items/{{ _.listItemId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"checked\": true,\n  \"quantity\": 2,\n  \"price\": 12.90\n}" } },
+    { "_id": "req_list_item_delete", "_type": "request", "parentId": "fld_lists", "name": "Remover item", "method": "DELETE", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}/items/{{ _.listItemId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_list_complete", "_type": "request", "parentId": "fld_lists", "name": "Finalizar compra", "description": "Marque pelo menos um item antes. Gere uma chave nova por operação; repita a mesma chave para repetir a finalização. enviarParaEstoque é opcional e assume true.", "method": "POST", "url": "{{ _.baseUrl }}/api/lists/{{ _.listId }}/complete", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }, { "name": "Idempotency-Key", "value": "{{ _.idempotencyKey }}" }], "body": { "mimeType": "application/json", "text": "{\n  \"enviarParaEstoque\": true\n}" } },
+
+    { "_id": "req_pantry_list", "_type": "request", "parentId": "fld_pantry", "name": "Listar despensa", "description": "Status: OK, LOW, CRITICAL, SUFFICIENT. Locais: PANTRY, FRIDGE, FREEZER, CLEANING.", "method": "GET", "url": "{{ _.baseUrl }}/api/pantry", "parameters": [{ "name": "q", "value": "cafe", "disabled": true }, { "name": "status", "value": "LOW", "disabled": true }, { "name": "location", "value": "PANTRY", "disabled": true }, { "name": "page", "value": "0" }, { "name": "size", "value": "50" }, { "name": "sort", "value": "name,asc", "disabled": true }], "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_pantry_summary", "_type": "request", "parentId": "fld_pantry", "name": "Resumo da despensa", "method": "GET", "url": "{{ _.baseUrl }}/api/pantry/summary", "parameters": [{ "name": "q", "value": "cafe", "disabled": true }, { "name": "status", "value": "LOW", "disabled": true }, { "name": "location", "value": "PANTRY", "disabled": true }], "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_pantry_review", "_type": "request", "parentId": "fld_pantry", "name": "Itens para conferência", "method": "GET", "url": "{{ _.baseUrl }}/api/pantry/review", "parameters": [{ "name": "limit", "value": "3" }], "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_pantry_create", "_type": "request", "parentId": "fld_pantry", "name": "Criar item", "description": "Copie o id da resposta para pantryItemId.", "method": "POST", "url": "{{ _.baseUrl }}/api/pantry", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"name\": \"Café\",\n  \"quantity\": 2,\n  \"unit\": \"un\",\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 1\n}" } },
+    { "_id": "req_pantry_get", "_type": "request", "parentId": "fld_pantry", "name": "Consultar item", "method": "GET", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_pantry_patch", "_type": "request", "parentId": "fld_pantry", "name": "Editar item", "method": "PATCH", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"category\": \"Mercearia\",\n  \"location\": \"PANTRY\",\n  \"minQuantity\": 1\n}" } },
+    { "_id": "req_pantry_quantity", "_type": "request", "parentId": "fld_pantry", "name": "Ajustar quantidade", "method": "PATCH", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}/quantity", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"quantity\": 1\n}" } },
+    { "_id": "req_pantry_confirm", "_type": "request", "parentId": "fld_pantry", "name": "Confirmar estoque", "description": "Informe tem ou quantity, não ambos. suggestionId é opcional.", "method": "POST", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}/confirm", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"tem\": true\n}" } },
+    { "_id": "req_pantry_repurchase", "_type": "request", "parentId": "fld_pantry", "name": "Repor na lista", "method": "POST", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}/repurchase", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_pantry_delete", "_type": "request", "parentId": "fld_pantry", "name": "Excluir item", "method": "DELETE", "url": "{{ _.baseUrl }}/api/pantry/{{ _.pantryItemId }}", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+
+    { "_id": "req_history", "_type": "request", "parentId": "fld_history", "name": "Histórico de compras", "description": "Para a próxima página, copie o cursor retornado para historyCursor e habilite o parâmetro cursor.", "method": "GET", "url": "{{ _.baseUrl }}/api/history", "parameters": [{ "name": "size", "value": "20" }, { "name": "cursor", "value": "{{ _.historyCursor }}", "disabled": true }], "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_monthly", "_type": "request", "parentId": "fld_history", "name": "Gasto mensal", "method": "GET", "url": "{{ _.baseUrl }}/api/history/monthly-spend", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+
+    { "_id": "req_suggestions", "_type": "request", "parentId": "fld_suggestions", "name": "Listar sugestões", "description": "Copie o ID da sugestão para suggestionId.", "method": "GET", "url": "{{ _.baseUrl }}/api/suggestions", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_suggestion_accept", "_type": "request", "parentId": "fld_suggestions", "name": "Aceitar sugestão", "method": "POST", "url": "{{ _.baseUrl }}/api/suggestions/{{ _.suggestionId }}/accept", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_suggestion_dismiss", "_type": "request", "parentId": "fld_suggestions", "name": "Dispensar sugestão", "method": "POST", "url": "{{ _.baseUrl }}/api/suggestions/{{ _.suggestionId }}/dismiss", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+
+    { "_id": "req_household_invite", "_type": "request", "parentId": "fld_household", "name": "Criar convite", "description": "Copie token para inviteToken. Use outra conta para entrar; o convite tem uso único.", "method": "POST", "url": "{{ _.baseUrl }}/api/household/invites", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } },
+    { "_id": "req_household_join", "_type": "request", "parentId": "fld_household", "name": "Entrar na casa", "description": "Autentique-se com outra conta. Esta operação muda sua casa; listas anteriores continuam na casa antiga.", "method": "POST", "url": "{{ _.baseUrl }}/api/household/join", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" }, "headers": [{ "name": "Content-Type", "value": "application/json" }], "body": { "mimeType": "application/json", "text": "{\n  \"token\": \"{{ _.inviteToken }}\"\n}" } },
+    { "_id": "req_household_members", "_type": "request", "parentId": "fld_household", "name": "Listar membros", "method": "GET", "url": "{{ _.baseUrl }}/api/household/members", "authentication": { "type": "bearer", "token": "{{ _.accessToken }}" } }
+  ]
+}
