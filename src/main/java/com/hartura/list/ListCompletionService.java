@@ -33,7 +33,11 @@ public class ListCompletionService {
         this.transaction = transaction;
     }
 
-    public CompleteListResponse completar(User user, String listId, String key) {
+    // ALTERADO: recebe o boolean enviarParaEstoque, vindo do ListService.
+    // Ele é repassado à transação, que decide se aplica os comprados na despensa.
+    // A chamada transaction.completar(...) com esse parâmetro é ajustada no passo
+    // 5/12.
+    public CompleteListResponse completar(User user, String listId, String key, boolean enviarParaEstoque) {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("O header Idempotency-Key é obrigatório");
         }
@@ -57,7 +61,8 @@ public class ListCompletionService {
         }
 
         try {
-            return transaction.completar(user, household, listId, recordId);
+            // ALTERADO: enviarParaEstoque é repassado para a transação.
+            return transaction.completar(user, household, listId, recordId, enviarParaEstoque);
         } catch (RuntimeException e) {
             if (isWriteConflict(e)) {
                 throw new OperacaoEmAndamentoException();

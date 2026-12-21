@@ -107,16 +107,16 @@ class ListCompletionIntegrationTest {
         remaining.setQuantity(BigDecimal.ONE);
         list.getItems().add(remaining);
         mongo.save(list);
-        CompleteListResponse first = service.completar(user, list.getId(), "key-1");
-        assertEquals(first, service.completar(user, list.getId(), "key-1"));
+        CompleteListResponse first = service.completar(user, list.getId(), "key-1", true);
+        assertEquals(first, service.completar(user, list.getId(), "key-1", true));
         assertThrows(IdempotencyConflictException.class,
-                () -> service.completar(user, "another-list", "key-1"));
+                () -> service.completar(user, "another-list", "key-1", true));
         assertThrows(ListaNaoConcluivelException.class,
-                () -> service.completar(user, list.getId(), "other-key"));
+                () -> service.completar(user, list.getId(), "other-key", true));
 
-        assertCounts(1, 1, 1);
+        assertCounts(1, 1, 1, 1);
         assertEquals(1, first.itemsRemaining());
-        assertEquals("Arroz", mongo.findById(first.nextListId(), ShoppingList.class).getItems().get(0).getName());
+        assertEquals(null, first.nextListId());
         assertEquals(new BigDecimal("10"), mongo.findAll(Purchase.class).get(0).getTotal());
         assertEquals(new BigDecimal("2"), mongo.findAll(PantryItem.class).get(0).getQuantity());
         ListCompletionRecord record = mongo.findAll(ListCompletionRecord.class).get(0);
@@ -127,15 +127,15 @@ class ListCompletionIntegrationTest {
     @Test
     void falhaDepoisDeCriarCompraReverteTudo() {
         ShoppingList list = createList(true);
-        assertThrows(NullPointerException.class, () -> service.completar(user, list.getId(), "key"));
-        assertCounts(0, 0, 0);
+        assertThrows(NullPointerException.class, () -> service.completar(user, list.getId(), "key", true));
+        assertCounts(0, 0, 0, 1);
         assertEquals(ShoppingList.ListStatus.ACTIVE, mongo.findById(list.getId(), ShoppingList.class).getStatus());
     }
 
     @Test
     void conflitoDeChaveRetorna409NaApi() throws Exception {
         ShoppingList list = createList(false);
-        service.completar(user, list.getId(), "key");
+        service.completar(user, list.getId(), "key", true);
 
         mvc.perform(post("/api/lists/{id}/complete", "another-list")
                 .header("Authorization", "Bearer " + jwtService.generateAccessToken(user))
@@ -153,7 +153,7 @@ class ListCompletionIntegrationTest {
                 .header("Authorization", "Bearer " + jwtService.generateAccessToken(user))
                 .header("Idempotency-Key", "key"))
                 .andExpect(status().isBadRequest());
-        assertCounts(0, 0, 0);
+        assertCounts(0, 0, 0, 1);
     }
 
     @ParameterizedTest
@@ -170,7 +170,7 @@ class ListCompletionIntegrationTest {
                     if (!start.await(10, TimeUnit.SECONDS)) {
                         throw new IllegalStateException("Tempo esgotado aguardando teste concorrente");
                     }
-                    return service.completar(user, list.getId(), key);
+                    return service.completar(user, list.getId(), key, true);
                 }));
             }
             start.countDown();
@@ -195,7 +195,7 @@ class ListCompletionIntegrationTest {
                 assertEquals(1, successes);
             }
             assertInstanceOf(CompleteListResponse.class, response);
-            assertCounts(1, 1, 1);
+            assertCounts(1, 1, 1, 1);
             assertEquals(new BigDecimal("2"), mongo.findAll(PantryItem.class).get(0).getQuantity());
         } finally {
             executor.shutdownNow();
@@ -221,9 +221,10 @@ class ListCompletionIntegrationTest {
         return mongo.insert(list);
     }
 
-    private void assertCounts(long purchases, long pantryItems, long records) {
+    private void assertCounts(long purchases, long pantryItems, long records, long lists) {
         assertEquals(purchases, mongo.count(new Query(), Purchase.class));
         assertEquals(pantryItems, mongo.count(new Query(), PantryItem.class));
         assertEquals(records, mongo.count(new Query(), ListCompletionRecord.class));
+        assertEquals(lists, mongo.count(new Query(), ShoppingList.class));
     }
 }

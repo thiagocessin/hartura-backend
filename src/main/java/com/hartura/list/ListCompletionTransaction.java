@@ -34,8 +34,11 @@ public class ListCompletionTransaction {
         this.purchaseService = purchaseService;
     }
 
+    // ALTERADO: novo parâmetro enviarParaEstoque, repassado pelo
+    // ListCompletionService.
     @Transactional
-    public CompleteListResponse completar(User user, String household, String listId, String recordId) {
+    public CompleteListResponse completar(User user, String household, String listId, String recordId,
+            boolean enviarParaEstoque) {
         try {
             mongo.insert(new ListCompletionRecord(recordId, user.getId(), household, listId, null,
                     Instant.now().plus(Duration.ofHours(24))));
@@ -53,6 +56,8 @@ public class ListCompletionTransaction {
         if (comprados.isEmpty()) {
             throw new NenhumItemCompradoException();
         }
+        // ALTERADO: "restantes" continua calculado, mas agora só serve para contar
+        // itemsRemaining na resposta. Não vira mais uma lista automaticamente.
         List<ListItem> restantes = lista.getItems().stream().filter(item -> !item.isChecked()).toList();
 
         Instant completedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
@@ -67,20 +72,21 @@ public class ListCompletionTransaction {
             throw new OperacaoEmAndamentoException();
         }
 
+        // Mantido: a compra é registrada no histórico, com os itens comprados,
+        // independentemente da escolha de estoque.
         Purchase purchase = purchaseService.registrar(lista, user.getId(), household, comprados);
-        int naDespensa = pantryService.aplicarCompra(user, household, comprados);
 
+        // ALTERADO: a despensa só recebe os itens quando o usuário escolheu enviar.
+        // Quando não envia, naDespensa fica em 0.
+        int naDespensa = enviarParaEstoque
+                ? pantryService.aplicarCompra(user, household, comprados)
+                : 0;
+
+        // ALTERADO: removido o bloco que criava automaticamente a lista "(continuação)"
+        // com os itens não marcados. A criação agora é feita pelo usuário, no frontend,
+        // com POST /api/lists. O campo nextListId fica null, mas continua na resposta
+        // para não quebrar o contrato atual do frontend.
         String proximaListaId = null;
-        if (!restantes.isEmpty()) {
-            ShoppingList proxima = new ShoppingList();
-            proxima.setOwnerId(user.getId());
-            proxima.setHouseholdId(household);
-            proxima.setName(lista.getName() + " (continuação)");
-            proxima.setType(lista.getType());
-            proxima.setStatus(ShoppingList.ListStatus.ACTIVE);
-            proxima.getItems().addAll(restantes);
-            proximaListaId = repository.save(proxima).getId();
-        }
 
         CompleteListResponse response = new CompleteListResponse(lista.getId(), purchase.getId(), naDespensa,
                 restantes.size(), proximaListaId, purchase.getTotal(), completedAt);

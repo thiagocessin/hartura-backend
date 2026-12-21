@@ -53,9 +53,9 @@ class ListCompletionServiceTest {
                 .thenReturn(new ListCompletionRecord("id", "user-1", "household-1", "list-1", response,
                         Instant.now()));
 
-        assertEquals(response, service.completar(user, "list-1", "key"));
+        assertEquals(response, service.completar(user, "list-1", "key", true));
         verify(redis, never()).opsForValue();
-        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString());
+        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -64,8 +64,8 @@ class ListCompletionServiceTest {
                 .thenReturn(new ListCompletionRecord("id", "user-1", "household-1", "list-1", response,
                         Instant.now()));
 
-        assertThrows(IdempotencyConflictException.class, () -> service.completar(user, "list-2", "key"));
-        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString());
+        assertThrows(IdempotencyConflictException.class, () -> service.completar(user, "list-2", "key", true));
+        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -75,8 +75,8 @@ class ListCompletionServiceTest {
         when(mongo.exists(any(), org.mockito.ArgumentMatchers.eq(ShoppingList.class))).thenReturn(true);
         when(mongo.exists(any(), org.mockito.ArgumentMatchers.eq(Purchase.class))).thenReturn(true);
 
-        assertEquals(response, service.completar(user, "list-1", "key"));
-        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString());
+        assertEquals(response, service.completar(user, "list-1", "key", true));
+        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -86,8 +86,8 @@ class ListCompletionServiceTest {
         when(mongo.exists(any(), org.mockito.ArgumentMatchers.eq(ShoppingList.class))).thenReturn(true);
         when(mongo.exists(any(), org.mockito.ArgumentMatchers.eq(Purchase.class))).thenReturn(false);
 
-        assertThrows(IdempotencyConflictException.class, () -> service.completar(user, "list-1", "key"));
-        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString());
+        assertThrows(IdempotencyConflictException.class, () -> service.completar(user, "list-1", "key", true));
+        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -95,25 +95,27 @@ class ListCompletionServiceTest {
         when(redis.opsForValue()).thenReturn(values);
         when(values.get(anyString())).thenReturn("PROCESSING");
 
-        assertThrows(OperacaoEmAndamentoException.class, () -> service.completar(user, "list-1", "key"));
-        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString());
+        assertThrows(OperacaoEmAndamentoException.class, () -> service.completar(user, "list-1", "key", true));
+        verify(transaction, never()).completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
     void conflitoDeEscritaRetornaConflitoParaRetry() {
         when(redis.opsForValue()).thenReturn(values);
-        when(transaction.completar(any(), anyString(), anyString(), anyString()))
+        when(transaction.completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean()))
                 .thenThrow(new RuntimeException(new MongoException(112, "write conflict")));
 
-        assertThrows(OperacaoEmAndamentoException.class, () -> service.completar(user, "list-1", "key"));
+        assertThrows(OperacaoEmAndamentoException.class,
+                () -> service.completar(user, "list-1", "key", true));
     }
 
     @Test
     void falhaDeCommitNaoEhConvertidaEmSucesso() {
         when(redis.opsForValue()).thenReturn(values);
-        when(transaction.completar(any(), anyString(), anyString(), anyString()))
+        when(transaction.completar(any(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean()))
                 .thenThrow(new RuntimeException(new MongoException(91, "commit unavailable")));
 
-        assertThrows(RuntimeException.class, () -> service.completar(user, "list-1", "key"));
+        assertThrows(RuntimeException.class,
+                () -> service.completar(user, "list-1", "key", true));
     }
 }

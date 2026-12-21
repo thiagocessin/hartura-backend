@@ -83,10 +83,17 @@ public class ListController {
         return listService.removerItem(user, id, itemId);
     }
 
+    // ALTERADO: o corpo agora é opcional (required = false).
+    // Sem corpo, request chega como null e o serviço trata como "enviar ao
+    // estoque".
+    // Assim o frontend atual, que envia {}, continua funcionando.
     @PostMapping("/{id}/complete")
     public CompleteListResponse completar(@AuthenticationPrincipal User user,
             @PathVariable String id,
-            @RequestHeader("Idempotency-Key") String idempotencyKey) {
-        return listService.completar(user, id, idempotencyKey);
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @RequestBody(required = false) CompleteListRequest request) {
+        // ALTERADO: passa o request para o serviço.
+        // O método ListService.completar com 4 parâmetros é criado no passo 3/12.
+        return listService.completar(user, id, idempotencyKey, request);
     }
 }

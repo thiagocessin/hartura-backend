@@ -116,8 +116,20 @@ public class ListService {
         return comTotal(repository.save(lista));
     }
 
-    public CompleteListResponse completar(User user, String listId, String idempotencyKey) {
-        return completionService.completar(user, listId, idempotencyKey);
+    // ALTERADO: o método agora recebe o CompleteListRequest opcional do controller
+    // e o converte em um boolean antes de chamar o ListCompletionService.
+    // Sem corpo (request == null) ou com enviarParaEstoque ausente, o padrão é
+    // enviar ao estoque.
+    // Antes, o método tinha 3 parâmetros e sempre enviava os itens marcados.
+    public CompleteListResponse completar(User user,
+            String listId,
+            String idempotencyKey,
+            CompleteListRequest request) {
+        boolean enviarParaEstoque = request == null || request.deveEnviarParaEstoque();
+
+        // ALTERADO: chamada com 4 argumentos. O ListCompletionService.completar
+        // com este formato é ajustado no passo 4/12.
+        return completionService.completar(user, listId, idempotencyKey, enviarParaEstoque);
     }
 
     private ShoppingList buscarDoUsuario(User user, String id) {

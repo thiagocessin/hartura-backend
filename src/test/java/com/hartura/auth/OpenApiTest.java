@@ -92,7 +92,7 @@ class OpenApiTest {
         when(jwtService.getType("token")).thenReturn("access");
         when(jwtService.getUserId("token")).thenReturn("user-1");
         when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
-        when(listCompletionService.completar(any(), eq("list-1"), eq("key")))
+        when(listCompletionService.completar(any(), eq("list-1"), eq("key"), eq(true)))
                 .thenThrow(new IdempotencyConflictException("chave em uso"))
                 .thenThrow(new NenhumItemCompradoException());
 

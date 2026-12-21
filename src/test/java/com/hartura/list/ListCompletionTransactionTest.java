@@ -59,7 +59,8 @@ class ListCompletionTransactionTest {
         when(mongo.updateFirst(any(Query.class), any(Update.class), eq(ListCompletionRecord.class)))
                 .thenReturn(UpdateResult.acknowledged(1, 1L, null));
 
-        CompleteListResponse response = transaction.completar(user, "household-1", "list-1", "record-1");
+        CompleteListResponse response = transaction.completar(
+                user, "household-1", "list-1", "record-1", true);
 
         assertEquals("purchase-1", response.purchaseId());
         InOrder order = inOrder(mongo, purchases, pantry);
@@ -79,7 +80,7 @@ class ListCompletionTransactionTest {
         when(pantry.aplicarCompra(eq(user), eq("household-1"), any())).thenThrow(new IllegalStateException("erro"));
 
         assertThrows(IllegalStateException.class,
-                () -> transaction.completar(user, "household-1", "list-1", "record-1"));
+                () -> transaction.completar(user, "household-1", "list-1", "record-1", true));
         verify(mongo, never()).updateFirst(any(Query.class), any(Update.class), eq(ListCompletionRecord.class));
     }
 
@@ -88,7 +89,7 @@ class ListCompletionTransactionTest {
         when(mongo.insert(any(ListCompletionRecord.class))).thenThrow(new DuplicateKeyException("duplicate"));
 
         assertThrows(OperacaoEmAndamentoException.class,
-                () -> transaction.completar(user, "household-1", "list-1", "record-1"));
+                () -> transaction.completar(user, "household-1", "list-1", "record-1", true));
         verify(purchases, never()).registrar(any(), any(), any(), any());
     }
 }
