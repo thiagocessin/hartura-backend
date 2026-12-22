@@ -1,0 +1,205 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-22T14:26:00.000Z",
+  "__export_source": "hartura-hom",
+  "resources": [
+    {
+      "_id": "wrk_hartura_hom_convites",
+      "_type": "workspace",
+      "name": "Hartura HOM - Convites",
+      "description": "Collection para convidar uma segunda conta para a mesma casa em homologação. Preencha ownerAccessToken e inviteeAccessToken. O convite é de uso único e inviteToken é salvo automaticamente. Atenção: GET /api/household/members pode omitir o dono em sessões antigas; use as validações 8, 9 e 10 para confirmar o compartilhamento das listas."
+    },
+    {
+      "_id": "env_hartura_hom_convites",
+      "_type": "environment",
+      "parentId": "wrk_hartura_hom_convites",
+      "name": "Homologação",
+      "data": {
+        "baseUrl": "https://hartura-staging.fly.dev",
+        "ownerGoogleIdToken": "",
+        "inviteeGoogleIdToken": "",
+        "ownerAccessToken": "",
+        "ownerRefreshToken": "",
+        "inviteeAccessToken": "",
+        "inviteeRefreshToken": "",
+        "inviteToken": ""
+      }
+    },
+    {
+      "_id": "fld_hom_diagnostico",
+      "_type": "request_group",
+      "parentId": "wrk_hartura_hom_convites",
+      "name": "00 - Diagnóstico"
+    },
+    {
+      "_id": "fld_hom_convites",
+      "_type": "request_group",
+      "parentId": "wrk_hartura_hom_convites",
+      "name": "01 - Convite da casa"
+    },
+    {
+      "_id": "req_hom_health",
+      "_type": "request",
+      "parentId": "fld_hom_diagnostico",
+      "name": "1 - Health da homologação",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/actuator/health"
+    },
+    {
+      "_id": "req_hom_owner_me",
+      "_type": "request",
+      "parentId": "fld_hom_diagnostico",
+      "name": "4 - Validar token do dono",
+      "description": "Se retornar 200, ownerAccessToken está válido.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/me",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.ownerAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_invitee_me",
+      "_type": "request",
+      "parentId": "fld_hom_diagnostico",
+      "name": "5 - Validar token do convidado",
+      "description": "Se retornar 200, inviteeAccessToken está válido.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/me",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.inviteeAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_create_invite",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "6 - Criar convite - usar só uma vez",
+      "description": "Execute somente se ainda não criou ou aceitou um convite. O convite vale por 24 horas, é de uso único e o token é salvo automaticamente.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/household/invites",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.ownerAccessToken }}"
+      },
+      "afterResponseScript": "if (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  const convite = insomnia.response.json();\n  if (typeof convite.token !== 'string' || !convite.token) {\n    throw new Error('A resposta não contém um token de convite válido.');\n  }\n  insomnia.environment.set('inviteToken', convite.token);\n} else {\n  console.error('Não foi possível criar o convite: HTTP ' + insomnia.response.code);\n}"
+    },
+    {
+      "_id": "req_hom_join_invite",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "7 - Aceitar convite - não repetir após 204",
+      "description": "Execute somente uma vez com o token da segunda pessoa. Resposta 204 confirma que o convite foi aceito; depois disso o token deixa de existir.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/household/join",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.inviteeAccessToken }}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"token\": \"{{ _.inviteToken }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_hom_members_owner",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "8 - Listar membros pelo dono - diagnóstico",
+      "description": "Diagnóstico do endpoint de membros. Atualmente pode exibir somente o convidado porque o dono ainda usa o próprio ID como householdId.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/household/members",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.ownerAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_members_invitee",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "9 - Listar membros pelo convidado - diagnóstico",
+      "description": "Diagnóstico do endpoint de membros. Use as requisições seguintes para confirmar que as listas são realmente compartilhadas.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/household/members",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.inviteeAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_lists_owner",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "10 - Listas visíveis pelo dono",
+      "description": "Guarda a visão das listas da casa pelo dono para comparação com a conta convidada.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/lists?status=ACTIVE&page=0&size=50",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.ownerAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_lists_invitee",
+      "_type": "request",
+      "parentId": "fld_hom_convites",
+      "name": "11 - Listas visíveis pelo convidado",
+      "description": "Se o convite foi aceito, esta resposta deve conter as mesmas listas ativas da requisição 10.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/lists?status=ACTIVE&page=0&size=50",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.inviteeAccessToken }}"
+      }
+    },
+    {
+      "_id": "req_hom_login_owner",
+      "_type": "request",
+      "parentId": "fld_hom_diagnostico",
+      "name": "2 - Login Google do dono",
+      "description": "Cole em ownerGoogleIdToken o ID token Google da sua conta. A resposta salva ownerAccessToken e ownerRefreshToken automaticamente.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/auth/google",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idToken\": \"{{ _.ownerGoogleIdToken }}\"\n}"
+      },
+      "afterResponseScript": "if (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  const tokens = insomnia.response.json();\n  if (typeof tokens.accessToken !== 'string' || !tokens.accessToken || typeof tokens.refreshToken !== 'string' || !tokens.refreshToken) {\n    throw new Error('A resposta do dono não contém tokens válidos.');\n  }\n  insomnia.environment.set('ownerAccessToken', tokens.accessToken);\n  insomnia.environment.set('ownerRefreshToken', tokens.refreshToken);\n} else {\n  console.error('Login do dono falhou: HTTP ' + insomnia.response.code);\n}"
+    },
+    {
+      "_id": "req_hom_login_invitee",
+      "_type": "request",
+      "parentId": "fld_hom_diagnostico",
+      "name": "3 - Login Google do convidado",
+      "description": "Cole em inviteeGoogleIdToken o ID token Google da segunda conta. A resposta salva inviteeAccessToken e inviteeRefreshToken automaticamente.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/auth/google",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idToken\": \"{{ _.inviteeGoogleIdToken }}\"\n}"
+      },
+      "afterResponseScript": "if (insomnia.response.code >= 200 && insomnia.response.code < 300) {\n  const tokens = insomnia.response.json();\n  if (typeof tokens.accessToken !== 'string' || !tokens.accessToken || typeof tokens.refreshToken !== 'string' || !tokens.refreshToken) {\n    throw new Error('A resposta do convidado não contém tokens válidos.');\n  }\n  insomnia.environment.set('inviteeAccessToken', tokens.accessToken);\n  insomnia.environment.set('inviteeRefreshToken', tokens.refreshToken);\n} else {\n  console.error('Login do convidado falhou: HTTP ' + insomnia.response.code);\n}"
+    }
+  ]
+}
