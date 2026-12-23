@@ -11,14 +11,16 @@ import com.hartura.pantry.PantryItem;
 
 public interface ShoppingListRepository extends MongoRepository<ShoppingList, String> {
 
-    Optional<ShoppingList> findByIdAndHouseholdId(String id, String householdId);
+        Optional<ShoppingList> findByIdAndHouseholdId(String id, String householdId);
 
-    Page<ShoppingList> findByHouseholdId(String householdId, Pageable pageable);
+        Page<ShoppingList> findByHouseholdId(String householdId, Pageable pageable);
 
-    Page<ShoppingList> findByHouseholdIdAndStatus(String householdId,
-            ShoppingList.ListStatus status,
-            Pageable pageable);
+        Page<ShoppingList> findByHouseholdIdAndStatus(String householdId,
+                        ShoppingList.ListStatus status,
+                        Pageable pageable);
 
-    Optional<ShoppingList> findFirstByHouseholdIdAndStatusOrderByUpdatedAtDesc(
-            String householdId, ShoppingList.ListStatus status);
+        Optional<ShoppingList> findFirstByHouseholdIdAndStatusOrderByUpdatedAtDesc(
+                        String householdId, ShoppingList.ListStatus status);
+
+        Page<ShoppingList> findByOwnerIdAndHouseholdIdNot(String ownerId, String householdId, Pageable pageable);
 }

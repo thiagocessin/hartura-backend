@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
 import com.hartura.auth.User;
 
 /**
@@ -49,6 +52,17 @@ public class HouseholdController {
     @GetMapping("/members")
     public List<HouseholdService.MembroResponse> membros(@AuthenticationPrincipal User user) {
         return householdService.membros(user);
+    }
+
+    @PostMapping("/members/remove")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removerMembro(@AuthenticationPrincipal User user,
+            @RequestBody RemoverMembroRequest request) {
+        householdService.removerMembro(user, request.membroId());
+    }
+
+    /** Corpo do POST /members/remove: {"membroId": "..."} */
+    public record RemoverMembroRequest(String membroId) {
     }
 
     /** Corpo do POST /join: {"token": "..."}. */

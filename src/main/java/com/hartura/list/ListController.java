@@ -95,4 +95,10 @@ public class ListController {
             @RequestBody(required = false) CompleteListRequest request) {
         return listService.completar(user, id, idempotencyKey, request);
     }
+
+    @GetMapping("/historico")
+    public Page<ShoppingList> historico(@AuthenticationPrincipal User user,
+            @PageableDefault(size = 50) Pageable pageable) {
+        return listService.historicoDoMembro(user, pageable);
+    }
 }

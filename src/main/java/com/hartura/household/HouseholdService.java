@@ -13,8 +13,10 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import com.mongodb.client.result.UpdateResult;
 
 import com.hartura.auth.User;
+import com.mongodb.client.result.UpdateResult;
 
 /**
  * NOVO ARQUIVO: regras de casa (família).
@@ -101,6 +103,34 @@ public class HouseholdService {
         return mongo.find(query, User.class).stream()
                 .map(u -> new MembroResponse(u.getId(), u.getName()))
                 .toList();
+    }
+
+    /**
+     * Remove um membro da casa. Só o dono (quem criou a casa) pode remover.
+     * O membro volta a ter casa própria, vazia; as listas que criou continuam com
+     * ele.
+     */
+    public void removerMembro(User dono, String membroId) {
+        String casa = householdDe(dono);
+
+        if (!dono.getId().equals(casa)) {
+            throw new IllegalArgumentException("Só quem criou a casa pode remover membros");
+        }
+        if (membroId == null || membroId.isBlank()) {
+            throw new IllegalArgumentException("Membro não informado");
+        }
+        if (membroId.equals(dono.getId())) {
+            throw new IllegalArgumentException("Você não pode se remover da própria casa");
+        }
+
+        UpdateResult resultado = mongo.updateFirst(
+                Query.query(Criteria.where("_id").is(membroId).and("householdId").is(casa)),
+                new Update().set("householdId", null),
+                User.class);
+
+        if (resultado.getMatchedCount() == 0) {
+            throw new IllegalArgumentException("Membro não encontrado nesta casa");
+        }
     }
 
     /* ---------- Privados ---------- */

@@ -51,6 +51,19 @@ public class ListService {
         return pagina;
     }
 
+    /**
+     * Listas que o usuário criou em outra casa (depois de sair ou ser removido).
+     * São somente leitura: edição e conclusão continuam bloqueadas, porque
+     * buscarDoUsuario só enxerga a casa atual.
+     */
+    public Page<ShoppingList> historicoDoMembro(User user, Pageable pageable) {
+        Page<ShoppingList> pagina = repository.findByOwnerIdAndHouseholdIdNot(
+                user.getId(), householdDe(user), pageable);
+
+        pagina.forEach(this::comTotal);
+        return pagina;
+    }
+
     public ShoppingList buscar(User user, String id) {
         return comTotal(buscarDoUsuario(user, id));
     }
