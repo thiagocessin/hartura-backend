@@ -91,7 +91,12 @@ public class HouseholdService {
 
     /** Membros da casa do usuário autenticado. Expõe só id e nome. */
     public List<MembroResponse> membros(User user) {
-        Query query = Query.query(Criteria.where("householdId").is(householdDe(user)));
+        String householdId = householdDe(user);
+
+        Query query = Query.query(
+                new Criteria().orOperator(
+                        Criteria.where("_id").is(householdId),
+                        Criteria.where("householdId").is(householdId)));
 
         return mongo.find(query, User.class).stream()
                 .map(u -> new MembroResponse(u.getId(), u.getName()))
