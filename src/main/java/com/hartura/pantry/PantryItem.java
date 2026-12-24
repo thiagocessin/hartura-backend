@@ -9,6 +9,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import org.springframework.data.annotation.Transient;
+
 @Document("pantry")
 @CompoundIndex(name = "household_normalized_name", def = "{'householdId': 1, 'normalizedName': 1}", unique = true)
 public class PantryItem {
@@ -28,6 +30,13 @@ public class PantryItem {
     private PantryLocation location = PantryLocation.PANTRY;
     private BigDecimal minQuantity = BigDecimal.ZERO;
     private PantryStatus status = PantryStatus.OK;
+
+    /** Quando o item entrou no estoque (criação manual ou primeira compra). */
+    private Instant estocadoEm;
+
+    /** Dias desde a inclusão. Calculado a cada leitura e não é gravado no banco. */
+    @Transient
+    private Long diasNoEstoque;
 
     /* ---------- Previsão de consumo ---------- */
 
@@ -204,5 +213,21 @@ public class PantryItem {
 
     public void setRateSource(RateSource rateSource) {
         this.rateSource = rateSource;
+    }
+
+    public Instant getEstocadoEm() {
+        return estocadoEm;
+    }
+
+    public void setEstocadoEm(Instant estocadoEm) {
+        this.estocadoEm = estocadoEm;
+    }
+
+    public Long getDiasNoEstoque() {
+        return diasNoEstoque;
+    }
+
+    public void setDiasNoEstoque(Long diasNoEstoque) {
+        this.diasNoEstoque = diasNoEstoque;
     }
 }

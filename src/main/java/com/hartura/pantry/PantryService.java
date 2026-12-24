@@ -23,6 +23,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
+import java.time.temporal.ChronoUnit;
 
 import com.hartura.auth.User;
 import com.hartura.common.TextNormalizer;
@@ -119,6 +120,7 @@ public class PantryService {
         /* ALTERADO (Fase 1): criar é afirmar — a âncora nasce com o item. */
         Instant agora = Instant.now();
         item.setConfirmedAt(agora);
+        item.setEstocadoEm(agora);
 
         aplicarEstimativa(item, agora);
 
@@ -365,7 +367,8 @@ public class PantryService {
                     .setOnInsert("normalizedName", normalizado)
                     .setOnInsert("minQuantity", BigDecimal.ZERO)
                     .setOnInsert("location", PantryLocation.PANTRY.name())
-                    .setOnInsert("firstPurchasedAt", agora);
+                    .setOnInsert("firstPurchasedAt", agora)
+                    .setOnInsert("estocadoEm", agora);
 
             if (item.getUnit() != null)
                 update.set("unit", item.getUnit());
@@ -534,13 +537,25 @@ public class PantryService {
         return mapa;
     }
 
-    /*
-     * NOVO (Fase 1): ponto único de cálculo de status.
-     * Com consumptionRate nulo o resultado é idêntico ao anterior — a diferença
-     * aparece quando a Fase 2 começar a calibrar taxas.
-     */
     private static void aplicarEstimativa(PantryItem item, Instant agora) {
         item.setStatus(ConsumptionEstimator.status(item, agora));
+        item.setDiasNoEstoque(diasNoEstoque(item, agora));
+    }
+
+    /**
+     * Dias corridos desde a inclusão, contando pelo calendário de São Paulo.
+     * Itens antigos sem estocadoEm usam createdAt; sem nenhuma data, devolve null.
+     */
+    static Long diasNoEstoque(PantryItem item, Instant agora) {
+        Instant inicio = item.getEstocadoEm() != null ? item.getEstocadoEm() : item.getCreatedAt();
+        if (inicio == null) {
+            return null;
+        }
+        ZoneId zona = ZoneId.of("America/Sao_Paulo");
+        long dias = ChronoUnit.DAYS.between(
+                inicio.atZone(zona).toLocalDate(),
+                agora.atZone(zona).toLocalDate());
+        return Math.max(0L, dias);
     }
 
     /** Recalcula o status e atualiza o MongoDB somente quando ele mudou. */
