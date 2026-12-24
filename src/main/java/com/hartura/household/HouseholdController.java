@@ -54,11 +54,36 @@ public class HouseholdController {
         return householdService.membros(user);
     }
 
-    @PostMapping("/members/remove")
+    @DeleteMapping("/members/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removerMembro(@AuthenticationPrincipal User user,
-            @RequestBody RemoverMembroRequest request) {
-        householdService.removerMembro(user, request.membroId());
+    public void removerMembro(@AuthenticationPrincipal User user, @PathVariable String id) {
+        householdService.removerMembro(user, id);
+    }
+
+    @PostMapping("/invites/email")
+    @ResponseStatus(HttpStatus.CREATED)
+    public HouseholdService.ConviteEmailResponse convidarPorEmail(
+            @AuthenticationPrincipal User user,
+            @RequestBody ConvidarEmailRequest request) {
+        return householdService.convidarPorEmail(user, request.email());
+    }
+
+    @GetMapping("/invites/pendentes")
+    public List<HouseholdService.ConvitePendenteResponse> pendentes(
+            @AuthenticationPrincipal User user) {
+        return householdService.pendentes(user);
+    }
+
+    @PostMapping("/invites/{id}/aceitar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void aceitar(@AuthenticationPrincipal User user, @PathVariable String id) {
+        householdService.aceitarConvite(user, id);
+    }
+
+    @PostMapping("/invites/{id}/recusar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recusar(@AuthenticationPrincipal User user, @PathVariable String id) {
+        householdService.recusarConvite(user, id);
     }
 
     /** Corpo do POST /members/remove: {"membroId": "..."} */
@@ -68,4 +93,8 @@ public class HouseholdController {
     /** Corpo do POST /join: {"token": "..."}. */
     public record EntrarRequest(String token) {
     }
+
+    public record ConvidarEmailRequest(String email) {
+    }
+
 }

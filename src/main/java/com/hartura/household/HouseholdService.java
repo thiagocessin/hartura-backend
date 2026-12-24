@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -17,6 +18,7 @@ import com.mongodb.client.result.UpdateResult;
 
 import com.hartura.auth.User;
 import com.mongodb.client.result.UpdateResult;
+import java.util.Locale;
 
 /**
  * NOVO ARQUIVO: regras de casa (família).
@@ -101,7 +103,11 @@ public class HouseholdService {
                         Criteria.where("householdId").is(householdId)));
 
         return mongo.find(query, User.class).stream()
-                .map(u -> new MembroResponse(u.getId(), u.getName()))
+                .map(u -> new MembroResponse(
+                        u.getId(),
+                        u.getName(),
+                        u.getId().equals(householdId),
+                        u.getId().equals(user.getId())))
                 .toList();
     }
 
@@ -133,6 +139,132 @@ public class HouseholdService {
         }
     }
 
+    /**
+     * Dono convida uma conta existente pelo e-mail. O convite aparece no perfil
+     * dela.
+     */
+    public ConviteEmailResponse convidarPorEmail(User dono, String emailBruto) {
+        String casa = householdDe(dono);
+        if (!dono.getId().equals(casa)) {
+            throw new IllegalArgumentException("Só quem criou a casa pode convidar pessoas");
+        }
+
+        String email = normalizarEmail(emailBruto);
+
+        User convidado = mongo.findOne(
+                Query.query(Criteria.where("email").is(email)), User.class);
+        if (convidado == null) {
+            throw new IllegalArgumentException("Nenhuma conta encontrada com este e-mail");
+        }
+        if (convidado.getId().equals(dono.getId())) {
+            throw new IllegalArgumentException("Você não pode convidar a si mesmo");
+        }
+        if (casa.equals(householdDe(convidado))) {
+            throw new IllegalArgumentException("Esta pessoa já faz parte da sua casa");
+        }
+
+        Instant agora = Instant.now();
+        Query pendente = Query.query(Criteria.where("householdId").is(casa)
+                .and("emailConvidado").is(email)
+                .and("status").is(HouseholdInvite.Status.PENDENTE)
+                .and("expiraEm").gt(agora));
+        if (mongo.exists(pendente, HouseholdInvite.class)) {
+            throw new IllegalStateException("Já existe um convite pendente para este e-mail");
+        }
+
+        HouseholdInvite convite = new HouseholdInvite();
+        convite.setHouseholdId(casa);
+        convite.setEmailConvidado(email);
+        convite.setCriadoEm(agora);
+        convite.setExpiraEm(agora.plus(VALIDADE_CONVITE));
+
+        HouseholdInvite salvo = mongo.insert(convite);
+        return new ConviteEmailResponse(salvo.getId(), email, salvo.getExpiraEm());
+    }
+
+    /** Convites pendentes e válidos enviados ao e-mail do usuário logado. */
+    public List<ConvitePendenteResponse> pendentes(User user) {
+        Query query = Query.query(Criteria.where("emailConvidado").is(normalizarEmail(user.getEmail()))
+                .and("status").is(HouseholdInvite.Status.PENDENTE)
+                .and("expiraEm").gt(Instant.now()));
+
+        return mongo.find(query, HouseholdInvite.class).stream()
+                .map(c -> new ConvitePendenteResponse(
+                        c.getId(),
+                        nomeDaCasa(c.getHouseholdId()),
+                        c.getExpiraEm()))
+                .toList();
+    }
+
+    /** Aceita o convite e troca a casa do usuário. */
+    public void aceitarConvite(User user, String conviteId) {
+        Query query = consultaPendenteDoUsuario(user, conviteId);
+
+        HouseholdInvite convite = mongo.findOne(query, HouseholdInvite.class);
+        if (convite == null) {
+            throw new IllegalArgumentException("Convite não encontrado, expirado ou já respondido");
+        }
+
+        String casaAtual = householdDe(user);
+        if (casaAtual.equals(convite.getHouseholdId())) {
+            throw new IllegalArgumentException("Você já faz parte desta casa");
+        }
+        if (casaAtual.equals(user.getId()) && temMembros(user)) {
+            throw new IllegalStateException(
+                    "Remova os membros da sua casa antes de entrar em outra");
+        }
+
+        // findAndModify só marca como ACEITO se ainda estiver PENDENTE (evita aceite
+        // duplo).
+        HouseholdInvite marcado = mongo.findAndModify(
+                query,
+                new Update().set("status", HouseholdInvite.Status.ACEITO),
+                HouseholdInvite.class);
+        if (marcado == null) {
+            throw new IllegalStateException("Este convite já foi respondido");
+        }
+
+        mongo.updateFirst(
+                Query.query(Criteria.where("_id").is(user.getId())),
+                new Update().set("householdId", convite.getHouseholdId()),
+                User.class);
+    }
+
+    /** Recusa o convite. Ele deixa de aparecer nos pendentes. */
+    public void recusarConvite(User user, String conviteId) {
+        HouseholdInvite recusado = mongo.findAndModify(
+                consultaPendenteDoUsuario(user, conviteId),
+                new Update().set("status", HouseholdInvite.Status.RECUSADO),
+                HouseholdInvite.class);
+        if (recusado == null) {
+            throw new IllegalArgumentException("Convite não encontrado, expirado ou já respondido");
+        }
+    }
+
+    private Query consultaPendenteDoUsuario(User user, String conviteId) {
+        return Query.query(Criteria.where("_id").is(conviteId)
+                .and("emailConvidado").is(normalizarEmail(user.getEmail()))
+                .and("status").is(HouseholdInvite.Status.PENDENTE)
+                .and("expiraEm").gt(Instant.now()));
+    }
+
+    private String nomeDaCasa(String householdId) {
+        User dono = mongo.findById(householdId, User.class);
+        return dono != null && dono.getName() != null ? dono.getName() : "Casa compartilhada";
+    }
+
+    private boolean temMembros(User user) {
+        return mongo.exists(
+                Query.query(Criteria.where("householdId").is(user.getId())),
+                User.class);
+    }
+
+    private String normalizarEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail não informado");
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
     /* ---------- Privados ---------- */
 
     /** Mesma regra de ListService e ListCompletionService. */
@@ -149,6 +281,15 @@ public class HouseholdService {
     }
 
     /** Membro visível para a própria casa. */
-    public record MembroResponse(String id, String name) {
+    public record MembroResponse(String id, String name, boolean dono, boolean eu) {
+
+    }
+
+    /** Resposta ao criar convite por e-mail. */
+    public record ConviteEmailResponse(String id, String email, Instant expiraEm) {
+    }
+
+    /** Convite pendente visível para o convidado. */
+    public record ConvitePendenteResponse(String id, String nomeDaCasa, Instant expiraEm) {
     }
 }
