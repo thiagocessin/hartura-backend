@@ -117,7 +117,7 @@ public class NotaFiscalService {
         String household = householdDe(user);
 
         if (jaAplicada(user, chave).isPresent()) {
-            throw new NotaFiscalException(
+            throw new NotaJaAplicadaException(
                     "Esta nota já foi aplicada ao estoque. Repetir a leitura não soma os itens de novo.");
         }
 
@@ -169,7 +169,7 @@ public class NotaFiscalService {
              * na chave primária. O estoque já foi somado pela primeira, então a
              * resposta correta é a recusa de duplicidade, não um erro técnico.
              */
-            throw new NotaFiscalException(
+            throw new NotaJaAplicadaException(
                     "Esta nota já foi aplicada ao estoque. Repetir a leitura não soma os itens de novo.");
         }
     }
