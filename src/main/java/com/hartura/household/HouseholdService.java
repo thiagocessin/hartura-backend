@@ -7,18 +7,16 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.mongodb.client.result.UpdateResult;
 
 import com.hartura.auth.User;
 import com.mongodb.client.result.UpdateResult;
-import java.util.Locale;
 
 /**
  * NOVO ARQUIVO: regras de casa (família).
@@ -70,18 +68,35 @@ public class HouseholdService {
      * Usa o convite e move o usuário para a casa de quem convidou.
      * getAndDelete é atômico: se duas pessoas usarem o mesmo token ao mesmo
      * tempo, só uma consegue.
+     *
+     * ALTERADO: aplica a mesma trava de aceitarConvite. Dono de casa com
+     * membros não pode sair por aqui. Antes, entrar por token deixava passar o
+     * que o convite por e-mail já barrava: os membros apontam com householdId
+     * para o id do dono, e trocar o householdId dele deixaria o grupo apontando
+     * para quem já saiu.
      */
     public void entrar(User user, String token) {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Convite não informado");
         }
 
+        String casaAtual = householdDe(user);
+
+        /*
+         * ALTERADO: a trava de dono com membros roda ANTES do getAndDelete.
+         *
+         * getAndDelete consome o token em qualquer caso. Verificando depois,
+         * uma recusa deixaria o convite queimado e a pessoa sem como entrar
+         * mais tarde, depois de resolver o que a travou. Nada do convite é
+         * consumido quando a operação não vai acontecer.
+         */
+        impedirSaidaQueDeixaMembros(user, casaAtual);
+
         String novaCasa = redis.opsForValue().getAndDelete(chave(token.trim()));
         if (novaCasa == null) {
             throw new IllegalArgumentException("Convite inválido ou expirado");
         }
 
-        String casaAtual = householdDe(user);
         if (novaCasa.equals(casaAtual)) {
             throw new IllegalArgumentException("Você já faz parte desta casa");
         }
@@ -209,10 +224,9 @@ public class HouseholdService {
         if (casaAtual.equals(convite.getHouseholdId())) {
             throw new IllegalArgumentException("Você já faz parte desta casa");
         }
-        if (casaAtual.equals(user.getId()) && temMembros(user)) {
-            throw new IllegalStateException(
-                    "Remova os membros da sua casa antes de entrar em outra");
-        }
+
+        // ALTERADO: extraído para impedirSaidaQueDeixaMembros, usado também por entrar().
+        impedirSaidaQueDeixaMembros(user, casaAtual);
 
         // findAndModify só marca como ACEITO se ainda estiver PENDENTE (evita aceite
         // duplo).
@@ -253,6 +267,21 @@ public class HouseholdService {
         return dono != null && dono.getName() != null ? dono.getName() : "Casa compartilhada";
     }
 
+    /**
+     * Impede que o dono de uma casa com membros entre em outra casa.
+     *
+     * Casa própria é identificada por householdId igual ao próprio id do
+     * usuário — a mesma convenção de ListService e PantryService. Só nesse caso
+     * a pessoa é dona; quem entrou na casa de outra pessoa não tem grupo para
+     * deixar órfão e sai quando quiser.
+     */
+    private void impedirSaidaQueDeixaMembros(User user, String casaAtual) {
+        if (casaAtual.equals(user.getId()) && temMembros(user)) {
+            throw new IllegalStateException(
+                    "Remova os membros da sua casa antes de entrar em outra");
+        }
+    }
+
     private boolean temMembros(User user) {
         return mongo.exists(
                 Query.query(Criteria.where("householdId").is(user.getId())),
@@ -265,6 +294,7 @@ public class HouseholdService {
         }
         return email.trim().toLowerCase(Locale.ROOT);
     }
+
     /* ---------- Privados ---------- */
 
     /** Mesma regra de ListService e ListCompletionService. */
