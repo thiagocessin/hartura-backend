@@ -11,14 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import org.bson.Document;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -37,7 +35,7 @@ import com.hartura.list.ListItem;
 public class PantryService {
 
     // O repositório atende às consultas comuns; o MongoTemplate executa operações
-    // de atualização e agregação diretamente no MongoDB.
+    // de atualização e consultas em lote diretamente no MongoDB.
     private final PantryRepository repository;
     private final MongoTemplate mongoTemplate;
 
@@ -55,9 +53,6 @@ public class PantryService {
 
         Criteria criteria = Criteria.where("householdId").is(householdDe(user));
 
-        if (status != null) {
-            criteria = criteria.and("status").is(status);
-        }
         if (location != null) {
             criteria = criteria.and("location").is(location);
         }
@@ -68,6 +63,27 @@ public class PantryService {
                 criteria = criteria.and("normalizedName")
                         .regex("^" + Pattern.quote(normalizado), "i");
             }
+        }
+
+        if (status != null) {
+            // O status estimado pode diferir do valor persistido; filtre antes de paginar.
+            Query query = Query.query(criteria).with(pageable.getSort());
+            List<PantryItem> encontrados = mongoTemplate.find(query, PantryItem.class);
+            List<PantryItem> filtrados = new ArrayList<>();
+            Instant agora = Instant.now();
+            for (PantryItem item : encontrados) {
+                aplicarEstimativa(item, agora);
+                if (item.getStatus() == status) {
+                    filtrados.add(item);
+                }
+            }
+
+            if (pageable.isUnpaged()) {
+                return new PageImpl<>(filtrados);
+            }
+            int inicio = (int) Math.min(pageable.getOffset(), filtrados.size());
+            int fim = (int) Math.min((long) inicio + pageable.getPageSize(), filtrados.size());
+            return new PageImpl<>(filtrados.subList(inicio, fim), pageable, filtrados.size());
         }
 
         Query query = Query.query(criteria).with(pageable);
@@ -206,7 +222,6 @@ public class PantryService {
         if (!temInformado && !quantidadeInformada) {
             throw new IllegalArgumentException("Informe tem ou quantity para confirmar.");
         }
-
         if (temInformado && quantidadeInformada) {
             throw new IllegalArgumentException("Informe tem ou quantity, não os dois.");
         }
@@ -220,10 +235,8 @@ public class PantryService {
             }
             item.setQuantity(request.quantity());
             item.setConfirmedAt(agora);
-
         } else if (Boolean.TRUE.equals(request.tem())) {
             item.setConfirmedAt(agora);
-
         } else {
             item.setQuantity(BigDecimal.ZERO);
             item.setConfirmedAt(agora);
@@ -234,9 +247,7 @@ public class PantryService {
          * confirmedAtAnterior, agora), que os setters acima já sobrescreveram.
          * Capturar o estado anterior em variável local antes de atribuir.
          */
-
         aplicarEstimativa(item, agora);
-
         return repository.save(item);
     }
 
@@ -390,7 +401,7 @@ public class PantryService {
 
     /*
      * ======================================================================
-     * RESUMO — contadores com facet excludente
+     * RESUMO — contadores com recorte excludente
      * ======================================================================
      */
 
@@ -402,24 +413,21 @@ public class PantryService {
     /**
      * Conta os itens da residência por status, local e categoria.
      *
-     * ALTERADO: passou a aceitar os mesmos filtros da listagem, e cada dimensão
-     * é contada aplicando todos os filtros MENOS o dela própria.
+     * ALTERADO: o status agora é calculado em memória, da mesma forma que a
+     * listagem, e não lido do campo gravado no MongoDB. O campo gravado pode
+     * estar ausente ou desatualizado (itens que entraram pela compra), e nesse
+     * caso o agrupamento antigo jogava os itens em "OUTROS", que a tela não
+     * mostra. Com isso, cada card bate com a lista exibida.
      *
-     * O problema que isso resolve: o contador ao lado de um filtro mostrava o
-     * total global daquela dimensão, enquanto a lista aplicava todos os filtros
-     * ativos. Com "Em dia" e "Geladeira" marcados, o chip dizia "Geladeira 10"
-     * e a lista trazia 4. O número não prometia o que o clique entregava.
-     *
-     * Com facet excludente, cada número é exatamente o que aquele clique vai
-     * mostrar:
+     * Cada dimensão é contada aplicando todos os filtros MENOS o dela própria:
      *
      * porStatus -> respeita local e busca, ignora status
      * porLocal -> respeita status e busca, ignora local
      * porCategoria -> respeita status, local e busca (categoria não é filtro)
      * total -> respeita todos os filtros
      *
-     * Só o servidor pode fazer essa conta: o front tem uma página de 24 itens,
-     * não a residência inteira.
+     * O volume é pequeno (uma residência tem dezenas de itens), então carregar
+     * a residência inteira e contar em memória é suficiente.
      */
     public PantrySummary resumo(User user,
             PantryStatus status,
@@ -429,83 +437,46 @@ public class PantryService {
         String household = householdDe(user);
         String normalizado = normalizarBusca(q);
 
-        /*
-         * Cada faceta tem o seu próprio $match. É isso que torna o facet
-         * excludente: o grupo de status não sabe que existe filtro de status,
-         * e o grupo de local não sabe que existe filtro de local.
-         */
-        Document facet = new Document("$facet", new Document()
-                .append("porStatus", List.of(
-                        match(household, null, location, normalizado),
-                        agruparPor("status")))
-                .append("porLocal", List.of(
-                        match(household, status, null, normalizado),
-                        agruparPor("location")))
-                .append("porCategoria", List.of(
-                        match(household, status, location, normalizado),
-                        agruparPor("category")))
-                .append("total", List.of(
-                        match(household, status, location, normalizado),
-                        new Document("$count", "total"))));
+        List<PantryItem> itens = mongoTemplate.find(
+                Query.query(Criteria.where("householdId").is(household)),
+                PantryItem.class);
 
-        /*
-         * O match inicial usa o índice de householdId e reduz o conjunto antes
-         * do facet. Redundante com os matches internos, mas é o que evita varrer
-         * a coleção inteira para depois descartar.
-         */
-        Aggregation aggregation = Aggregation.newAggregation(
-                Aggregation.match(Criteria.where("householdId").is(household)),
-                ctx -> facet);
-
-        Document resultado = mongoTemplate.aggregate(aggregation, "pantry", Document.class)
-                .getUniqueMappedResult();
-
-        if (resultado == null) {
-            return new PantrySummary(0, Map.of(), Map.of(), Map.of());
+        /* Mesmo cálculo da listagem: o status exibido nos cards é o da lista. */
+        Instant agora = Instant.now();
+        for (PantryItem item : itens) {
+            aplicarEstimativa(item, agora);
         }
 
+        Map<String, Long> porStatus = new LinkedHashMap<>();
+        Map<String, Long> porLocal = new LinkedHashMap<>();
+        Map<String, Long> porCategoria = new LinkedHashMap<>();
         long total = 0;
-        List<Document> totalDoc = resultado.getList("total", Document.class);
-        if (totalDoc != null && !totalDoc.isEmpty()) {
-            total = totalDoc.get(0).getInteger("total", 0);
+
+        for (PantryItem item : itens) {
+            boolean passaStatus = status == null || item.getStatus() == status;
+            boolean passaLocal = location == null || item.getLocation() == location;
+            boolean passaBusca = normalizado == null
+                    || (item.getNormalizedName() != null
+                            && item.getNormalizedName().startsWith(normalizado));
+
+            if (passaLocal && passaBusca) {
+                incrementar(porStatus, item.getStatus() != null ? item.getStatus().name() : "OUTROS");
+            }
+            if (passaStatus && passaBusca) {
+                incrementar(porLocal, item.getLocation() != null ? item.getLocation().name() : "OUTROS");
+            }
+            if (passaStatus && passaLocal && passaBusca) {
+                incrementar(porCategoria, item.getCategory() != null ? item.getCategory() : "OUTROS");
+                total++;
+            }
         }
 
-        return new PantrySummary(total,
-                contar(resultado, "porStatus"),
-                contar(resultado, "porLocal"),
-                contar(resultado, "porCategoria"));
+        return new PantrySummary(total, porStatus, porLocal, porCategoria);
     }
 
-    /**
-     * Monta um stage $match com os filtros informados. Campo nulo não entra na
-     * query — é assim que a faceta "ignora" a sua própria dimensão.
-     */
-    private Document match(String household,
-            PantryStatus status,
-            PantryLocation location,
-            String normalizado) {
-
-        Document filtro = new Document("householdId", household);
-
-        if (status != null) {
-            filtro.append("status", status.name());
-        }
-        if (location != null) {
-            filtro.append("location", location.name());
-        }
-        if (normalizado != null) {
-            // Prefixo (^) aproveita o índice, igual ao listar().
-            filtro.append("normalizedName",
-                    Pattern.compile("^" + Pattern.quote(normalizado), Pattern.CASE_INSENSITIVE));
-        }
-
-        return new Document("$match", filtro);
-    }
-
-    /** Stage $group que conta documentos por um campo. */
-    private Document agruparPor(String campo) {
-        return new Document("$group", new Document("_id", "$" + campo)
-                .append("total", new Document("$sum", 1)));
+    /** Soma um à contagem da chave informada. */
+    private static void incrementar(Map<String, Long> mapa, String chave) {
+        mapa.merge(chave, 1L, Long::sum);
     }
 
     /**
@@ -522,21 +493,6 @@ public class PantryService {
         return (normalizado != null && !normalizado.isBlank()) ? normalizado : null;
     }
 
-    /** Converte os grupos da agregação em um mapa, usando OUTROS para nulos. */
-    private Map<String, Long> contar(Document resultado, String campo) {
-        Map<String, Long> mapa = new LinkedHashMap<>();
-        List<Document> linhas = resultado.getList(campo, Document.class);
-        if (linhas == null) {
-            return mapa;
-        }
-        for (Document linha : linhas) {
-            String chave = linha.getString("_id");
-            mapa.put(chave != null ? chave : "OUTROS",
-                    (long) linha.getInteger("total", 0));
-        }
-        return mapa;
-    }
-
     private static void aplicarEstimativa(PantryItem item, Instant agora) {
         item.setStatus(ConsumptionEstimator.status(item, agora));
         item.setDiasNoEstoque(diasNoEstoque(item, agora));
@@ -548,13 +504,16 @@ public class PantryService {
      */
     static Long diasNoEstoque(PantryItem item, Instant agora) {
         Instant inicio = item.getEstocadoEm() != null ? item.getEstocadoEm() : item.getCreatedAt();
+
         if (inicio == null) {
             return null;
         }
+
         ZoneId zona = ZoneId.of("America/Sao_Paulo");
         long dias = ChronoUnit.DAYS.between(
                 inicio.atZone(zona).toLocalDate(),
                 agora.atZone(zona).toLocalDate());
+
         return Math.max(0L, dias);
     }
 

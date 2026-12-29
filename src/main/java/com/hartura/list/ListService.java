@@ -68,10 +68,14 @@ public class ListService {
         return comTotal(buscarDoUsuario(user, id));
     }
 
-    // ALTERADO: confere a versão enviada no corpo antes de alterar a lista.
+    /*
+     * ALTERADO: ao reativar uma lista concluída (COMPLETED -> ACTIVE), os itens
+     * voltam desmarcados. Reativar inicia uma nova compra; sem isso, a tela de
+     * compras abria com os itens da compra anterior já marcados.
+     */
     public ShoppingList atualizar(User user, String id, PatchListRequest request) {
         ShoppingList lista = buscarDoUsuario(user, id);
-        conferirVersao(lista, request.version()); // NOVO
+        conferirVersao(lista, request.version());
 
         if (request.name() != null) {
             exigirNome(request.name());
@@ -81,7 +85,14 @@ public class ListService {
             lista.setType(request.type());
         }
         if (request.status() != null) {
+            boolean reativando = request.status() == ShoppingList.ListStatus.ACTIVE
+                    && lista.getStatus() == ShoppingList.ListStatus.COMPLETED;
+
             lista.setStatus(request.status());
+
+            if (reativando) {
+                lista.getItems().forEach(item -> item.setChecked(false));
+            }
         }
         return comTotal(repository.save(lista));
     }
@@ -93,12 +104,12 @@ public class ListService {
     // ALTERADO: recebe a versão do header If-Match (opcional).
     public ShoppingList adicionarItem(User user,
             String listId,
-            Long versao, // NOVO
+            Long versao,
             CreateListRequest.ItemRequest request) {
         exigirNome(request.name());
 
         ShoppingList lista = buscarDoUsuario(user, listId);
-        conferirVersao(lista, versao); // NOVO
+        conferirVersao(lista, versao);
         lista.getItems().add(novoItem(request));
         return comTotal(repository.save(lista));
     }
@@ -109,7 +120,7 @@ public class ListService {
             String itemId,
             PatchItemRequest request) {
         ShoppingList lista = buscarDoUsuario(user, listId);
-        conferirVersao(lista, request.version()); // NOVO
+        conferirVersao(lista, request.version());
         ListItem item = encontrarItem(lista, itemId);
 
         if (request.name() != null && !request.name().isBlank()) {
@@ -136,26 +147,21 @@ public class ListService {
     public ShoppingList removerItem(User user,
             String listId,
             String itemId,
-            Long versao) { // NOVO
+            Long versao) {
         ShoppingList lista = buscarDoUsuario(user, listId);
-        conferirVersao(lista, versao); // NOVO
+        conferirVersao(lista, versao);
         lista.getItems().removeIf(item -> item.getId().equals(itemId));
         return comTotal(repository.save(lista));
     }
 
-    // ALTERADO: o método agora recebe o CompleteListRequest opcional do controller
-    // e o converte em um boolean antes de chamar o ListCompletionService.
-    // Sem corpo (request == null) ou com enviarParaEstoque ausente, o padrão é
-    // enviar ao estoque.
-    // Antes, o método tinha 3 parâmetros e sempre enviava os itens marcados.
+    // Corpo opcional: sem corpo (request == null) ou com enviarParaEstoque ausente,
+    // o padrão é enviar ao estoque.
     public CompleteListResponse completar(User user,
             String listId,
             String idempotencyKey,
             CompleteListRequest request) {
         boolean enviarParaEstoque = request == null || request.deveEnviarParaEstoque();
 
-        // ALTERADO: chamada com 4 argumentos. O ListCompletionService.completar
-        // com este formato é ajustado no passo 4/12.
         return completionService.completar(user, listId, idempotencyKey, enviarParaEstoque);
     }
 
@@ -164,7 +170,7 @@ public class ListService {
                 .orElseThrow(() -> new ListaNaoEncontradaException(id));
     }
 
-    // NOVO: compara a versão que o cliente leu com a versão atual da lista.
+    // Compara a versão que o cliente leu com a versão atual da lista.
     // Se o cliente não enviou versão (null), a alteração segue sem essa checagem.
     // Lança IllegalStateException, que o GlobalExceptionHandler devolve como 409.
     private void conferirVersao(ShoppingList lista, Long versaoCliente) {
@@ -213,5 +219,4 @@ public class ListService {
             throw new IllegalArgumentException("O nome da lista e do item é obrigatório");
         }
     }
-
 }
