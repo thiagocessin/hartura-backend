@@ -47,7 +47,7 @@ class SuggestionEngineTest {
 
     @Test
     void suggestsItemWithLowStock() {
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of(pantryItem("Café", "cafe", "1", "2")));
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -66,7 +66,7 @@ class SuggestionEngineTest {
     void suggestsRepurchaseNearAverageInterval() {
         Instant now = Instant.parse("2026-03-02T10:00:00Z");
 
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of());
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -86,7 +86,7 @@ class SuggestionEngineTest {
     void requiresThreePurchasesForInterval() {
         Instant now = Instant.parse("2026-12-11T12:00:00Z");
 
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of());
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -101,7 +101,7 @@ class SuggestionEngineTest {
     void suggestsIncreasingConsumptionAboveThreshold() {
         Instant now = Instant.parse("2026-12-11T12:00:00Z");
 
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of());
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -120,7 +120,7 @@ class SuggestionEngineTest {
     void doesNotSuggestIncreaseAtExactThreshold() {
         Instant now = Instant.parse("2026-12-11T12:00:00Z");
 
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of());
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -135,7 +135,7 @@ class SuggestionEngineTest {
     void lowStockHasPriorityOverHistoricalRules() {
         Instant now = Instant.parse("2026-12-11T12:00:00Z");
 
-        when(pantryRepository.findByHouseholdIdAndStatusIn(anyString(), any()))
+        when(pantryRepository.findByHouseholdId(anyString()))
                 .thenReturn(List.of(pantryItem("Café", "cafe", "0", "1")));
         when(purchaseRepository
                 .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
@@ -150,8 +150,76 @@ class SuggestionEngineTest {
         assertEquals(SuggestionRule.LOW_STOCK, suggestions.get(0).getRule());
     }
 
+    /*
+     * REGRESSÃO: a consulta pedia status LOW ou CRITICAL no campo gravado, mas
+     * LOW deixou de ser produzido quando SUFFICIENT entrou na régua. O item
+     * exatamente no mínimo — o gatilho de compra — nunca era sugerido.
+     */
+    @Test
+    void suggestsItemExactlyAtMinimum() {
+        Instant now = Instant.parse("2026-12-11T12:00:00Z");
+
+        when(pantryRepository.findByHouseholdId(anyString()))
+                .thenReturn(List.of(pantryItem("Café", "cafe", "2", "2")));
+        when(purchaseRepository
+                .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
+                .thenReturn(List.of());
+
+        List<Suggestion> suggestions = engine.calculate(user, now);
+
+        assertEquals(1, suggestions.size());
+        assertEquals(SuggestionRule.LOW_STOCK, suggestions.get(0).getRule());
+        assertTrue(suggestions.get(0).getReason().contains("exatamente o mínimo"));
+    }
+
+    /*
+     * REGRESSÃO: o status gravado pode estar velho (última escrita) enquanto a
+     * estimativa na leitura diz CRITICAL. Quem decide é a estimativa, a mesma
+     * que a tela mostra.
+     */
+    @Test
+    void ignoresStoredStatusAndUsesEstimate() {
+        Instant now = Instant.parse("2026-12-11T12:00:00Z");
+
+        when(pantryRepository.findByHouseholdId(anyString()))
+                .thenReturn(List.of(
+                        pantryItem("Café", "cafe", "0", "2", PantryStatus.OK)));
+        when(purchaseRepository
+                .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
+                .thenReturn(List.of());
+
+        List<Suggestion> suggestions = engine.calculate(user, now);
+
+        assertEquals(1, suggestions.size());
+        assertEquals(SuggestionRule.LOW_STOCK, suggestions.get(0).getRule());
+    }
+
+    /** Item em dia continua fora da regra de estoque baixo. */
+    @Test
+    void doesNotSuggestItemWithComfortableStock() {
+        Instant now = Instant.parse("2026-12-11T12:00:00Z");
+
+        when(pantryRepository.findByHouseholdId(anyString()))
+                .thenReturn(List.of(
+                        pantryItem("Café", "cafe", "10", "2", PantryStatus.CRITICAL)));
+        when(purchaseRepository
+                .findByHouseholdIdAndCompletedAtAfterOrderByCompletedAtAsc(anyString(), any()))
+                .thenReturn(List.of());
+
+        assertTrue(engine.calculate(user, now).isEmpty());
+    }
+
     private PantryItem pantryItem(
             String name, String normalizedName, String quantity, String minimum) {
+        return pantryItem(name, normalizedName, quantity, minimum, PantryStatus.LOW);
+    }
+
+    /**
+     * Status gravado é passado de propósito: o motor não pode confiar nele.
+     */
+    private PantryItem pantryItem(
+            String name, String normalizedName, String quantity, String minimum,
+            PantryStatus storedStatus) {
         PantryItem item = new PantryItem();
         item.setId("pantry-" + normalizedName);
         item.setHouseholdId("household-1");
@@ -161,7 +229,7 @@ class SuggestionEngineTest {
         item.setMinQuantity(new BigDecimal(minimum));
         item.setUnit("un");
         item.setCategory("Mercearia");
-        item.setStatus(PantryStatus.LOW);
+        item.setStatus(storedStatus);
         return item;
     }
 

@@ -13,6 +13,7 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.hartura.auth.User;
+import com.hartura.pantry.ConsumptionEstimator;
 import com.hartura.pantry.PantryItem;
 import com.hartura.pantry.PantryRepository;
 import com.hartura.pantry.PantryStatus;
@@ -100,8 +101,26 @@ public class SuggestionEngine {
     }
 
     /**
-     * Busca itens LOW ou CRITICAL da despensa e sugere a quantidade necessária
-     * para voltar ao estoque confortável.
+     * Encontra os itens em SUFFICIENT ou CRITICAL e sugere a quantidade
+     * necessária para voltar ao estoque confortável.
+     *
+     * ALTERADO: o recorte não usa mais o status GRAVADO no documento.
+     *
+     * O campo persistido é o da última escrita (hoje, praticamente só a
+     * aplicarCompra o atualiza). Quem a tela mostra é a estimativa calculada na
+     * leitura, por ConsumptionEstimator. Consultar o campo gravado tinha duas
+     * consequências erradas:
+     *
+     * 1. LOW não é mais produzido pela régua desde que SUFFICIENT entrou no
+     *    lugar dele. A consulta pedia LOW e CRITICAL e, na prática, só via
+     *    CRITICAL — todo item exatamente no mínimo, que é justamente o gatilho
+     *    de compra, ficava de fora.
+     * 2. Item cuja estimativa envelheceu para SUFFICIENT ou CRITICAL, mas cujo
+     *    campo gravado ainda diz OK, não era sugerido com o argumento certo.
+     *
+     * Agora o motor vê a residência inteira e aplica a mesma régua da tela. A
+     * residência tem dezenas de itens, então carregar tudo e filtrar em memória
+     * custa menos que uma consulta que mente.
      */
     private void calculateLowStock(
             User user,
@@ -109,12 +128,15 @@ public class SuggestionEngine {
             Map<String, Suggestion> suggestions,
             Instant now) {
 
-        List<PantryItem> items = pantryRepository
-                .findByHouseholdIdAndStatusIn(
-                        householdId,
-                        List.of(PantryStatus.LOW, PantryStatus.CRITICAL));
+        List<PantryItem> items = pantryRepository.findByHouseholdId(householdId);
 
         for (PantryItem item : items) {
+            PantryStatus status = ConsumptionEstimator.status(item, now);
+
+            if (status != PantryStatus.SUFFICIENT && status != PantryStatus.CRITICAL) {
+                continue;
+            }
+
             suggestions.putIfAbsent(
                     item.getNormalizedName(),
                     createSuggestion(
@@ -130,7 +152,7 @@ public class SuggestionEngine {
                             item.getName()
                                     + " está acabando. "
                                     + "Adicionar à próxima lista?",
-                            lowStockReason(item),
+                            lowStockReason(item, status),
                             now));
         }
     }
@@ -363,16 +385,32 @@ public class SuggestionEngine {
 
     /**
      * Produz a justificativa exibida para sugestões de estoque baixo.
+     *
+     * ALTERADO: recebe o status já calculado. A frase "Restam X" só é honesta
+     * quando o item está abaixo do mínimo; com a quantidade exatamente no
+     * mínimo, dizer que "restam" menos do que o mínimo seria falso.
      */
-    private String lowStockReason(PantryItem item) {
+    private String lowStockReason(PantryItem item, PantryStatus status) {
         BigDecimal quantity = valueOrZero(item.getQuantity());
         BigDecimal minimum = valueOrZero(item.getMinQuantity());
+        String unidade = item.getUnit() != null ? " " + item.getUnit() : "";
+
+        if (status == PantryStatus.SUFFICIENT) {
+            return "Restam "
+                    + quantity
+                    + unidade
+                    + ", exatamente o mínimo configurado de "
+                    + minimum
+                    + unidade
+                    + ".";
+        }
 
         return "Restam "
                 + quantity
-                + (item.getUnit() != null ? " " + item.getUnit() : "")
+                + unidade
                 + " e o mínimo configurado é "
                 + minimum
+                + unidade
                 + ".";
     }
 
