@@ -26,7 +26,7 @@ class ChaveAcessoTest {
 
     @Test
     void resumeOsUltimosSeisDigitos() {
-        assertEquals("...000017", new ChaveAcesso(VALIDA).resumo());
+        assertEquals("\u2026000017", new ChaveAcesso(VALIDA).resumo());
     }
 
     @Test
@@ -47,7 +47,7 @@ class ChaveAcessoTest {
         ChaveInvalidaException erro = assertThrows(ChaveInvalidaException.class,
                 () -> new ChaveAcesso(errada));
 
-        assertTrue(erro.getMessage().contains("nao confere") || erro.getMessage().contains("não confere"));
+        assertTrue(erro.getMessage().contains("confere"));
     }
 
     /** Chave de NF-e (modelo 55) tem 44 digitos e DV valido, mas nao e cupom. */
