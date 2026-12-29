@@ -52,3 +52,11 @@ hartura:
     allowed-origins: "${CORS_ORIGINS:http://localhost:4200,capacitor://localhost}"
   redis:
     prefix: hartura
+  notafiscal:
+    # simulado | fiscalapi
+    # padrao simulado: cupom ficticio, sem conta e sem custo. Trocar para
+    # fiscalapi quando a chave de homologacao (fapi_test_) estiver no .env.
+    provedor: ${NOTAFISCAL_PROVEDOR:simulado}
+    fiscalapi:
+      chave-api: ${FISCALAPI_API_KEY:}
+      base-url: ${FISCALAPI_BASE_URL:https://api.fiscalapi.com.br}
