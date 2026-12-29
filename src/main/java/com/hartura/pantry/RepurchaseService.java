@@ -56,23 +56,48 @@ public class RepurchaseService {
                         listaCriada = true;
                 }
 
-                // Compara nomes normalizados e não adiciona novamente um item existente.
-                boolean jaEstava = lista.getItems().stream()
-                                .anyMatch(i -> item.getNormalizedName().equals(i.getNormalizedName()));
+                /*
+                 * Compara nomes normalizados e não adiciona de novo um item existente.
+                 *
+                 * ALTERADO: comparação invertida. Se o item da despensa veio
+                 * sem normalizedName (documento gravado antes de a
+                 * normalização existir), o .equals anterior lançava
+                 * NullPointerException em vez de simplesmente não encontrar
+                 * correspondência e seguir com a inclusão.
+                 */
+                String normalizado = item.getNormalizedName();
+                boolean jaEstava = normalizado != null && lista.getItems().stream()
+                                .anyMatch(i -> normalizado.equals(i.getNormalizedName()));
 
                 if (jaEstava) {
                         return new RepurchaseResponse(lista.getId(), item.getName(), listaCriada, false);
                 }
 
-                // Sugere a diferença até 1,5 vez o mínimo, com pelo menos uma unidade.
-                BigDecimal falta = item.getMinQuantity().multiply(FATOR_CONFORTAVEL)
-                                .subtract(item.getQuantity());
-                BigDecimal quantidade = falta.max(BigDecimal.ONE);
+                /*
+                 * ALTERADO: mínimo e quantidade podem ser null em documentos
+                 * anteriores à Fase 1 — os dois campos nasceram depois da
+                 * coleção. O SuggestionEngine já os tratava com valueOrZero;
+                 * aqui a chamada direta resultava em NullPointerException, e o
+                 * usuário via 500 ao tocar em "Repor".
+                 *
+                 * Com mínimo zero a diferença fica negativa e o max(ONE)
+                 * devolve 1, que é o comportamento desejado: sem mínimo
+                 * declarado, repõe uma unidade.
+                 */
+                BigDecimal quantidade = valorOuZero(item.getMinQuantity())
+                                .multiply(FATOR_CONFORTAVEL)
+                                .subtract(valorOuZero(item.getQuantity()))
+                                .max(BigDecimal.ONE);
 
                 listService.adicionarItem(user, lista.getId(), null, new CreateListRequest.ItemRequest(
                                 item.getName(), quantidade, item.getUnit(), item.getCategory(), null));
 
                 return new RepurchaseResponse(lista.getId(), item.getName(), listaCriada, true);
+        }
+
+        /** Trata campo ausente em documento antigo como zero. */
+        private static BigDecimal valorOuZero(BigDecimal valor) {
+                return valor != null ? valor : BigDecimal.ZERO;
         }
 
         /** Usa a residência do usuário ou, se ausente, seu próprio ID. */
